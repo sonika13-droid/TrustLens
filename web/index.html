@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#103d38">
+  <title>TrustLens Community — Know what you're agreeing to</title>
+  <meta name="description" content="Free, open, privacy-first tools that expose dark patterns and predatory fine print. Free practice, policy checker and consumer-rights guide.">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <a class="brand" href="#home"><img src="icon.png" alt="" width="32" height="32"><span>TrustLens</span></a>
+    <div class="reader">
+      <button id="listen" type="button">Read aloud</button>
+      <button id="stop" type="button" hidden>Stop</button>
+      <button id="access" type="button" aria-controls="settings" aria-expanded="false">Aa · Accessibility</button>
+    </div>
+    <nav id="nav" aria-label="Main">
+      <a href="#home" data-route="home" id="nav-home">Home</a>
+      <a href="#money" data-route="money">Money</a>
+      <a href="#traps" data-route="traps">Spot tricks</a>
+      <a href="#practice" data-route="practice">Practise</a>
+      <a href="#research" data-route="research">Evidence</a>
+      <a href="#check" data-route="check" id="nav-check">Check a policy</a>
+      <a href="#learn" data-route="learn" id="nav-learn">Learn &amp; act</a>
+      <a href="#about" data-route="about" id="nav-about">About &amp; SDGs</a>
+    </nav>
+    <label class="lang"><span class="sr">Language</span>
+      <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select>
+    </label>
+  </header>
+
+  <aside id="settings" aria-label="Reading settings" hidden>
+    <label><input type="checkbox" id="senior"> Senior mode</label>
+    <label><input type="checkbox" id="contrast"> High contrast</label>
+    <label>Text size <select id="size"><option value="normal">Standard</option><option value="large">Large</option><option value="largest">Extra large</option></select></label>
+    <label>Reading speed <select id="speed"><option value="0.8">Slow</option><option value="1" selected>Normal</option></select></label>
+    <button id="reset-access">Reset</button>
+  </aside>
+  <div id="voice-status" role="status"></div>
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="site">
+    <button id="install" type="button">Install or use offline</button>
+    <p id="install-status" role="status"></p>
+    <p>Free &amp; open source. No ads, no accounts, no tracking. Practice answers are never uploaded.
+       Findings are automated signals, not legal advice or a legal finding against any company.</p>
+  </footer>
+
+  <script src="/shared/i18n.js"></script>
+  <script src="/shared/policy-engine.js"></script>
+  <script src="simulators.js"></script>
+  <script src="ml.js"></script>
+  <script src="access.js"></script>
+  <script src="ocr-assets.js"></script>
+  <script src="ocr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

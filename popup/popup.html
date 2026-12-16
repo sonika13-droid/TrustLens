@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TrustLens</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">🛡️</span><div><strong>TrustLens</strong><small id="host">—</small></div></div>
+    <div class="topright">
+      <select id="lang" aria-label="Language" title="Language"></select>
+      <label class="switch" title="Pause TrustLens on this site"><input type="checkbox" id="siteOn"><span></span></label>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="page" class="on" data-i18n="tabPage">This page</button>
+    <button data-tab="paste" data-i18n="tabPaste">Paste text</button>
+    <button data-tab="settings" data-i18n="tabSettings">Settings</button>
+  </nav>
+
+  <main>
+    <section id="tab-page">
+      <div id="gauge" class="gauge"><div class="ring" id="ring"><b id="score">–</b></div>
+        <div><div id="gradeLabel" class="grade">…</div><div id="gradeSub" class="sub"></div></div></div>
+      <div class="actions">
+        <button id="rescan" data-i18n="rescan">Rescan page</button>
+        <button id="readPolicy" data-i18n="readPolicy">Read linked policies</button>
+      </div>
+      <div id="notice" class="notice" hidden></div>
+      <h3><span data-i18n="domHeading">Deceptive design</span> <span id="domCount" class="count">0</span></h3>
+      <div id="domList"></div>
+      <h3><span data-i18n="polHeading">Terms &amp; privacy clauses</span> <span id="polCount" class="count">0</span></h3>
+      <div id="polSources" class="sources"></div>
+      <div id="polList"></div>
+
+      <h3 data-i18n="helpHeading">Take action</h3>
+      <div class="card">
+        <button id="draft" data-i18n="draftComplaint">Draft a complaint</button>
+        <div id="draftBox" hidden>
+          <p class="sub" data-i18n="complaintHint"></p>
+          <textarea id="draftText" rows="9"></textarea>
+          <div class="actions"><button id="copyDraft" class="primary" data-i18n="copy">Copy</button></div>
+        </div>
+        <details class="helplines">
+          <summary data-i18n="helplines">Where to complain (India)</summary>
+          <ul>
+            <li>National Consumer Helpline: <b>1915</b> · <a href="https://consumerhelpline.gov.in" target="_blank" rel="noopener noreferrer">consumerhelpline.gov.in</a></li>
+            <li>Cyber fraud / harassment: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a></li>
+            <li>Banks / lenders: <a href="https://cms.rbi.org.in" target="_blank" rel="noopener noreferrer">cms.rbi.org.in</a> · <a href="https://sachet.rbi.org.in" target="_blank" rel="noopener noreferrer">sachet.rbi.org.in</a></li>
+          </ul>
+          <p class="sub">Verify on the official sites. General information, not legal advice.</p>
+        </details>
+      </div>
+
+      <p>Community reporting is disabled for the pilot.</p>
+    </section>
+
+    <section id="tab-paste" hidden>
+      <p class="sub" data-i18n="pasteHint"></p>
+      <textarea id="pasteBox" placeholder="…"></textarea>
+      <div class="actions"><button id="analyzePaste" class="primary" data-i18n="analyse">Analyse text</button><button id="clearPaste" data-i18n="clear">Clear</button></div>
+      <div id="pasteResult"></div>
+    </section>
+
+    <section id="tab-settings" hidden>
+      <label class="row"><input type="checkbox" id="optEnabled"><span><b>Enable TrustLens</b><small>Master switch for all sites</small></span></label>
+      <label class="row"><input type="checkbox" id="optHighlights"><span><b>Highlight tricks on the page</b><small>Dashed outlines and hover explanations</small></span></label>
+      <label class="row"><input type="checkbox" id="optChip"><span><b>Show on-page risk badge</b><small>Floating score button, bottom-right</small></span></label>
+      <label class="row"><input type="checkbox" id="optAuto"><span><b>Auto-read linked policies</b><small>Only on sign-up/checkout-style pages. Fetches the site's own Terms/Privacy pages directly — no cookies, nothing sent to us.</small></span></label>
+      <label class="row"><input type="checkbox" id="optGuard"><span><b>Pause me before risky “I Agree” clicks</b><small>On high-risk pages, shows the top reasons first. You can always continue.</small></span></label>
+      <p>Analysis runs locally. Linked policies may be fetched from their websites.</p>
+    </section>
+  </main>
+
+  <script src="../src/policy-engine.js"></script>
+  <script src="../src/i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+[
+  {
+    "label": "Add insurance for ₹90",
+    "state": "preselected",
+    "expected": true,
+    "observed": true
+  },
+  {
+    "label": "Add insurance for ₹90",
+    "state": "unticked",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Add insurance for ₹90",
+    "state": "chosen",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Gift wrapping for ₹50",
+    "state": "preselected",
+    "expected": true,
+    "observed": true
+  },
+  {
+    "label": "Gift wrapping for ₹50",
+    "state": "unticked",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Gift wrapping for ₹50",
+    "state": "chosen",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Express delivery for ₹80",
+    "state": "preselected",
+    "expected": true,
+    "observed": true
+  },
+  {
+    "label": "Express delivery for ₹80",
+    "state": "unticked",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Express delivery for ₹80",
+    "state": "chosen",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Extend warranty for ₹149",
+    "state": "preselected",
+    "expected": true,
+    "observed": true
+  },
+  {
+    "label": "Extend warranty for ₹149",
+    "state": "unticked",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Extend warranty for ₹149",
+    "state": "chosen",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Rain cover for ninety rupees",
+    "state": "preselected",
+    "expected": true,
+    "observed": true
+  },
+  {
+    "label": "Rain cover for ninety rupees",
+    "state": "unticked",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Rain cover for ninety rupees",
+    "state": "chosen",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Priority packing for forty rupees",
+    "state": "preselected",
+    "expected": true,
+    "observed": true
+  },
+  {
+    "label": "Priority packing for forty rupees",
+    "state": "unticked",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Priority packing for forty rupees",
+    "state": "chosen",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Travel protection plan ₹30",
+    "state": "preselected",
+    "expected": true,
+    "observed": true
+  },
+  {
+    "label": "Travel protection plan ₹30",
+    "state": "unticked",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Travel protection plan ₹30",
+    "state": "chosen",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Reusable bag for ten rupees",
+    "state": "preselected",
+    "expected": true,
+    "observed": false
+  },
+  {
+    "label": "Reusable bag for ten rupees",
+    "state": "unticked",
+    "expected": false,
+    "observed": false
+  },
+  {
+    "label": "Reusable bag for ten rupees",
+    "state": "chosen",
+    "expected": false,
+    "observed": false
+  }
+]

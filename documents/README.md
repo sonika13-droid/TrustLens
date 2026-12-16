@@ -1,0 +1,30 @@
+# TrustLens | Project documents
+
+## Start here for Review II
+
+[Accessible edition guide](guides/ACCESSIBLE-EDITION.md) · [Machine learning and OCR supplement](research/ML-NOTES.md)
+
+[Self-guided money and dark pattern simulators](guides/SIMULATORS.md) · Includes example calculations and a no-workshop demonstration.
+
+1. [Review II evidence map and four-minute demonstration](research/REVIEW-II.md)
+2. [Offline practice and policy checker](research/TrustLens-offline.html) · Open in a browser after extracting the folder.
+3. [Printable decision cards](research/Decision-cards.pdf) · Hindi and Kannada are drafts.
+4. [Research paper draft](research/TrustLens.pdf) and [editable LaTeX source](research/TrustLens.tex)
+5. [College project diary and marking rubric](college/BMSIT-Project-Diary.docx) · Copy of the supplied template.
+
+## Research and evidence
+
+- [Reproduction and validation protocol](research/PROTOCOL.md) · Run commands from the trustlens project root with the source code present.
+- [Paper results CSV](research/results.csv) and [full counts and hashes](research/results.json). The paper’s archived research paths are relative to this documents folder.
+- [Original evaluator snapshot](research/snapshot.cjs.txt) · Preserved verbatim for reproducibility. Its old paths refer to the original layout.
+- [Checkout audit before](research/checkout-before.json) and [after](research/checkout.json).
+- [Public development fragments](research/public-dev.json) and [blank annotation template](research/public-clauses-template.csv).
+- [Policy error analysis](guides/POLICY-REGRESSION.md) and [manual checks](guides/MANUAL-CHECKS.md).
+
+## Project records
+
+[Setup and testing](SETUP.md) · [Progress](PROGRESS.md) · [SDG framing](guides/SDG.md) · [Privacy and ethics](guides/PRIVACY-AND-ETHICS.md)
+
+## Historical material
+
+[Initial project review](archive/SOCIETAL-REVIEW.md) and [optional workshop materials](archive/WORKSHOP.md) document an earlier proposal. The current study is self-guided. No workshop outcomes are claimed.

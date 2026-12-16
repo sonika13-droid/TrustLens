@@ -1,0 +1,132 @@
+[
+  {
+    "provider": "Netflix",
+    "url": "https://help.netflix.com/en/node/24926",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "Netflix plans are billed monthly on the date you signed up.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Netflix",
+    "url": "https://help.netflix.com/en/node/24926",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "You can easily change your plan or cancel at any time.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Spotify",
+    "url": "https://support.spotify.com/dm/article/charged-for-free-trial/",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "your paid subscription will continue at the advertised recurring price, unless you cancel it beforehand.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Spotify",
+    "url": "https://support.spotify.com/dm/article/charged-for-free-trial/",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "This authorization charge allows us to verify",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Adobe",
+    "url": "https://www.adobe.com/legal/subscription-terms.html",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "Adobe will automatically charge your payment method at the rate stated at the time of purchase",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Adobe",
+    "url": "https://www.adobe.com/legal/subscription-terms.html",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "with the option to cancel",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "YouTube",
+    "url": "https://support.google.com/youtube/answer/6308278?co=GENIE.Platform%3DDesktop&hl=en-UK",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "you'll automatically be charged the membership price at the start of each new billing cycle until you cancel.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Canva",
+    "url": "https://www.canva.com/policies/terms-of-use/",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "will automatically renew each billing cycle, for example, on a monthly or annual basis as applicable.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Bajaj Finance",
+    "url": "https://www.bajajfinserv.in/service-guides/manage-your-mandate-in-my-account",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "automatically debit your loan EMI from your registered bank account on the due date each month.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "ICICI Bank",
+    "url": "https://campaigns.icicibank.com/credit-card/plcc/index.html",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "Your loan EMIs will be added to your ICICI Bank Credit Card statement each month",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "ICICI Bank",
+    "url": "https://campaigns.icicibank.com/credit-card/plcc/index.html",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "the loan amount will be credited within 1 working day.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Dropbox",
+    "url": "https://help.dropbox.com/billing/failed-payment",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "If your payment failed to automatically renew, the credit card associated with your account may have expired.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "OpenAI",
+    "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+    "date": "2026-12-16",
+    "split": "dev",
+    "t": "Price: $20/month (billed monthly).",
+    "a": null,
+    "b": null,
+    "l": null
+  }
+]

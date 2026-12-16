@@ -1,0 +1,136 @@
+# 🛡️ TrustLens — Dark-pattern & fine-print auditor
+
+First-time borrowers and shoppers can practise six financial choices without an account or extension, then print a four-question card. The extension and policy checker show which terms need a closer read. SDG 12.8 motivates consumer education. Inclusion remains a question to test.
+
+## Review II · self-guided route
+
+[Accessible edition instructions](guides/ACCESSIBLE-EDITION.md) and [ML methods and results](research/ML-NOTES.md). The generated files are already included. To rerun the offline OCR test set CHROME to your browser executable and run node tests/ocr-e2e.js.
+
+[Money and Spot tricks](guides/SIMULATORS.md) work offline and at /#money and /#traps on the local server.
+
+Open [TrustLens offline](research/TrustLens-offline.html) directly in a browser for the no-install version. Rebuild with **node tools/offline.js** after changing the app or generated results. External help links require connectivity.
+
+Start the server with **node server/server.js** from the trustlens project root. Open http://127.0.0.1:8787/#practice for the exercise and http://127.0.0.1:8787/#research for results. No workshop is needed. Leave COMMUNITY_REPORTING unset. For the desktop extension demo in PowerShell use the two lines below.
+
+    $env:CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe'
+    node tools/demo.js
+
+Stop the standalone server first if port 8787 is occupied. For the paper and the evaluation procedure see [Review II](research/REVIEW-II.md), [protocol](research/PROTOCOL.md), [paper](research/TrustLens.tex) and [decision cards](research/Decision-cards.pdf).
+
+## What's in the box
+
+| Part | Where | What it does |
+|---|---|---|
+| **Browser extension** (Chrome/Edge, Manifest V3) | `manifest.json`, `src/`, `popup/` | DOM analyzer highlights dark patterns live on the page; local NLP engine scores Terms/Privacy clauses; popup with risk score, Hindi/Kannada/English, complaint drafter, reporting disabled |
+| **Community backend** | `server/` | Zero-dependency Node + SQLite API: anonymous reports, moderated, stats, open-data CSV, takedown endpoint |
+| **Community frontend** | `web/` | Self-guided practice, printable checklist, regression dashboard, *Check a policy* tool (runs in-browser), Learn & act guide, SDG/ethics page |
+| **Demo pages** | `demo/` | A deliberately predatory loan page + T&C to try everything |
+| **Tests & benchmark** | `tests/` | Unit and integration tests, a labelled policy benchmark, and a real-Chrome end-to-end test |
+
+## Quick start
+
+```bash
+cd ~/trustlens
+npm ci --ignore-scripts  # locked OCR runtime, English data and test tools
+node tools/bundle-ocr.js
+node tools/train.js
+node tools/offline.js
+
+# 1) Community server + website  (http://localhost:8787)
+ADMIN_TOKEN=change-me K_ANON=3 node server/server.js
+
+# 2) Load the extension
+#    chrome://extensions → Developer mode → Load unpacked → select this folder
+
+# 3) Try it: serve the demo and open it
+python3 -m http.server 8000 --directory demo      # then visit http://localhost:8000/loan-app.html
+```
+
+Open the popup on the demo page: you'll see fake timers, pre-ticked boxes, the hidden "no", a cookie banner without Reject,
+and a ~99/100 policy score (the page links to `terms.html`, which is fetched and analysed locally and highlighted clause-by-clause).
+Community reporting is disabled by default. Use fictional pages only.
+
+> Pages opened from `file://` need "Allow access to file URLs" for the extension; serving over `http://localhost` avoids that.
+
+## How the detection works
+
+**DOM analyzer (`src/dom-analyzer.js`)** — heuristics over visible text, computed styles and layout:
+fake/frozen/reload-resetting countdown timers (it re-reads the timer after a few seconds and compares across reloads),
+urgency & scarcity & social-pressure wording, pre-ticked add-ons/consent (ignores boxes you touched), bundled consent,
+confirmshaming, hidden or low-contrast opt-outs, lopsided button sizes, cookie banners without Reject, tiny-print fees,
+auto-debit/free-trial traps, contact/SMS/call-log permission requests. Highlights are drawn in a closed Shadow DOM so the page can't tamper with them.
+
+**Policy engine (`src/policy-engine.js`)** — a small, transparent, *local* weighted-feature model:
+clause segmentation with offsets → per-category anchor phrases + boosters/mitigators + negation ("we do **not** sell…") →
+uncalibrated logistic transform → 0–100 score. Interest rates are annualised (0.1 %/day ≈ 36.5 %/yr). 15 categories including contact access,
+harassment-based recovery, data sale, auto-debit, high cost, non-refundable, arbitration waiver. It is deliberately simple and auditable;
+it is **not** a trained neural network and hasn't been validated on a large labelled corpus (see limitations).
+
+## Pre-agree guard
+
+On a high-risk page (score ≥ 50 with at least one high-severity finding), clicking a commit button such as **"I Agree"**, **"Get Money Now"**
+or **"Pay"** first shows a short dialog with the top reasons. The user can **Go back** (or press Esc) or **continue** — it never blocks permanently, it
+ignores cookie banners, and each qualifying action is checked separately. It can be turned off in Settings.
+
+## How good is the policy checker? (measured, not assumed)
+
+`npm run eval` scores the engine against hand-labelled clauses (`tests/fixtures/labelled-*.json`, clause-level, multi-label).
+
+| Set | n | Precision | Recall | Note |
+|---|---|---|---|---|
+| dev + held-out + test | 129 | 1.00 | 1.00 | **Tuned on** — regression guard only, not a quality claim |
+| final | 30 | 1.00 | 0.63 | Regression only after tuning |
+
+See [counts and sampling plan](guides/POLICY-REGRESSION.md). No independent performance estimate is available.
+
+## Privacy model
+
+* Scanning and scoring happen in the browser. There is no telemetry, no account, no cloud model.
+* The extension only fetches a site's **own** linked policy pages (no cookies/referrer; private IPs blocked).
+* No pilot report uploads.
+* Three submissions can come from one person. Each publication requires human approval with a reason and date.
+
+## API (community server)
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/reports` | Submit anonymous report (strict schema, 4 KB limit, rate-limited) |
+| GET | `/api/stats` | Aggregate counts, top tricks/risks, last-30-days |
+| GET | `/api/sites?q=&limit=` · `/api/sites/:host` | Public registry (moderated) |
+| GET | `/api/patterns` | Taxonomy with plain explanations and closest CCPA guideline |
+| GET | `/api/export.csv` | Open data |
+| POST | `/api/disputes` | Site operator's right of reply / review request (strict schema, rate-limited, never public) |
+| GET · POST | `/api/admin/disputes` · `/api/admin/disputes/:id/resolve` | Maintainers read and resolve review requests (Bearer `ADMIN_TOKEN`) |
+| DELETE | `/api/admin/sites/:host` | Takedown (Bearer `ADMIN_TOKEN`) |
+
+Env: `PORT`, `HOST`, `DB_PATH`, `K_ANON`, `RATE_LIMIT`, `ADMIN_TOKEN`, `TRUST_PROXY=1` (behind a reverse proxy; set a real TLS front-end for production).
+
+## Tests
+
+```bash
+node tools/research.js   # regenerate regression dashboard
+node tools/checkout-audit.js # run 24 constructed checkout states
+node tests/web-e2e.js    # requires CHROME
+npm test                 # unit + server + i18n + benchmark tests (node:test)
+npm run eval             # precision/recall of the policy engine (add --verbose for per-category)
+node tests/e2e.js shot.png   # real Chrome: loads the extension, scans the demo, checks highlights/timer/policy
+```
+
+## Limitations & next steps
+
+* Heuristics → false positives/negatives; always read important terms yourself.
+* Policy rules miss unfamiliar wording. Collect new provider-separated examples before estimating performance.
+* Analysis targets English-language policies; Hindi/Kannada **explanations** exist but were AI-drafted — get native-speaker review before release.
+* Sites that render policies via JavaScript may not be readable by the fetcher (use the paste box).
+* Production hosting needs TLS, moderation, backups and a published takedown contact. Firefox/Safari builds are not included.
+* Not legal advice; guideline mappings are approximate.
+
+MIT licensed · open data CC BY 4.0
+
+Leave COMMUNITY_REPORTING unset for demonstrations. Outside the pilot only, enabling it with 1 opens intake. Configure CORRECTION_CONTACT and CORRECTION_RESPONSE_TIME before launch. An authenticated maintainer reviews submissions and posts a JSON reason to POST /api/admin/sites/:host/approve using the admin bearer token. The server dates approval and hides the listing after any further submission.
+
+Registry summaries describe voluntarily submitted flagged pages. They cannot measure site-wide frequency. Listings are alphabetical. Use fictional sites for all public demonstrations.
+
+We aim to acknowledge correction requests within 3 working days and resolve them within 14 calendar days. If we need longer, we will tell the requester why.
+
+[Optional workshop archive](archive/WORKSHOP.md) · [Manual checks](guides/MANUAL-CHECKS.md)
