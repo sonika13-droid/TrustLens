@@ -852,7 +852,7 @@ body.contrast .hero .lead{color:white}
         [/\b(?:you (?:are|will be)|your (?:card|account|payment method) (?:is|will be)) (?:charged|billed|debited) once (?:a|per) (?:week|month|quarter|year)\b/i, 2.5],
         [/\b(?:subscription|membership|plan) continues to be (?:charged|billed)\b[^.;]{0,100}\b(?:unless|until) (?:you cancel|cancelled|canceled)\b/i, 2.5],
         [/\brolls? over (?:each|every) (?:month|year|week)\b[^.;]{0,70}\b(?:taken|charged|debited|billed)\b/i, 2.4],
-        [/\b(?:billed|charged|debited) (?:monthly|weekly|quarterly|annually|yearly)\b/i, 2.5],
+        [/(?<!\b(?:not|never|won['’]t|isn['’]t|aren['’]t)\s+(?:be\s+)?)\b(?:billed|charged|debited|invoiced)\s+(?:monthly|weekly|quarterly|annually|yearly|every\s+(?:(?:[1-9]\d{0,2}|one|two|three|four|six|twelve)\s+)?(?:days?|weeks?|months?|quarters?|years?))\b/i, 2.5],
         [/\b(?:plan|subscription|membership) (?:will )?continue[s]? at (?:the )?(?:advertised )?recurring price\b/i, 2.5],
         [/\bauto[- ]?debit/i, 2.4],
         [/\b(e[- ]?mandate|standing (?:instruction|mandate)|nach)\b/i, 2.2],

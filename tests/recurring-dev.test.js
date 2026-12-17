@@ -11,3 +11,13 @@ test('recurring billing expressed as frequency and continuing charges',()=>{
 test('negated and incomplete frequency controls derived from development probes',()=>{
  assert.deepEqual([monthly.replace('are charged','are not charged'),monthly.split(' a month')[0],renewal.replace('continues','does not continue')].map(debit),[false,false,false]);
 });
+test('public interval probes detect repeat billing',()=>{
+ const rows=require('../documents/research/public-dev-billing.json').filter(r=>r.provider==='Shopify');
+ assert.deepEqual(rows.map(r=>debit(r.t)),[true,true]);
+});
+test('frequency negation applies to the denied charge only',()=>{
+ for(const s of ['not billed monthly','never charged monthly','will not be charged every 30 days','not invoiced every two weeks']){
+   assert.equal(debit('Your plan is '+s),false,s);
+ }
+ assert.ok(debit('You are not charged monthly but are billed annually.'));
+});

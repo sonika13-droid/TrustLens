@@ -83,7 +83,7 @@ function heldOut(submitted){
   const known=new Set(dev.map(r=>r.provider.toLowerCase().trim()));
   // Explicit publisher domains avoid treating public suffixes as organizations.
   const roots=['netflix.com','spotify.com','adobe.com','google.com','canva.com',
-    'bajajfinserv.in','icicibank.com','dropbox.com','openai.com','microsoft.com'];
+    'bajajfinserv.in','icicibank.com','dropbox.com','openai.com','microsoft.com','shopify.com'];
   const host=r=>{
     const name=new URL(r.url).hostname.replace(/^www\./,'').replace(/\.$/,'');
     return roots.find(d=>name===d||name.endsWith('.'+d))||name;

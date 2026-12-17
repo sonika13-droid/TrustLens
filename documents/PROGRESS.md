@@ -60,3 +60,5 @@ Accessibility. Skip link preserves route and draft. Escape returns from reading 
 Mobile performance. One cold local Chrome run at 320 CSS pixels before and after: decoded initial script bytes 9761968 to 297614, DOMContentLoaded 267 to 178 ms. Background precache still includes the OCR bundle. No phone speed claim. 101 tests passed, P 1.00 R 0.63. Startup and offline OCR suites passed.
 
 Offline reliability. API outage blocked installation before the fix. Static lessons and clean-shell routing now support offline home query and index launches without caching query URLs. 101 tests passed. All seven Chrome suites passed. P 1.00 R 0.63 F1 0.77. Repeat startup run 297615 decoded script bytes and 2773 ms shows high timing variability. No phone speed claim. See guides/MANUAL-CHECKS.md for pending human verification. No merge or deployment.
+
+Detection. Two public Shopify billing excerpts and negation checks failed before implementation and now pass. Added publisher exclusion. 103 tests passed. Regression P 1.00 R 0.63 unchanged. No new human labels or accuracy claim.

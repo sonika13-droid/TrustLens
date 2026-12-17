@@ -18,5 +18,25 @@
     "a": null,
     "b": null,
     "l": null
+  },
+  {
+    "provider": "Shopify",
+    "url": "https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/third-party-charges/app-charges",
+    "date": "2026-12-17",
+    "split": "dev",
+    "t": "You're invoiced every 30 days for your monthly Shopify subscription.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Shopify",
+    "url": "https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/third-party-charges/app-charges",
+    "date": "2026-12-17",
+    "split": "dev",
+    "t": "These are continuous, fixed-rate plans charged every 30 days.",
+    "a": null,
+    "b": null,
+    "l": null
   }
 ]
