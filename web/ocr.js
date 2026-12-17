@@ -54,22 +54,25 @@ window.TrustLensOCR=(()=>{
       });
     }finally{URL.revokeObjectURL(src);}
   }
-  async function read(file,progress=()=>{}){
+  async function read(file,progress=()=>{},language='eng'){
+    if(!['eng','hin','kan'].includes(language))throw Error('Unsupported OCR language');
     if(!file || !['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
     progress(0);
     const assets=await getAssets();
+    const model=language==='eng'?assets.lang:assets[language];
+    if(!model)throw Error('Missing local OCR data');
     const {image,main,runtime}=typeof Worker==='undefined' && window.Tesseract
       ? {image:file} : await decode(file,assets);
     progress(15);
     await (loaded ||= engine(main).catch(e=>{loaded=null;throw e;}));
     // Tesseract expects a language URL. Supply its Response in the isolated worker.
     // Block every other request, including any accidental CDN fallback.
-    const src=url(["self.fetch=async path=>{if(!String(path).endsWith('/eng.traineddata.gz'))throw Error('Offline only');return new Response(Uint8Array.from(atob('",
-      assets.lang,"'),c=>c.charCodeAt(0)));};\n",runtime]);
+    const src=url(["self.fetch=async path=>{if(!String(path).endsWith('/" + language + ".traineddata.gz'))throw Error('Offline only');return new Response(Uint8Array.from(atob('",
+      model,"'),c=>c.charCodeAt(0)));};\n",runtime]);
     let worker,timer,expired=false;
     try{
       const run=async()=>{
-        worker=await window.Tesseract.createWorker('eng',1,{workerPath:src,workerBlobURL:false,
+        worker=await window.Tesseract.createWorker(language,1,{workerPath:src,workerBlobURL:false,
           logger:m=>{if(m.status==='recognizing text')progress(20+Math.round(80*m.progress));},corePath:'./embedded-core.js',langPath:'./embedded-language',cacheMethod:'none',errorHandler:()=>{}});
         if(expired){await worker.terminate();throw Error('Expired');}
         await worker.setParameters({tessedit_pageseg_mode:'6'});
@@ -85,9 +88,15 @@ window.TrustLensOCR=(()=>{
         const good=[];
         for(const line of lines.values()){
           const s=line.map(t=>t.word).join(' ');
-          if(line.reduce((n,t)=>n+t.confidence,0)/line.length>=75 &&
-             /\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) &&
-             (s.match(/[a-z]{2,}/gi)||[]).length>=3)good.push(s);
+          const confidence=line.reduce((n,t)=>n+t.confidence,0)/line.length;
+          if(!Number.isFinite(confidence)||confidence<75)continue;
+          if(language==='eng'){
+            if(/\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) &&
+               (s.match(/[a-z]{2,}/gi)||[]).length>=3)good.push(s);
+          }else{
+            const script=language==='hin'?/\p{Script=Devanagari}/gu:/\p{Script=Kannada}/gu;
+            if((s.match(script)||[]).length>=6 && s.split(/\s+/).length>=2)good.push(s);
+          }
         }
         if(!good.length||good.join(' ').length<12)throw Error('Unreliable');
         return good.join('\n');

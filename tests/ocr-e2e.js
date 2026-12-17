@@ -76,6 +76,33 @@ const {pathToFileURL}=require('node:url');
           assert.equal(await page.$eval('textarea',e=>e.value),'');
         }
       }
+      // Additional real model checks run only when the optional data ships.
+      const indic=await page.evaluate(()=>document.documentElement.dataset.indicOcr==='true');
+      assert.equal(await page.$eval('#ocr-language',e=>e.parentElement.hidden),!indic);
+      if(indic){
+        for(const [code,line,word] of [
+          ['hin','आपके खाते से हर महीने पैसे काटे जाएंगे','खाते'],
+          ['kan','ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ','ಹಣ']
+        ]){
+          await page.select('#ocr-language',code);
+          await page.evaluate(async text=>{
+            const canvas=document.createElement('canvas');canvas.width=1500;canvas.height=140;
+            const g=canvas.getContext('2d');g.fillStyle='white';g.fillRect(0,0,1500,140);
+            g.font='44px sans-serif';g.fillStyle='black';g.fillText(text,30,80);
+            const dt=new DataTransfer();
+            dt.items.add(new File([await new Promise(resolve=>canvas.toBlob(resolve))],'example.png',{type:'image/png'}));
+            const input=document.querySelector('#photo');input.files=dt.files;
+            input.dispatchEvent(new Event('change'));
+          },line);
+          await page.waitForFunction(()=>!document.querySelector('textarea').disabled,{timeout:85000});
+          const value=await page.$eval('textarea',el=>el.value);
+          assert.ok(value.includes(word),code+' expected word missing');
+          await page.click('.summary-only button.btn');
+          assert.match(await page.$eval('.results',el=>el.textContent),/English only/);
+          assert.equal((await page.$$('.finding')).length,0);
+          console.log(standalone?'File':'Cached PWA',code,'script and review check passed');
+        }
+      }
       assert.deepEqual(requests,[]);
       await page.close();
     }

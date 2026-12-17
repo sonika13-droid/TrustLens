@@ -125,3 +125,42 @@ test('accessible mobile controls keep route, draft and focus',async t=>{
  field.dispatchEvent(new w.Event('input'));assert.ok(!field.hasAttribute('aria-invalid'));
  assert.ok(d.getElementById($('#photo').getAttribute('aria-describedby')));
 });
+
+test('Indic OCR selects local data, permits review and never claims an English scan',async t=>{
+ const {w,$}=await page(t,'check');
+ w.URL.createObjectURL=()=>'blob:test';w.URL.revokeObjectURL=()=>{};
+ let language,words,confidence=90;
+ w.Tesseract={createWorker:async code=>{
+   language=code;
+   return {setParameters:async()=>{},terminate:async()=>{},recognize:async()=>({data:{
+    tsv:words.split(' ').map((s,i)=>[5,1,1,1,1,i,0,0,20,20,confidence,s].join('\t')).join('\n')
+   }})};
+ }};
+ Object.assign(w.TrustLensOCRAssets,{hin:'test',kan:'test'});
+ Object.defineProperty($('#photo'),'files',{value:[new w.File(['test'],'demo.png',{type:'image/png'})]});
+ for(const [code,text] of [['hin','आपके खाते से हर महीने पैसे काटे जाएंगे'],['kan','ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ']]){
+   words=text;confidence=90;
+   const picker=$('#ocr-language');assert.ok(picker);
+   picker.value=code;picker.dispatchEvent(new w.Event('change'));
+   await $('#photo').onchange();
+   assert.equal(language,code);assert.equal($('#policy-text').value,text);
+   assert.ok(!$('#policy-text').disabled);
+   assert.match($('#ocr-status').textContent,/English only/);
+   $('.summary-only button.btn').click();
+   assert.doesNotMatch($('.results').textContent,/No warning found/);
+   assert.ok(!$('.finding'));
+   confidence=25;await $('#photo').onchange();
+   assert.match($('#ocr-status').textContent,/Could not read screenshot/);
+   assert.equal($('#policy-text').value,'');
+ }
+ await assert.rejects(w.TrustLensOCR.read($('#photo').files[0],()=>{},'unknown'));
+});
+
+test('OCR choices mirror the installed models on hosted and standalone pages',async t=>{
+ const {w,$}=await page(t,'check');
+ const bundled=!!(w.TrustLensOCRAssets.hin&&w.TrustLensOCRAssets.kan);
+ assert.equal($('#ocr-language').parentElement.hidden,!bundled);
+ assert.equal(read('web/index.html').includes('data-indic-ocr="true"'),bundled);
+ assert.match(read('web/styles.css'),/\.capture label\[hidden\]/);
+ assert.match(read('tools/bundle-ocr.js'),/hin/);
+});

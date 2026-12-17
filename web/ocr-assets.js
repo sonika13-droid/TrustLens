@@ -1,5 +1,5 @@
 /*{"tesseract.js":"6.0.1","tesseract.js-core":"6.0.0","@tesseract.js-data/eng":"1.0.0"}
-English LSTM 4.0.0_best_int · MIT package · https://github.com/naptha/tessdata
+eng LSTM 4.0.0_best_int · MIT package · https://github.com/naptha/tessdata
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/

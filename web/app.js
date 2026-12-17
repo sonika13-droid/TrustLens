@@ -162,7 +162,16 @@
     const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});
-    let pending=false, ticket=0, screenshot=false;
+    let pending=false, ticket=0, screenshot=false, sourceLanguage='eng';
+    const picker=h('select',{id:'ocr-language','aria-describedby':'photo-help'},
+      h('option',{value:'eng',lang:'en'},'English'),h('option',{value:'hin',lang:'hi'},'हिन्दी'),
+      h('option',{value:'kan',lang:'kn'},'ಕನ್ನಡ'));
+    const reviewOnly=()=>tr('Review the extracted text. No warning check was run. Detection works in English only.',
+      'निकाला गया टेक्स्ट जाँचें। चेतावनियों की जाँच नहीं हुई। यह केवल अंग्रेज़ी में होती है।',
+      'ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ. ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ. ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
+    const languageControl=h('label',{for:'ocr-language'},tr('Screenshot language','स्क्रीनशॉट की भाषा','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಭಾಷೆ'),picker);
+    languageControl.hidden=document.documentElement.dataset.indicOcr!=='true'&&!(window.TrustLensOCRAssets?.hin&&window.TrustLensOCRAssets?.kan);
+    picker.onchange=()=>{if(!pending&&!ta.value)status.textContent=picker.value==='eng'?'':reviewOnly();};
     const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function resetError(){
       ta.removeAttribute('aria-invalid');
@@ -175,35 +184,40 @@
     }
     function clear(){
       resetError();
-      ticket++;screenshot=false;pending=false;photo.value='';ta.value='';ta.disabled=false;
+      ticket++;screenshot=false;pending=false;picker.disabled=false;ta.removeAttribute('lang');photo.value='';ta.value='';ta.disabled=false;
       out.replaceChildren();status.textContent='';
     }
     photo.onchange=async()=>{
       const file=photo.files[0];if(!file)return;
       resetError();
       const task=++ticket;
+      const code=picker.value;
+      sourceLanguage=code;picker.disabled=true;
+      ta.lang={eng:'en',hin:'hi',kan:'kn'}[code];
       screenshot=true;pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
       status.textContent=tr('Reading on this device…','इस डिवाइस पर पढ़ा जा रहा है…','ಈ ಸಾಧನದಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ…');
       try{
         const label=status.textContent;
-        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';});
+        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code);
         if(ticket!==task || !photo.isConnected)return;
         ta.value=text;
+        if(code!=='eng'){status.textContent=reviewOnly();return;}
         status.textContent=tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
           'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch{
-        if(ticket===task)status.textContent=unsupported()+' '+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
+        if(ticket===task)status.textContent=(code==='eng'?unsupported()+' ':'')+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
           'स्क्रीनशॉट पढ़ा नहीं जा सका। अधिक साफ़ क्रॉप आज़माएँ या नीचे शब्द टाइप करें।',
           'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟವಾದ ಕ್ರಾಪ್ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ.');
       }finally{
-        if(ticket===task){pending=false;ta.disabled=false;photo.value='';}
+        if(ticket===task){pending=false;picker.disabled=false;ta.disabled=false;photo.value='';}
       }
     };
-    ta.oninput=()=>{resetError();out.replaceChildren();if(!pending)status.textContent='';};
+    ta.oninput=()=>{resetError();out.replaceChildren();if(!pending){if(!ta.value){screenshot=false;ta.removeAttribute('lang');}status.textContent=screenshot&&sourceLanguage!=='eng'?reviewOnly():'';}};
     const run=()=>{
       if(pending)return;
       resetError();
+      if(screenshot&&sourceLanguage!=='eng'){out.textContent=reviewOnly();return;}
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
       if(!I18n.readableEnglish(text)){
@@ -222,11 +236,11 @@
         'काल्पनिक या सार्वजनिक उदाहरण का उपयोग करें। पहले निजी विवरण हटाएँ। टेक्स्ट पहचान केवल अंग्रेज़ी शर्तों पर काम करती है।',
         'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪಠ್ಯ ಗುರುತಿಸುವಿಕೆ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.')),
       h('section',{class:'card capture private-source'},
-        h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ')),
-        h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines of English text. Pictures stay on this device. Layout and checkbox states are not analysed.',
-          'PNG, JPEG या WebP · अधिकतम 8 MB। अंग्रेज़ी टेक्स्ट की कुछ पंक्तियाँ क्रॉप करें। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
-          'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದ ಕೆಲವು ಸಾಲುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
-        photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review English text','अंग्रेज़ी टेक्स्ट पेस्ट करें या जाँचें','ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta,
+        languageControl, h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ')),
+        h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines in one language. Pictures stay on this device. Layout and checkbox states are not analysed.',
+          'PNG, JPEG या WebP · अधिकतम 8 MB। एक भाषा की कुछ पंक्तियाँ क्रॉप करें। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
+          'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಒಂದೇ ಭಾಷೆಯ ಕೆಲವು ಸಾಲುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
+        photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste English or review extracted text','अंग्रेज़ी पेस्ट करें या निकाला गया टेक्स्ट जाँचें','ಇಂಗ್ಲಿಷ್ ಅಂಟಿಸಿ ಅಥವಾ ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ')), ta,
       h('div', { class: 'row' }, h('button', { class: 'btn', onclick: run }, I18n.t(lang, 'analyse')), h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
         h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
   }

@@ -209,3 +209,6 @@ body.contrast .hero .lead{color:white}
  .results .finding{padding:.85rem}
  .results .finding blockquote{margin-inline:0}
 }
+
+.capture label[hidden]{display:none}
+#ocr-language{display:block;min-height:44px;width:100%;margin:6px 0 14px}
