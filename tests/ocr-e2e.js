@@ -31,6 +31,7 @@ const {pathToFileURL}=require('node:url');
         await page.setOfflineMode(true);
         await page.reload({waitUntil:'load'});
         assert.ok(await page.evaluate(()=>navigator.serviceWorker.controller!==null));
+        assert.equal(await page.evaluate(()=>!!window.TrustLensOCRAssets),false);
       }
       await page.waitForSelector('#photo',{timeout:3000});
       for(const sample of ['clear','blank','noise','hi','kn','mixed']){
@@ -59,6 +60,7 @@ const {pathToFileURL}=require('node:url');
         console.log(standalone?'File':'Cached PWA',sample,status);
         assert.equal((await page.$$('.finding')).length,0);
         if(sample==='clear'){
+          assert.ok(await page.evaluate(()=>!!window.TrustLensOCRAssets));
           assert.match(await page.$eval('textarea',e=>e.value),/billed monthly/i);
           await page.focus('textarea');await page.keyboard.press('End');await page.keyboard.type(' Review.');
           assert.match(await page.$eval('textarea',e=>e.value),/Review/);

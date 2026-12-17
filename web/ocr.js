@@ -30,7 +30,19 @@ window.TrustLensOCR=(()=>{
     }finally{clearTimeout(timer);thread?.terminate();URL.revokeObjectURL(src);}
   }
   const url=parts=>URL.createObjectURL(new Blob(parts,{type:'text/javascript'}));
-  let loaded;
+  let loaded,assetRequest;
+  // Hosted pages defer parsing the large OCR bundle. Standalone files already embed it.
+  function getAssets(){
+    if(window.TrustLensOCRAssets)return window.TrustLensOCRAssets;
+    if(location.protocol==='file:')throw Error('Missing embedded OCR data');
+    return assetRequest ||= new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='/ocr-assets.js';
+      script.onload=()=>window.TrustLensOCRAssets?resolve(window.TrustLensOCRAssets):reject(Error('Invalid OCR data'));
+      script.onerror=()=>reject(Error('OCR data unavailable'));
+      document.head.append(script);
+    }).catch(error=>{assetRequest=null;throw error;});
+  }
   async function engine(main){
     if(window.Tesseract)return;
     const src=url([main]);
@@ -45,7 +57,7 @@ window.TrustLensOCR=(()=>{
   async function read(file,progress=()=>{}){
     if(!file || !['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
     progress(0);
-    const assets=window.TrustLensOCRAssets;
+    const assets=await getAssets();
     const {image,main,runtime}=typeof Worker==='undefined' && window.Tesseract
       ? {image:file} : await decode(file,assets);
     progress(15);

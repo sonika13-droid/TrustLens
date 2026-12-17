@@ -56,3 +56,5 @@ Days 14–18 preparation. Evaluator now includes dated development files and rec
 Chrome verification. Web test intermittently missed the settings button after print mode. After waiting for stable position and asserting expansion, three consecutive runs passed. Extension, cache upgrade, offline share bridge and OCR suites passed. Android physical checks and native review pending. Next-day commits are separate from main.
 
 Accessibility. Skip link preserves route and draft. Escape returns from reading settings. Text errors focus the labelled field and clear on edit. 101 tests passed, Chrome keyboard flow passed. Frozen P 1.00 R 0.63. TalkBack and real zoom deferred.
+
+Mobile performance. One cold local Chrome run at 320 CSS pixels before and after: decoded initial script bytes 9761968 to 297614, DOMContentLoaded 267 to 178 ms. Background precache still includes the OCR bundle. No phone speed claim. 101 tests passed, P 1.00 R 0.63. Startup and offline OCR suites passed.
