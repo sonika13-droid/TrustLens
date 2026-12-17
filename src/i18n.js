@@ -413,6 +413,30 @@
   Object.assign(UI.en,{pasteError:'Not checked. Paste a complete sentence in readable English text.',pasteScope:'Only the pasted English text was checked. Other terms, layout and selected options were not checked.'});
   Object.assign(UI.hi,{pasteError:'जाँच नहीं हुई। अंग्रेज़ी में एक पूरा, स्पष्ट वाक्य पेस्ट करें।',pasteScope:'केवल पेस्ट किए गए अंग्रेज़ी टेक्स्ट की जाँच हुई। अन्य शर्तें, लेआउट और चुने विकल्प नहीं जाँचे गए।'});
   Object.assign(UI.kn,{pasteError:'ಪರಿಶೀಲಿಸಿಲ್ಲ. ಓದಲು ಸಾಧ್ಯವಿರುವ ಪೂರ್ಣ ಇಂಗ್ಲಿಷ್ ವಾಕ್ಯ ಅಂಟಿಸಿ.',pasteScope:'ಅಂಟಿಸಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.'});
+  // Draft actions pending native review. English uses the detector's original advice.
+  const actions={
+    contact_access:['संपर्क सूची की अनुमति बंद करें और पूछें कि इसकी ज़रूरत क्यों है।','ಸಂಪರ್ಕ ಪಟ್ಟಿಯ ಅನುಮತಿ ನಿಲ್ಲಿಸಿ ಮತ್ತು ಅದು ಏಕೆ ಬೇಕೆಂದು ಕೇಳಿ.'],
+    harassment_recovery:['पूछें कि किस्त में देरी होने पर किससे संपर्क किया जाएगा।','ಕಂತು ತಡವಾದರೆ ಯಾರನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಾರೆ ಎಂದು ಕೇಳಿ.'],
+    data_sale:['देखें कि अपनी जानकारी की बिक्री रोकने का विकल्प कहाँ है।','ನಿಮ್ಮ ಮಾಹಿತಿ ಮಾರಾಟವನ್ನು ತಡೆಯುವ ಆಯ್ಕೆ ಹುಡುಕಿ.'],
+    auto_debit:['अगली कटौती की तारीख और भुगतान रोकने का तरीका जाँचें।','ಮುಂದಿನ ಕಡಿತದ ದಿನಾಂಕ ಮತ್ತು ಪಾವತಿ ನಿಲ್ಲಿಸುವ ವಿಧಾನ ಪರಿಶೀಲಿಸಿ.'],
+    high_cost:['सभी शुल्क जोड़कर कुल चुकाने वाली रकम पूछें।','ಎಲ್ಲ ಶುಲ್ಕ ಸೇರಿಸಿ ಒಟ್ಟು ಎಷ್ಟು ಪಾವತಿಸಬೇಕು ಎಂದು ಕೇಳಿ.'],
+    non_refundable:['भुगतान से पहले पूछें कि रद्द करने पर कितनी रकम वापस मिलेगी।','ಪಾವತಿಸುವ ಮೊದಲು ರದ್ದು ಮಾಡಿದರೆ ಎಷ್ಟು ಹಣ ಹಿಂದಿರುಗುತ್ತದೆ ಎಂದು ಕೇಳಿ.'],
+    data_sharing:['देखें कि जानकारी किसे दी जाती है और गैरज़रूरी साझाकरण बंद करें।','ಯಾರಿಗೆ ಮಾಹಿತಿ ನೀಡುತ್ತಾರೆ ಎಂದು ನೋಡಿ, ಅನಗತ್ಯ ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಿ.'],
+    sensitive_data:['ज़रूरत और सुरक्षा का तरीका जाने बिना निजी जानकारी न दें।','ಅಗತ್ಯ ಮತ್ತು ಸುರಕ್ಷತೆಯ ಬಗ್ಗೆ ತಿಳಿಯುವವರೆಗೆ ಖಾಸಗಿ ಮಾಹಿತಿ ನೀಡಬೇಡಿ.'],
+    perpetual_license:['अपलोड से पहले पूछें कि हटाने के बाद भी सामग्री का उपयोग होगा या नहीं।','ಅಪ್‌ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ಅಳಿಸಿದ ನಂತರವೂ ವಿಷಯ ಬಳಸುತ್ತಾರೆಯೇ ಎಂದು ಕೇಳಿ.'],
+    unilateral_changes:['पूछें कि बदली हुई शर्तों की सूचना कैसे मिलेगी।','ಬದಲಾದ ಷರತ್ತುಗಳ ಸೂಚನೆ ಹೇಗೆ ಸಿಗುತ್ತದೆ ಎಂದು ಕೇಳಿ.'],
+    cancellation_obstruction:['शुरू करने से पहले रद्द करने का तरीका और समय सीमा ढूँढें।','ಆರಂಭಿಸುವ ಮೊದಲು ರದ್ದು ಮಾಡುವ ವಿಧಾನ ಮತ್ತು ಗಡುವು ಹುಡುಕಿ.'],
+    arbitration_waiver:['पूछें कि विवाद कहाँ सुलझेगा और खर्च कौन देगा।','ವಿವಾದ ಎಲ್ಲಿ ಬಗೆಹರಿಯುತ್ತದೆ ಮತ್ತು ವೆಚ್ಚ ಯಾರು ಭರಿಸುತ್ತಾರೆ ಎಂದು ಕೇಳಿ.'],
+    tracking_retention:['देखें कि जानकारी कब मिटेगी और ट्रैकिंग कैसे बंद होगी।','ಮಾಹಿತಿ ಯಾವಾಗ ಅಳಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಟ್ರ್ಯಾಕಿಂಗ್ ಹೇಗೆ ನಿಲ್ಲಿಸಬಹುದು ಎಂದು ನೋಡಿ.'],
+    liability_waiver:['पूछें कि गलती होने पर नुकसान की भरपाई कौन करेगा।','ತಪ್ಪಾದರೆ ನಷ್ಟವನ್ನು ಯಾರು ಭರಿಸುತ್ತಾರೆ ಎಂದು ಕೇಳಿ.'],
+    consent_override:['आगे बढ़ने से पहले जाँचें कि किस कदम को सहमति माना जाएगा।','ಮುಂದುವರಿಯುವ ಮೊದಲು ಯಾವ ಕ್ರಮವನ್ನು ಒಪ್ಪಿಗೆ ಎಂದು ಪರಿಗಣಿಸುತ್ತಾರೆ ಎಂದು ನೋಡಿ.']
+  };
+  function action(lang,id,fallback){
+    return actions[id]?.[{hi:0,kn:1}[lang]] || fallback || t(lang,'tip');
+  }
+  Object.assign(UI.en,{offlineReady:'Offline copy ready.',offlinePending:'Offline copy not confirmed.',offlineFile:'This file works offline. Open the hosted version to install.',offlineUnavailable:'Offline installation unavailable. Use the standalone HTML file.',installMenu:'Use the browser menu to install or add to your home screen where supported.'});
+  Object.assign(UI.hi,{offlineReady:'ऑफ़लाइन प्रति तैयार है।',offlinePending:'ऑफ़लाइन प्रति की पुष्टि नहीं हुई।',offlineFile:'यह फ़ाइल ऑफ़लाइन चलती है। इंस्टॉल करने के लिए वेबसाइट खोलें।',offlineUnavailable:'ऑफ़लाइन इंस्टॉल नहीं हो सका। अलग HTML फ़ाइल इस्तेमाल करें।',installMenu:'यदि विकल्प उपलब्ध हो तो ब्राउज़र मेन्यू से इंस्टॉल करें या होम स्क्रीन पर जोड़ें।'});
+  Object.assign(UI.kn,{offlineReady:'ಆಫ್‌ಲೈನ್ ಪ್ರತಿ ಸಿದ್ಧವಾಗಿದೆ.',offlinePending:'ಆಫ್‌ಲೈನ್ ಪ್ರತಿ ಖಚಿತವಾಗಿಲ್ಲ.',offlineFile:'ಈ ಕಡತ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಸ್ಥಾಪಿಸಲು ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ.',offlineUnavailable:'ಆಫ್‌ಲೈನ್ ಸ್ಥಾಪನೆ ಲಭ್ಯವಿಲ್ಲ. ಪ್ರತ್ಯೇಕ HTML ಕಡತ ಬಳಸಿ.',installMenu:'ಲಭ್ಯವಿದ್ದರೆ ಬ್ರೌಸರ್ ಮೆನುವಿನಿಂದ ಸ್ಥಾಪಿಸಿ ಅಥವಾ ಮುಖಪುಟಕ್ಕೆ ಸೇರಿಸಿ.'});
   const norm = (l) => (LANGS[l] ? l : 'en');
   function t(lang, key) { lang = norm(lang); return (UI[lang] && UI[lang][key]) || UI.en[key] || key; }
   function category(lang, id, fallback) {
@@ -436,5 +460,5 @@
     return LANGS[n] ? n : 'en';
   }
 
-  return { LANGS, UI, t, category, domTitle, domText, grade, detectLang, readableEnglish };
+  return { LANGS, UI, t, category, action, domTitle, domText, grade, detectLang, readableEnglish };
 });

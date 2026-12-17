@@ -55,7 +55,7 @@
     const c = I18n.category(L(), f.category, { label: f.label, plain: f.plain });
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[f.severity] }),
       h('div', {}, h('strong', {}, c.label + ' '), h('span', { class: 'sub' }, '(' + t(f.severity) + ')'),
-        h('p', {}, c.plain), h('q', {}, f.matched), h('p', {}, f.excerpt), h('div', { class: 'tipline' }, '→ ' + (L()==='en'?f.tip:t('tip'))),
+        h('p', {}, c.plain), h('q', {}, f.matched), h('p', {}, f.excerpt), h('div', { class: 'tipline' }, '→ ' + I18n.action(L(),f.category,f.tip)),
         canShow ? h('button', { onclick: () => send({ type: 'tl:focus', kind: 'clause', id: f.key }) }, t('showInText')) : null));
   }
   function fill(el, nodes, emptyText) {

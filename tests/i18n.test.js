@@ -25,3 +25,13 @@ test('server taxonomy matches the engine (no drift)', () => {
 test('falls back to English for unknown language', () => {
   assert.strictEqual(I18n.t('xx', 'rescan'), 'Rescan page');
 });
+
+test('every policy warning has an actionable localized next step',()=>{
+ for(const lang of ['hi','kn']){
+   const steps=P.CATEGORIES.map(cat=>I18n.action(lang,cat.id,cat.tip));
+   assert.equal(new Set(steps).size,P.CATEGORIES.length);
+   for(const step of steps)assert.match(step,lang==='hi'?/[ऀ-ॿ]/:/[ಀ-೿]/);
+   for(const key of ['offlineReady','offlinePending','offlineFile','offlineUnavailable'])assert.match(I18n.t(lang,key),lang==='hi'?/[ऀ-ॿ]/:/[ಀ-೿]/);
+ }
+ for(const cat of P.CATEGORIES)assert.equal(I18n.action('en',cat.id,cat.tip),cat.tip);
+});

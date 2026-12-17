@@ -217,7 +217,7 @@
       if(!settings.chip||!f)return;
       const title=f.category?catOf(f).label:domT(f);
       const why=f.category?catOf(f).plain:I18n.domText(L(),f.type,f.detail);
-      const action=f.category&&L()==='en'?f.tip:tr(f.category?'tip':f.type==='prechecked'?'uncheck':'checkChoice');
+      const action=f.category?I18n.action(L(),f.category,f.tip):tr(f.type==='prechecked'?'uncheck':'checkChoice');
       const view=h('button',{onclick:()=>{panelOpen=true;renderFab();panelEl?.querySelector('button')?.focus();}},tr('viewDetails'));
       const dismiss=h('button',{'data-dismiss':'',onclick:()=>{risks.forEach(r=>dismissed.add(key(r)));panelOpen=false;renderFab();}},tr('dismiss'));
       card=h('section',{class:'warning-card','aria-label':'TrustLens'},h('strong',{},title),h('q', {style:'display:block'},(f.matched||f.snippet||'').slice(0,100)),h('p',{},why),h('p',{},action),view,dismiss);
@@ -255,7 +255,7 @@
         panel.appendChild(h('div', { class: 'item' },
           h('span', { class: 'dot', style: 'background:' + SEV_COLOR[f.severity] }),
           h('div', {}, h('strong', {}, catOf(f).label), h('p', {}, catOf(f).plain), h('q', {}, f.matched), h('p', {}, f.excerpt),
-            h('p', {}, h('em', {}, '→ ' + (L()==='en'?f.tip:tr('tip')))), btn)));
+            h('p', {}, h('em', {}, '→ ' + I18n.action(L(),f.category,f.tip))), btn)));
       }
       if (ps.findings.length > 12) panel.appendChild(h('div', { class: 'muted' }, '+' + (ps.findings.length - 12) + ' '+tr('morePopup')));
 

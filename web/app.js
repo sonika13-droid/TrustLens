@@ -133,7 +133,7 @@
     const scope=tr('Only the English text you provided was checked. Other terms, layout and selected options were not checked.',
       'केवल दिए गए अंग्रेज़ी टेक्स्ट की जाँच हुई। अन्य शर्तें, लेआउट और चुने विकल्प नहीं जाँचे गए।',
       'ನೀವು ನೀಡಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.');
-    const action=top?(lang==='en'?top.tip:I18n.t(lang,'tip')):I18n.t(lang,'checkOwn');
+    const action=top?I18n.action(lang,top.category,top.tip):I18n.t(lang,'checkOwn');
     into.append(h('header',{class:'answer'},
       h('h2',{},top?I18n.t(lang,'hasWarnings'):ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
       h('p',{},scope),h('strong',{class:'next-step'},action)));
@@ -144,7 +144,7 @@
       const reason=h('article',{class:'finding '+f.severity},h('h3',{},c.label),h('p',{},c.plain),
         h('blockquote',{class:'private-source'},f.matched));
       if(!seen.has(f.category)&&seen.size<3){into.append(reason);seen.add(f.category);}
-      more.append(h('h4',{class:'finding'},c.label),h('p',{class:'private-source'},f.excerpt),h('p',{},lang==='en'?f.tip:I18n.t(lang,'tip')));
+      more.append(h('h4',{class:'finding'},c.label),h('p',{class:'private-source'},f.excerpt),h('p',{},I18n.action(lang,f.category,f.tip)));
     }
     more.append(h('p',{},I18n.t(lang,'caveat')));
     if(ml?.review) more.append(h('section',{class:'ml-signal'},

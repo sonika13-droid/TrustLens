@@ -115,14 +115,13 @@
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;$('install').textContent=tr('installReady','Install TrustLens');});
   const note=s=>$('install-status').textContent=s;
   $('install').onclick=async()=>{
-    if(local){note('This file already works offline. For installation, open the hosted edition over HTTPS or localhost.');return;}
+    if(local){note(tr('offlineFile','This file works offline.'));return;}
     if(installer){await installer.prompt();installer=null;return;}
-    note((ready?'Offline copy ready. ':'Offline copy not confirmed. ')+
-      'Use the browser menu to install or add to your home screen where supported.');
+    note(tr(ready?'offlineReady':'offlinePending','')+' '+tr('installMenu',''));
   };
   if(!local && 'serviceWorker' in navigator){
     navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{ready=true;})
-      .catch(()=>note('Offline installation is unavailable here. Use the standalone HTML edition.'));
+      .catch(()=>note(tr('offlineUnavailable','Offline installation unavailable.')));
   }
   applyLang(currentLang());
 })();

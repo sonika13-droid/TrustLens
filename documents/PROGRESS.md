@@ -62,3 +62,5 @@ Mobile performance. One cold local Chrome run at 320 CSS pixels before and after
 Offline reliability. API outage blocked installation before the fix. Static lessons and clean-shell routing now support offline home query and index launches without caching query URLs. 101 tests passed. All seven Chrome suites passed. P 1.00 R 0.63 F1 0.77. Repeat startup run 297615 decoded script bytes and 2773 ms shows high timing variability. No phone speed claim. See guides/MANUAL-CHECKS.md for pending human verification. No merge or deployment.
 
 Detection. Two public Shopify billing excerpts and negation checks failed before implementation and now pass. Added publisher exclusion. 103 tests passed. Regression P 1.00 R 0.63 unchanged. No new human labels or accuracy claim.
+
+Multilingual guidance. Added 15 category-specific actions in Hindi and Kannada across web, extension and popup, plus offline status translations. 104 tests passed, P 1.00 R 0.63. Offline DOM check confirmed both languages for recurring payments and installation. Pending native review. English detection and OCR unchanged.
