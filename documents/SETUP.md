@@ -31,7 +31,7 @@ Stop the standalone server first if port 8787 is occupied. For the paper and the
 
 ```bash
 cd ~/trustlens
-npm ci --ignore-scripts  # locked OCR runtime, English data and test tools
+npm ci --ignore-scripts  # locked OCR runtime, English, Hindi and Kannada data and test tools
 node tools/bundle-ocr.js
 node tools/train.js
 node tools/offline.js
@@ -145,13 +145,13 @@ Choose Settings and the site mode to override Automatic. Never stops automatic s
 
 ## Quick check on a phone
 
-The installed web app opens the checker. On the website choose Check text or image. Paste English text or select a cropped PNG, JPEG or WebP. Remove private details first. Correct any OCR errors, select Analyse text and check the action. View details contains all supporting excerpts. The suggested next step cannot establish that a product is safe.
+The installed web app opens the checker. On the website choose Check text or image. Paste English text or choose **Screenshot language** before selecting a cropped PNG, JPEG or WebP. Remove private details first. Compare the editable text against the image, including amounts and dates. Hindi and Kannada support transcription and manual review only. For English, correct any OCR errors, select Analyse text and check the action. View details contains all supporting excerpts. The suggested next step cannot establish that a product is safe.
 
 ### Optional Android share receiver
 
 From the repository root on Windows, run node tools/offline.js and then ./android/build.ps1 in PowerShell with Android SDK platform 35, build tools 36.0.0 and the Android Studio JDK installed. Override -Sdk and -Jdk if needed. This creates TrustLens-share.apk locally with a temporary test signing identity. A fresh signature is generated per build, so it is unsuitable for production updates. The APK and signing key stay outside Git.
 
-Use a dedicated test device with current Android System WebView. The app is a share destination only. With a test build installed, select fictional English text or one screenshot in another app, then Share → TrustLens. Text is editable and the screenshot reader uses the offline English OCR bundle. Use the web app for regular upload and paste. The local receiver supports up to 50,000 characters or one PNG, JPEG or WebP up to 8 MiB. No Android internet or broad storage permission is requested.
+Use a dedicated test device with current Android System WebView. The app is a share destination only. With a test build installed, select fictional English text or one screenshot in another app, then Share → TrustLens. Text is editable and automatic screenshot input defaults to English. Use the web checker for Hindi or Kannada screenshots. Use the web app for regular upload and paste. The local receiver supports up to 50,000 characters or one PNG, JPEG or WebP up to 8 MiB. No Android internet or broad storage permission is requested.
 
 Pending device checks include share-sheet discovery, text and PNG/JPEG/WebP forwarding in airplane mode, missing URI access, oversized input, cropped or mixed-language OCR, TalkBack, low-memory startup and actual time to a decision. A desktop browser test of the input bridge alone cannot certify Android behavior.
 
