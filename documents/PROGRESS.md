@@ -44,3 +44,5 @@ Open issues include reassuring scores, cross-site policy URLs, missed categories
 Mobile redesign. User deferred observations. Installed app opens the checker. Full evidence remains expandable. No risk grade on pasted results. Tests 91 passed, frozen P 1.00 R 0.63. Device timing and native review pending.
 
 Policy privacy. Origin, query, credentials and redirects checked before or during fetch. Setup guide corrected. 93 tests passed including two new network boundary tests. Web, cache and OCR suites passed on mobile results.
+
+Detection. Two sourced recurring-payment development misses fixed with three negative controls. 95 tests passed. Frozen P 1.00 R 0.63 unchanged. No independent accuracy gain claimed. Needs human labels from new providers.

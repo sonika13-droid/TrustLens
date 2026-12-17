@@ -839,6 +839,8 @@ body.contrast .hero .lead{color:white}
         [/\b(?:lender|we|bank)\s+(?:(?:will|may|can)\s+)?(?:withdraw|deduct|debit)\w*\s+(?:each|every|your|the)\s+(?:monthly\s+)?(?:instalments?|installments?|payments?|emis?)\b[^.;]{0,45}\b(?:account|wallet|card)\b/i, 2.6],
         [/\b(?:paid )?(?:subscriptions?|memberships?|plans?)\b[^.;]{0,80}\b(?:will )?automatically continue (?:each|every) (?:month|week|year) until you cancel\b/i, 2.5],
         [/\bpaid (?:subscriptions?|memberships?|plans?) continue indefinitely until cancel(?:led|ed)\b/i, 2.5],
+        [/\b(?:you (?:are|will be)|your (?:card|account|payment method) (?:is|will be)) (?:charged|billed|debited) once (?:a|per) (?:week|month|quarter|year)\b/i, 2.5],
+        [/\b(?:subscription|membership|plan) continues to be (?:charged|billed)\b[^.;]{0,100}\b(?:unless|until) (?:you cancel|cancelled|canceled)\b/i, 2.5],
         [/\brolls? over (?:each|every) (?:month|year|week)\b[^.;]{0,70}\b(?:taken|charged|debited|billed)\b/i, 2.4],
         [/\b(?:billed|charged|debited) (?:monthly|weekly|quarterly|annually|yearly)\b/i, 2.5],
         [/\b(?:plan|subscription|membership) (?:will )?continue[s]? at (?:the )?(?:advertised )?recurring price\b/i, 2.5],
