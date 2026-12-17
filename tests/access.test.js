@@ -25,7 +25,27 @@ test('speech only uses local voices and stops',async t=>{
  $('#listen').click();assert.equal(spoken,undefined);
  w.speechSynthesis.getVoices=()=>[{lang:'en-IN',localService:true}];
  $('#listen').click();assert.ok(spoken.text.includes('loan'));assert.ok(spoken.voice.localService);
- $('#stop').click();assert.ok(stops);
+  $('#stop').click();assert.ok(stops);
+});
+test('language switch translates chrome and selects matching Hindi/Kannada local voice',async t=>{
+  const {w,$}=await page(t,'home');
+  let spoken;
+  w.SpeechSynthesisUtterance=class {constructor(s){this.text=s;}};
+  w.speechSynthesis={
+    getVoices:()=>[{lang:'en-IN',localService:true},{lang:'hi-IN',localService:true},{lang:'kn-IN',localService:true}],
+    speak:s=>spoken=s,cancel:()=>{}
+  };
+  for(const [lang,expectedNav,expectedVoice] of [['hi','प्रमाण','hi-IN'],['kn','ಪುರಾವೆ','kn-IN']]){
+    $('#lang').value=lang;
+    $('#lang').dispatchEvent(new w.Event('change'));
+    await new Promise(r=>setImmediate(r));
+    assert.notEqual($('#listen').textContent,'Read aloud');
+    assert.equal($('a[data-route="research"]').textContent,expectedNav);
+    spoken=undefined;
+    $('#listen').click();
+    assert.ok(spoken,'expected speech for '+lang);
+    assert.equal(spoken.lang,expectedVoice);
+  }
 });
 test('assessment reports per-topic counts and next practice, retry clears answers',async t=>{
  const {$}=await page(t,'practice');

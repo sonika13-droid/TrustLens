@@ -34,6 +34,16 @@
       helplines: 'Where to complain (India)',
       guardTitle: 'Before you agree…', guardBody: 'TrustLens found serious risks on this page:', guardBack: 'Go back', guardGo: 'I understand — continue', guardMore: 'and {n} more',
       caveat: 'This checker recognises known risky wording and can miss clauses that are phrased differently. No flag does not mean safe — read the key terms yourself.',
+      listen: 'Read aloud', stop: 'Stop', access: 'Aa · Accessibility',
+      senior: 'Senior mode', contrast: 'High contrast', textSize: 'Text size',
+      sizeNormal: 'Standard', sizeLarge: 'Large', sizeLargest: 'Extra large',
+      readSpeed: 'Reading speed', speedSlow: 'Slow', speedNormal: 'Normal', reset: 'Reset',
+      install: 'Install or use offline', installReady: 'Install TrustLens',
+      skipToContent: 'Skip to content',
+      footerNote: 'Free & open source. No ads, no accounts, no tracking. Practice answers are never uploaded. Findings are automated signals, not legal advice or a legal finding against any company.',
+      voiceReading: 'Reading with an on-device voice.',
+      voiceMissing: 'No on-device {lang} voice found. Install a local speech voice in your device settings or use your screen reader.',
+      voiceError: 'Voice unavailable. Try another installed voice.',
     },
     hi: {
       tabPage: 'यह पेज', tabPaste: 'टेक्स्ट पेस्ट करें', tabSettings: 'सेटिंग्स',
@@ -53,8 +63,18 @@
       shareSent: 'धन्यवाद — रिपोर्ट भेज दी गई।', shareFail: 'कम्युनिटी सर्वर तक नहीं पहुँच सके।', shareNone: 'इस पेज पर रिपोर्ट करने लायक कुछ नहीं।',
       serverLabel: 'कम्युनिटी सर्वर', serverHint: 'साझा करना पूरी तरह बंद करने के लिए खाली छोड़ें।',
       helplines: 'शिकायत कहाँ करें (भारत)',
-      guardTitle: 'सहमत होने से पहले…', guardBody: 'TrustLens को इस पेज पर गंभीर जोखिम मिले:', guardBack: 'वापस जाएँ', guardGo: 'ठीक है, आगे बढ़ें', guardMore: 'और {n} अन्य',
+      guardTitle: 'सहमत होने से पहले…', guardBody: 'TrustLens को इस पेज पर गंभीर जोखिम मिले:', guardBack: 'वापस जाएँ', guardGo: 'मैं समझ गया — आगे बढ़ें', guardMore: 'और {n} अन्य',
       caveat: 'यह जाँचकर्ता जाने-पहचाने जोखिम भरे शब्दों को पहचानता है और अलग शब्दों में लिखी धाराएँ चूक सकता है। कोई चेतावनी न होने का मतलब सुरक्षित होना नहीं है — मुख्य शर्तें खुद पढ़ें।',
+      listen: 'सुनें', stop: 'रोकें', access: 'Aa · पठन सहायता',
+      senior: 'सीनियर मोड', contrast: 'उच्च कंट्रास्ट', textSize: 'अक्षर का आकार',
+      sizeNormal: 'सामान्य', sizeLarge: 'बड़ा', sizeLargest: 'बहुत बड़ा',
+      readSpeed: 'पढ़ने की गति', speedSlow: 'धीमी', speedNormal: 'सामान्य', reset: 'रीसेट करें',
+      install: 'इंस्टॉल करें या ऑफ़लाइन चलाएँ', installReady: 'TrustLens इंस्टॉल करें',
+      skipToContent: 'मुख्य सामग्री पर जाएँ',
+      footerNote: 'निःशुल्क और ओपन सोर्स। कोई विज्ञापन नहीं, कोई खाता नहीं, कोई ट्रैकिंग नहीं। अभ्यास के उत्तर कभी अपलोड नहीं होते। परिणाम केवल स्वचालित संकेत हैं, कानूनी सलाह या किसी कंपनी के विरुद्ध कानूनी निष्कर्ष नहीं।',
+      voiceReading: 'डिवाइस की आवाज़ से पढ़ा जा रहा है।',
+      voiceMissing: 'इस डिवाइस पर {lang} की स्थानीय आवाज़ उपलब्ध नहीं है। डिवाइस सेटिंग्स में ऑफ़लाइन आवाज़ जोड़ें या स्क्रीन रीडर का उपयोग करें।',
+      voiceError: 'आवाज़ उपलब्ध नहीं है। कृपया दूसरी इंस्टॉल की गई आवाज़ आज़माएँ।',
     },
     kn: {
       tabPage: 'ಈ ಪುಟ', tabPaste: 'ಪಠ್ಯ ಅಂಟಿಸಿ', tabSettings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
@@ -76,6 +96,16 @@
       helplines: 'ದೂರು ಎಲ್ಲಿ ಸಲ್ಲಿಸಬೇಕು (ಭಾರತ)',
       guardTitle: 'ಒಪ್ಪುವ ಮೊದಲು…', guardBody: 'ಈ ಪುಟದಲ್ಲಿ TrustLens ಗಂಭೀರ ಅಪಾಯಗಳನ್ನು ಕಂಡುಕೊಂಡಿದೆ:', guardBack: 'ಹಿಂದೆ ಹೋಗಿ', guardGo: 'ಅರ್ಥವಾಯಿತು — ಮುಂದುವರಿಸಿ', guardMore: 'ಮತ್ತು {n} ಇನ್ನಷ್ಟು',
       caveat: 'ಈ ಪರಿಶೀಲಕ ತಿಳಿದ ಅಪಾಯಕಾರಿ ಪದಬಳಕೆಯನ್ನು ಗುರುತಿಸುತ್ತದೆ; ಬೇರೆ ರೀತಿ ಬರೆದ ಷರತ್ತುಗಳನ್ನು ತಪ್ಪಿಸಬಹುದು. ಎಚ್ಚರಿಕೆ ಇಲ್ಲದಿರುವುದು ಸುರಕ್ಷಿತ ಎಂದಲ್ಲ — ಮುಖ್ಯ ನಿಯಮಗಳನ್ನು ನೀವೇ ಓದಿ.',
+      listen: 'ಓದಿ ಹೇಳಿ', stop: 'ನಿಲ್ಲಿಸಿ', access: 'Aa · ಓದುವ ನೆರವು',
+      senior: 'ಹಿರಿಯರ ಮೋಡ್', contrast: 'ಹೆಚ್ಚು ಕಾಂಟ್ರಾಸ್ಟ್', textSize: 'ಅಕ್ಷರ ಗಾತ್ರ',
+      sizeNormal: 'ಸಾಮಾನ್ಯ', sizeLarge: 'ದೊಡ್ಡದು', sizeLargest: 'ಅತಿ ದೊಡ್ಡದು',
+      readSpeed: 'ಓದುವ ವೇಗ', speedSlow: 'ನಿಧಾನ', speedNormal: 'ಸಾಮಾನ್ಯ', reset: 'ಮರುಹೊಂದಿಸಿ',
+      install: 'ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ ಅಥವಾ ಆಫ್‌ಲೈನ್ ಬಳಸಿ', installReady: 'TrustLens ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ',
+      skipToContent: 'ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ',
+      footerNote: 'ಉಚಿತ ಮತ್ತು ಮುಕ್ತ ಮೂಲ. ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ಖಾತೆಗಳಿಲ್ಲ, ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ. ಅಭ್ಯಾಸದ ಉತ್ತರಗಳನ್ನು ಎಂದಿಗೂ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ. ಫಲಿತಾಂಶಗಳು ಸ್ವಯಂಚಾಲಿತ ಸೂಚನೆಗಳು ಮಾತ್ರ — ಕಾನೂನು ಸಲಹೆ ಅಥವಾ ಯಾವುದೇ ಕಂಪನಿಯ ವಿರುದ್ಧದ ತೀರ್ಪಲ್ಲ.',
+      voiceReading: 'ಸಾಧನದ ಧ್ವನಿಯಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ.',
+      voiceMissing: 'ಈ ಸಾಧನದಲ್ಲಿ {lang} ಸ್ಥಳೀಯ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ಸಾಧನದ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆಫ್‌ಲೈನ್ ಧ್ವನಿಯನ್ನು ಸೇರಿಸಿ ಅಥವಾ ಸ್ಕ್ರೀನ್ ರೀಡರ್ ಬಳಸಿ.',
+      voiceError: 'ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ ಬೇರೆ ಧ್ವನಿಯನ್ನು ಪ್ರಯತ್ನಿಸಿ.',
     },
   };
 
@@ -137,6 +167,43 @@
     },
   };
 
+  const DOM_TEXT = {
+    hi: {
+      urgency: 'जल्दबाज़ी पैदा करने वाले शब्द ("जल्दी करें", "अभी खत्म हो रहा है"), ताकि आप सोचने या तुलना करने से पहले ही हाँ कर दें।',
+      scarcity: '"सिर्फ़ 2 बचे हैं" जैसे संदेश। कभी सच होते हैं, पर अक्सर हर किसी को यही तय संदेश दिखाया जाता है।',
+      social_pressure: '"27 लोग अभी इसे देख रहे हैं" — ऐसे आँकड़े जो अक्सर अपने-आप गढ़े जाते हैं।',
+      countdown: 'दबाव बनाने के लिए चलती हुई घड़ी। पेज रीलोड करें: अगर समय फिर से शुरू हो जाए, तो यह नकली है।',
+      fake_timer: 'ऐसा टाइमर जो पेज रीलोड करने पर फिर शुरू हो या हिले ही नहीं — ऐसी समय-सीमा जो असल में है ही नहीं।',
+      prechecked: 'बीमा, दान, सदस्यता या सहमति के लिए आपके लिए पहले से टिक किया हुआ बॉक्स।',
+      bundled_consent: 'एक ही टिक से शर्तों के साथ-साथ मार्केटिंग और डेटा साझा करने की भी सहमति ले लेना। सहमति अलग और स्पष्ट होनी चाहिए।',
+      confirmshaming: '"नहीं, मुझे पैसे बचाना पसंद नहीं" — मना करने का विकल्प आपको शर्मिंदा या दोषी महसूस कराता है।',
+      hidden_optout: '"नहीं" कहने का विकल्प बहुत छोटे, हल्के या धुँधले अक्षरों में छिपा होता है ताकि आपकी नज़र न पड़े।',
+      lopsided_choice: 'बड़ा-सा चमकदार "हाँ" बटन और उसके बगल में छोटा, साधारण "नहीं" लिंक।',
+      cookie_no_reject: 'स्वीकार करना एक क्लिक में हो जाता है, लेकिन सीधे मना करने का बटन सामने नहीं दिया जाता।',
+      fine_print: 'शुल्क, नवीनीकरण या रद्द करने की शर्तें बहुत छोटे या हल्के अक्षरों में लिखी होना।',
+      auto_debit: 'बार-बार या अपने-आप पैसे कटना। राशि, समय और इसे रोकने का तरीका पहले जाँचें।',
+      trial_trap: '"मुफ़्त" ट्रायल जो बिना स्पष्ट चेतावनी के अपने-आप पेड प्लान में बदल जाता है।',
+      permission_request: 'ज़्यादातर सेवाओं को कॉन्टैक्ट लिस्ट, SMS या कॉल लॉग की ज़रूरत नहीं होती; लोन ऐप्स ने उधार लेने वालों को परेशान करने के लिए इनका दुरुपयोग किया है।',
+    },
+    kn: {
+      urgency: 'ಯೋಚಿಸುವ ಅಥವಾ ಹೋಲಿಸುವ ಮೊದಲೇ ಒಪ್ಪುವಂತೆ ತರಾತುರಿ ಮಾಡುವ ಪದಗಳು ("ಬೇಗ ಮಾಡಿ", "ಕೊಡುಗೆ ಮುಗಿಯುತ್ತಿದೆ").',
+      scarcity: '"ಇನ್ನು 2 ಮಾತ್ರ ಬಾಕಿ" ಎಂಬ ಸಂದೇಶಗಳು. ಕೆಲವೊಮ್ಮೆ ನಿಜ, ಆದರೆ ಹಲವು ಬಾರಿ ಎಲ್ಲರಿಗೂ ಒಂದೇ ಸ್ಥಿರ ಸಂದೇಶ ತೋರಿಸಲಾಗುತ್ತದೆ.',
+      social_pressure: '"ಈಗ 27 ಜನ ಇದನ್ನು ನೋಡುತ್ತಿದ್ದಾರೆ" — ಸಾಮಾನ್ಯವಾಗಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ತೋರಿಸುವ ಸಂಖ್ಯೆಗಳು.',
+      countdown: 'ಒತ್ತಡ ಹೇರಲು ಓಡುವ ಗಡಿಯಾರ. ಪುಟವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ ನೋಡಿ: ಸಮಯ ಮತ್ತೆ ಮೊದಲಿನಿಂದ ಶುರುವಾದರೆ ಅದು ನಕಲಿ.',
+      fake_timer: 'ಮರುಲೋಡ್ ಮಾಡಿದಾಗ ಮತ್ತೆ ಶುರುವಾಗುವ ಅಥವಾ ಮುಂದೆ ಹೋಗದ ಟೈಮರ್ — ನಿಜವಾಗಿ ಇಲ್ಲದ ಗಡುವು.',
+      prechecked: 'ವಿಮೆ, ದಾನ, ಚಂದಾ ಅಥವಾ ಒಪ್ಪಿಗೆಗಾಗಿ ನಿಮಗಾಗಿ ಮೊದಲೇ ಟಿಕ್ ಮಾಡಿದ ಬಾಕ್ಸ್.',
+      bundled_consent: 'ಒಂದೇ ಟಿಕ್‌ನಲ್ಲಿ ನಿಯಮಗಳ ಜೊತೆಗೆ ಮಾರ್ಕೆಟಿಂಗ್ ಮತ್ತು ಡೇಟಾ ಹಂಚಿಕೆಗೂ ಒಪ್ಪಿಗೆ ಪಡೆಯುವುದು. ಒಪ್ಪಿಗೆ ಬೇರೆ ಬೇರೆಯಾಗಿ ಮತ್ತು ಸ್ಪಷ್ಟವಾಗಿರಬೇಕು.',
+      confirmshaming: '"ಬೇಡ, ನನಗೆ ಹಣ ಉಳಿಸುವುದು ಇಷ್ಟವಿಲ್ಲ" — ನಿರಾಕರಿಸುವ ಆಯ್ಕೆಯೇ ನಿಮ್ಮನ್ನು ಮುಜುಗರಪಡಿಸುವಂತಿರುತ್ತದೆ.',
+      hidden_optout: '"ಬೇಡ" ಎನ್ನುವ ಆಯ್ಕೆಯನ್ನು ನಿಮ್ಮ ಕಣ್ಣಿಗೆ ಬೀಳದಂತೆ ಅತಿ ಚಿಕ್ಕ, ಮಂದ ಅಥವಾ ಮಸುಕಾದ ಅಕ್ಷರಗಳಲ್ಲಿ ಇಡಲಾಗುತ್ತದೆ.',
+      lopsided_choice: 'ದೊಡ್ಡ "ಹೌದು" ಬಟನ್ ಪಕ್ಕದಲ್ಲಿ ಚಿಕ್ಕದಾದ, ಸಾಧಾರಣ "ಬೇಡ" ಲಿಂಕ್.',
+      cookie_no_reject: 'ಒಪ್ಪಿಕೊಳ್ಳಲು ಒಂದೇ ಕ್ಲಿಕ್ ಸಾಕು, ಆದರೆ ನೇರವಾಗಿ ತಿರಸ್ಕರಿಸುವ ಆಯ್ಕೆಯನ್ನು ಮುಂಭಾಗದಲ್ಲಿ ನೀಡುವುದಿಲ್ಲ.',
+      fine_print: 'ಶುಲ್ಕ, ನವೀಕರಣ ಅಥವಾ ರದ್ದತಿ ನಿಯಮಗಳನ್ನು ಓದಲು ಕಷ್ಟವಾಗುವಷ್ಟು ಚಿಕ್ಕ ಅಥವಾ ಮಂದ ಅಕ್ಷರಗಳಲ್ಲಿ ತೋರಿಸುವುದು.',
+      auto_debit: 'ಪದೇ ಪದೇ ಅಥವಾ ತಾನಾಗಿ ಹಣ ಕಡಿತವಾಗುವುದು. ಮೊತ್ತ, ಅವಧಿ ಮತ್ತು ನಿಲ್ಲಿಸುವ ವಿಧಾನವನ್ನು ಮೊದಲೇ ಪರಿಶೀಲಿಸಿ.',
+      trial_trap: 'ಸೂಚನೆ ಇಲ್ಲದೆಯೇ ತಾನಾಗಿ ಪಾವತಿ ಯೋಜನೆಯಾಗಿ ಬದಲಾಗುವ "ಉಚಿತ" ಟ್ರಯಲ್.',
+      permission_request: 'ಹೆಚ್ಚಿನ ಸೇವೆಗಳಿಗೆ ಸಂಪರ್ಕ ಪಟ್ಟಿ, SMS ಅಥವಾ ಕರೆ ವಿವರಗಳ ಅಗತ್ಯವಿಲ್ಲ; ಸಾಲದ ಆ್ಯಪ್‌ಗಳು ಸಾಲಗಾರರಿಗೆ ಕಿರುಕುಳ ನೀಡಲು ಇವನ್ನು ದುರುಪಯೋಗಪಡಿಸಿಕೊಂಡಿವೆ.',
+    },
+  };
+
   const norm = (l) => (LANGS[l] ? l : 'en');
   function t(lang, key) { lang = norm(lang); return (UI[lang] && UI[lang][key]) || UI.en[key] || key; }
   function category(lang, id, fallback) {
@@ -144,6 +211,7 @@
     return c ? { label: c[0], plain: c[1] } : { label: fallback && fallback.label, plain: fallback && fallback.plain };
   }
   function domTitle(lang, type, fallback) { return (DOM_TITLE[norm(lang)] && DOM_TITLE[norm(lang)][type]) || fallback; }
+  function domText(lang, type, fallback) { return (DOM_TEXT[norm(lang)] && DOM_TEXT[norm(lang)][type]) || fallback; }
   function grade(lang, key) {
     const k = 'grade' + key.charAt(0).toUpperCase() + key.slice(1);
     return t(lang, k);
@@ -153,5 +221,5 @@
     return LANGS[n] ? n : 'en';
   }
 
-  return { LANGS, UI, t, category, domTitle, grade, detectLang };
+  return { LANGS, UI, t, category, domTitle, domText, grade, detectLang };
 });

@@ -12,14 +12,15 @@
     en: { money:'Money', traps:'Spot tricks', practice:'Practise', research:'Evidence', home: 'Home', registry: 'Registry', check: 'Check text or image', learn: 'Learn & act', about: 'About & SDGs',
       heroTitle: "Know what you're agreeing to.", heroLead: 'Buying online for the first time? Practise spotting unwanted extras, repeat charges and loan fees. Keep a free checklist in English, Hindi or Kannada.',
       cta1: 'Check a policy now', cta2: 'See the registry' },
-    hi: { money:'पैसे का हिसाब', traps:'चाल पहचानें', practice:'अभ्यास', research:'परिणाम', home: 'होम', registry: 'रजिस्ट्री', check: 'नीति जाँचें', learn: 'जानें और कदम उठाएँ', about: 'परिचय और SDG',
+    hi: { money:'पैसे का हिसाब', traps:'चाल पहचानें', practice:'अभ्यास', research:'प्रमाण', home: 'होम', registry: 'रजिस्ट्री', check: 'टेक्स्ट या चित्र जाँचें', learn: 'जानें और कदम उठाएँ', about: 'परिचय और SDG',
       heroTitle: 'जानिए, आप किस पर "सहमत" हो रहे हैं।', heroLead: 'इंस्टैंट-लोन ऐप, हेल्थ पोर्टल और चेकआउट पेज "I Agree" के पीछे जोखिम भरी शर्तें और भ्रामक बटन छिपा देते हैं। TrustLens आपके अपने डिवाइस पर, सरल भाषा में यह दिखाता है और समुदाय को जवाबदेही तय करने में मदद करता है।',
       cta1: 'अभी नीति जाँचें', cta2: 'रजिस्ट्री देखें' },
-    kn: { money:'ಹಣದ ಲೆಕ್ಕ', traps:'ತಂತ್ರ ಗುರುತಿಸಿ', practice:'ಅಭ್ಯಾಸ', research:'ಫಲಿತಾಂಶ', home: 'ಮುಖಪುಟ', registry: 'ನೋಂದಣಿ ಪಟ್ಟಿ', check: 'ನೀತಿ ಪರಿಶೀಲಿಸಿ', learn: 'ತಿಳಿಯಿರಿ ಮತ್ತು ಕ್ರಮ ಕೈಗೊಳ್ಳಿ', about: 'ಕುರಿತು ಮತ್ತು SDG',
+    kn: { money:'ಹಣದ ಲೆಕ್ಕ', traps:'ತಂತ್ರ ಗುರುತಿಸಿ', practice:'ಅಭ್ಯಾಸ', research:'ಪುರಾವೆ', home: 'ಮುಖಪುಟ', registry: 'ನೋಂದಣಿ ಪಟ್ಟಿ', check: 'ಪಠ್ಯ ಅಥವಾ ಚಿತ್ರ ಪರಿಶೀಲಿಸಿ', learn: 'ತಿಳಿಯಿರಿ ಮತ್ತು ಕ್ರಮ ಕೈಗೊಳ್ಳಿ', about: 'ಕುರಿತು ಮತ್ತು SDG',
       heroTitle: 'ನೀವು ಯಾವುದಕ್ಕೆ ಒಪ್ಪುತ್ತಿದ್ದೀರಿ ಎಂದು ತಿಳಿಯಿರಿ.', heroLead: 'ತ್ವರಿತ ಸಾಲ ಆ್ಯಪ್‌ಗಳು, ಆರೋಗ್ಯ ಪೋರ್ಟಲ್‌ಗಳು ಮತ್ತು ಚೆಕ್‌ಔಟ್ ಪುಟಗಳು "I Agree" ಹಿಂದೆ ಅಪಾಯಕಾರಿ ಷರತ್ತುಗಳನ್ನೂ ದಾರಿ ತಪ್ಪಿಸುವ ಬಟನ್‌ಗಳನ್ನೂ ಅಡಗಿಸುತ್ತವೆ. TrustLens ಅದನ್ನು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ, ಸರಳ ಭಾಷೆಯಲ್ಲಿ ತೋರಿಸುತ್ತದೆ ಮತ್ತು ಸಮುದಾಯಕ್ಕೆ ಹೊಣೆಗಾರಿಕೆ ಕೇಳಲು ನೆರವಾಗುತ್ತದೆ.',
       cta1: 'ಈಗ ನೀತಿ ಪರಿಶೀಲಿಸಿ', cta2: 'ನೋಂದಣಿ ಪಟ್ಟಿ ನೋಡಿ' },
   };
   const w = (k) => (W[lang] && W[lang][k]) || W.en[k];
+  const tr = (en, hi, kn) => (lang === 'hi' ? hi : lang === 'kn' ? kn : en);
 
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -47,7 +48,8 @@
         h('div',{},h('p',{class:'kicker'},t('Free consumer learning centre','निःशुल्क उपभोक्ता शिक्षा','ಉಚಿತ ಗ್ರಾಹಕ ಶಿಕ್ಷಣ')),
           h('h1',{},t('Know the cost before you agree.','सहमति से पहले लागत जानें।','ಒಪ್ಪುವ ಮೊದಲು ವೆಚ್ಚ ತಿಳಿಯಿರಿ.')),
           h('p',{class:'lead'},t('Try a checkout, spot repeat payments and understand a loan. Learn at your pace, without spending a rupee.',
-            'खरीदारी का अभ्यास करें, बार-बार लगने वाले शुल्क पहचानें और ऋण समझें।','ಖರೀದಿ ಅಭ್ಯಾಸ ಮಾಡಿ, ಮರುಪಾವತಿ ಮತ್ತು ಸಾಲದ ವೆಚ್ಚ ತಿಳಿಯಿರಿ.')),
+            'खरीदारी का अभ्यास करें, बार-बार लगने वाले शुल्क पहचानें और ऋण समझें। बिना एक भी रुपया खर्च किए अपनी गति से सीखें।',
+            'ಖರೀದಿಯ ಅಭ್ಯಾಸ ಮಾಡಿ, ಮರುಕಳಿಸುವ ಪಾವತಿಗಳನ್ನು ಗುರುತಿಸಿ ಮತ್ತು ಸಾಲದ ವೆಚ್ಚ ತಿಳಿಯಿರಿ. ಒಂದು ರೂಪಾಯಿಯನ್ನೂ ಖರ್ಚು ಮಾಡದೆ ನಿಮ್ಮದೇ ವೇಗದಲ್ಲಿ ಕಲಿಯಿರಿ.')),
           h('div',{class:'row'},h('a',{class:'btn',href:'#traps'},w('traps')+' →'),
             h('a',{class:'btn ghost',href:'#check'},t('Check text or image','टेक्स्ट या चित्र जाँचें','ಪಠ್ಯ ಅಥವಾ ಚಿತ್ರ ಪರಿಶೀಲಿಸಿ')))),
         h('div',{class:'ticket'},h('small',{},t('PRACTICE RECEIPT','अभ्यास रसीद','ಅಭ್ಯಾಸದ ರಸೀದಿ')),
@@ -60,51 +62,68 @@
         card('money','01',w('money'),t('See what reaches your account after fees.','शुल्क कटने के बाद की राशि देखें।','ಶುಲ್ಕ ಕಡಿತದ ನಂತರದ ಮೊತ್ತ ನೋಡಿ.')),
         card('practice','02',w('practice'),t('Answer six questions and print a personal learning plan.','छह सवालों का जवाब दें और अभ्यास योजना पाएँ।','ಆರು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಕಲಿಕೆಯ ಯೋಜನೆ ಪಡೆಯಿರಿ.')),
         card('learn','03',w('learn'),t('Recognise pressure tactics and find consumer support.','दबाव की चालें पहचानें और सहायता पाएँ।','ಒತ್ತಡದ ತಂತ್ರಗಳನ್ನು ಗುರುತಿಸಿ ಸಹಾಯ ಪಡೆಯಿರಿ.'))),
-      h('p',{class:'note',lang:'en'},'No account or facilitator needed. Phone-only users can use the simulators and printable checklist. Detection works in English only. Hindi and Kannada drafts are awaiting native review.'),
+      h('p',{class:'note'},t('No account or facilitator needed. Phone-only users can use the simulators and printable checklist. Detection works in English only. Hindi and Kannada drafts are awaiting native review.',
+        'किसी खाते या प्रशिक्षक की आवश्यकता नहीं। फ़ोन उपयोगकर्ता भी सिम्युलेटर और प्रिंट करने योग्य सूची का उपयोग कर सकते हैं। नीति पाठ की जाँच केवल अंग्रेज़ी टेक्स्ट पर काम करती है।',
+        'ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಮಾರ್ಗದರ್ಶಕರ ಅಗತ್ಯವಿಲ್ಲ. ಫೋನ್ ಬಳಕೆದಾರರು ಸಿಮ್ಯುಲೇಟರ್‌ಗಳು ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿಯನ್ನು ಬಳಸಬಹುದು. ನೀತಿ ಪಠ್ಯ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.')),
       checklist());
   }
 
   async function registry() {
-    const wrap = h('div', {}, h('h1', {}, 'Registry of deceptive design'),
-      h('p', { class: 'lead' }, 'Registry summaries describe voluntarily submitted flagged pages. They cannot measure site-wide frequency. Community reporting is disabled by default.'),
-      h('div', { class: 'note', role: 'note' }, 'Automated community signals — not a legal finding. Companies can request review or removal. Three submissions may come from one person. Publication requires dated human review with a reason.'));
-    const input = h('input', { type: 'search', placeholder: 'Search a site, e.g. example.com', 'aria-label': 'Search sites', maxlength: '60' });
+    const wrap = h('div', { lang }, h('h1', {}, tr('Registry of deceptive design', 'भ्रामक डिज़ाइन की रजिस्ट्री', 'ದಾರಿ ತಪ್ಪಿಸುವ ವಿನ್ಯಾಸದ ನೋಂದಣಿ ಪಟ್ಟಿ')),
+      h('p', { class: 'lead' }, tr('Registry summaries describe voluntarily submitted flagged pages. They cannot measure site-wide frequency. Community reporting is disabled by default.',
+        'रजिस्ट्री सारांश स्वेच्छा से भेजे गए चिह्नित पेजों का विवरण देते हैं। ये पूरी वेबसाइट की आवृत्ति नहीं मापते। सामुदायिक रिपोर्टिंग डिफ़ॉल्ट रूप से बंद है।',
+        'ನೋಂದಣಿ ಸಾರಾಂಶಗಳು ಸ್ವಯಂಪ್ರೇರಿತವಾಗಿ ಸಲ್ಲಿಸಿದ ಗುರುತಿಸಿದ ಪುಟಗಳನ್ನು ವಿವರಿಸುತ್ತವೆ. ಅವು ಇಡೀ ಸೈಟ್‌ನ ಪ್ರಮಾಣವನ್ನು ಅಳೆಯುವುದಿಲ್ಲ. ಸಮುದಾಯ ವರದಿ ಡೀಫಾಲ್ಟ್ ಆಗಿ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ.')),
+      h('div', { class: 'note', role: 'note' }, tr('Automated community signals — not a legal finding. Companies can request review or removal. Three submissions may come from one person. Publication requires dated human review with a reason.',
+        'स्वचालित सामुदायिक संकेत — कोई कानूनी निष्कर्ष नहीं। कंपनियाँ समीक्षा या हटाने का अनुरोध कर सकती हैं। तीन रिपोर्ट एक ही व्यक्ति से आ सकती हैं। प्रकाशन के लिए कारण और तारीख के साथ मानव समीक्षा ज़रूरी है।',
+        'ಸ್ವಯಂಚಾಲಿತ ಸಮುದಾಯ ಸೂಚನೆಗಳು — ಕಾನೂನು ತೀರ್ಪಲ್ಲ. ಕಂಪನಿಗಳು ಪರಿಶೀಲನೆ ಅಥವಾ ತೆಗೆದುಹಾಕುವಂತೆ ಕೋರಬಹುದು. ಮೂರು ವರದಿಗಳು ಒಬ್ಬರಿಂದಲೇ ಬರಬಹುದು. ಪ್ರಕಟಣೆಗೆ ದಿನಾಂಕ ಮತ್ತು ಕಾರಣದೊಂದಿಗೆ ಮಾನವ ಪರಿಶೀಲನೆ ಅಗತ್ಯ.')));
+    const input = h('input', { type: 'search', placeholder: tr('Search a site, e.g. example.com', 'साइट खोजें, जैसे example.com', 'ಸೈಟ್ ಹುಡುಕಿ, ಉದಾ. example.com'), 'aria-label': tr('Search sites', 'साइटें खोजें', 'ಸೈಟ್‌ಗಳನ್ನು ಹುಡುಕಿ'), maxlength: '60' });
     const body = h('tbody');
-    const table = h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ...['Site', 'Reports', 'Tricks', 'Policy risk', 'Most seen', 'Last report', 'Review date and reason'].map((t) => h('th', { scope: 'col' }, t)))), body));
+    const cols = [
+      tr('Site', 'साइट', 'ಸೈಟ್'),
+      tr('Reports', 'रिपोर्ट', 'ವರದಿಗಳು'),
+      tr('Tricks', 'चालें', 'ತಂತ್ರಗಳು'),
+      tr('Policy risk', 'नीति जोखिम', 'ನೀತಿ ಅಪಾಯ'),
+      tr('Most seen', 'सबसे ज़्यादा देखा गया', 'ಹೆಚ್ಚಾಗಿ ಕಂಡಿದ್ದು'),
+      tr('Last report', 'अंतिम रिपोर्ट', 'ಕೊನೆಯ ವರದಿ'),
+      tr('Review date and reason', 'समीक्षा तिथि और कारण', 'ಪರಿಶೀಲನೆ ದಿನಾಂಕ ಮತ್ತು ಕಾರಣ')
+    ];
+    const table = h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ...cols.map((t) => h('th', { scope: 'col' }, t)))), body));
     const empty = h('p', { class: 'muted' });
     const pt = (await patterns().catch(() => ({ domPatterns: {}, policyCategories: {} })));
     async function load() {
       const res = await api('/api/sites?limit=100&q=' + encodeURIComponent(input.value.trim())).catch(() => null);
       body.textContent = '';
-      if (!res) { empty.textContent = 'Could not load the registry.'; return; }
-      empty.textContent = res.sites.length ? '' : 'No reviewed sites listed.';
-      correction.textContent = 'Corrections · ' + (res.correctionContact || 'Contact pending') + ' · ' + (res.responseTime || 'Response time pending');
+      if (!res) { empty.textContent = tr('Could not load the registry.', 'रजिस्ट्री लोड नहीं हो सकी।', 'ನೋಂದಣಿ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'); return; }
+      empty.textContent = res.sites.length ? '' : tr('No reviewed sites listed.', 'कोई समीक्षित साइट सूचीबद्ध नहीं है।', 'ಪರಿಶೀಲಿಸಿದ ಯಾವುದೇ ಸೈಟ್ ಪಟ್ಟಿ ಮಾಡಲಾಗಿಲ್ಲ.');
+      correction.textContent = tr('Corrections', 'सुधार अनुरोध', 'ತಿದ್ದುಪಡಿಗಳು') + ' · ' + (res.correctionContact || tr('Contact pending', 'संपर्क जानकारी प्रतीक्षित', 'ಸಂಪರ್ಕ ಮಾಹಿತಿ ಬಾಕಿ ಇದೆ')) + ' · ' + (res.responseTime || tr('Response time pending', 'प्रतिक्रिया समय प्रतीक्षित', 'ಪ್ರತಿಕ್ರಿಯೆ ಸಮಯ ಬಾಕಿ ಇದೆ'));
       dispute.hidden = !res.reporting;
       for (const s of res.sites) {
-        body.append(h('tr', {}, h('td', {}, h('b', {}, s.host)), h('td', {}, s.reports), h('td', {}, badge(s.avgDomScore)), h('td', {}, s.completedChecks ? badge(s.avgPolicyScore) : 'Policy unavailable', ' · completed checks: ' + s.completedChecks),
+        body.append(h('tr', {}, h('td', {}, h('b', {}, s.host)), h('td', {}, s.reports), h('td', {}, badge(s.avgDomScore)), h('td', {}, s.completedChecks ? badge(s.avgPolicyScore) : tr('Policy unavailable', 'नीति उपलब्ध नहीं', 'ನೀತಿ ಲಭ್ಯವಿಲ್ಲ'), ' · ' + tr('completed checks: ', 'पूरी जाँचें: ', 'ಪೂರ್ಣಗೊಂಡ ಪರಿಶೀಲನೆಗಳು: ') + s.completedChecks),
           h('td', {}, s.topPatterns.map((t) => h('span', { class: 'chip' }, I18n.domTitle(lang, t, (pt.domPatterns[t] || {}).label || t))),
             s.topPolicyRisks.map((c) => h('span', { class: 'chip' }, I18n.category(lang, c, { label: pt.policyCategories[c] }).label))),
           h('td', {}, s.lastReported), h('td', {}, s.reviewDate + ' · ' + s.reviewReason)));
       }
     }
     let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 250); });
-    const dHost = h('input', { type: 'text', placeholder: 'your-site.com', 'aria-label': 'Site', maxlength: '100' });
-    const dMsg = h('textarea', { placeholder: 'What should we review? (10–600 characters)', 'aria-label': 'Message', maxlength: '600' });
-    const dContact = h('input', { type: 'text', placeholder: 'Contact email or phone (optional)', 'aria-label': 'Contact', maxlength: '120' });
+    const dHost = h('input', { type: 'text', placeholder: 'your-site.com', 'aria-label': tr('Site', 'साइट', 'ಸೈಟ್'), maxlength: '100' });
+    const dMsg = h('textarea', { placeholder: tr('What should we review? (10–600 characters)', 'हमें क्या समीक्षा करनी चाहिए? (10–600 अक्षर)', 'ನಾವು ಏನನ್ನು ಪರಿಶೀಲಿಸಬೇಕು? (10–600 ಅಕ್ಷರಗಳು)'), 'aria-label': tr('Message', 'संदेश', 'ಸಂದೇಶ'), maxlength: '600' });
+    const dContact = h('input', { type: 'text', placeholder: tr('Contact email or phone (optional)', 'संपर्क ईमेल या फ़ोन (वैकल्पिक)', 'ಸಂಪರ್ಕ ಇಮೇಲ್ ಅಥವಾ ಫೋನ್ (ಐಚ್ಛಿಕ)'), 'aria-label': tr('Contact', 'संपर्क', 'ಸಂಪರ್ಕ'), maxlength: '120' });
     const dOut = h('p', { role: 'status', class: 'muted' });
     const dSend = h('button', { class: 'btn', onclick: async () => {
       dOut.textContent = '';
       const r = await fetch('/api/disputes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: dHost.value, message: dMsg.value, contact: dContact.value || undefined }) }).catch(() => null);
       const j = r ? await r.json().catch(() => ({})) : {};
-      dOut.textContent = r && r.ok ? j.message : (j.error || 'Could not send. Try again later.');
+      dOut.textContent = r && r.ok ? j.message : (j.error || tr('Could not send. Try again later.', 'भेजा नहीं जा सका। बाद में फिर प्रयास करें।', 'ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'));
       if (r && r.ok) { dHost.value = dMsg.value = dContact.value = ''; }
-    } }, 'Send review request');
-    const dispute = h('div', {}, h('h2', {}, 'Site operator? Ask for a review'),
-      h('p', { class: 'muted' }, 'If a listing is wrong or you have fixed the issue, tell us. Findings are automated signals and you have a right of reply. Your message is visible only to the maintainers.'),
+    } }, tr('Send review request', 'समीक्षा अनुरोध भेजें', 'ಪರಿಶೀಲನೆ ವಿನಂತಿ ಕಳುಹಿಸಿ'));
+    const dispute = h('div', {}, h('h2', {}, tr('Site operator? Ask for a review', 'साइट संचालक हैं? समीक्षा का अनुरोध करें', 'ಸೈಟ್ ನಿರ್ವಾಹಕರೇ? ಪರಿಶೀಲನೆಗೆ ವಿನಂತಿಸಿ')),
+      h('p', { class: 'muted' }, tr('If a listing is wrong or you have fixed the issue, tell us. Findings are automated signals and you have a right of reply. Your message is visible only to the maintainers.',
+        'यदि कोई प्रविष्टि गलत है या आपने समस्या ठीक कर दी है, तो हमें बताएँ। ये स्वचालित संकेत हैं और आपको जवाब देने का अधिकार है। आपका संदेश केवल व्यवस्थापकों को दिखेगा।',
+        'ಪಟ್ಟಿಯಲ್ಲಿ ತಪ್ಪಿದ್ದರೆ ಅಥವಾ ನೀವು ಸಮಸ್ಯೆಯನ್ನು ಸರಿಪಡಿಸಿದ್ದರೆ ನಮಗೆ ತಿಳಿಸಿ. ಫಲಿತಾಂಶಗಳು ಸ್ವಯಂಚಾಲಿತ ಸೂಚನೆಗಳಾಗಿವೆ ಮತ್ತು ನಿಮಗೆ ಪ್ರತಿಕ್ರಿಯಿಸುವ ಹಕ್ಕಿದೆ. ನಿಮ್ಮ ಸಂದೇಶ ನಿರ್ವಾಹಕರಿಗೆ ಮಾತ್ರ ಕಾಣಿಸುತ್ತದೆ.')),
       h('div', { class: 'card' }, dHost, h('div', { class: 'row' }, dMsg), dContact, h('div', { class: 'row' }, dSend), dOut));
     dispute.hidden = true;
     const correction = h('p');
-    wrap.append(correction, h('div', { class: 'row' }, input, h('a', { class: 'btn ghost', href: '/api/export.csv', download: 'trustlens-registry.csv' }, 'Download open data (CSV)')), table, empty, dispute);
+    wrap.append(correction, h('div', { class: 'row' }, input, h('a', { class: 'btn ghost', href: '/api/export.csv', download: 'trustlens-registry.csv' }, tr('Download open data (CSV)', 'ओपन डेटा डाउनलोड करें (CSV)', 'ಮುಕ್ತ ಡೇಟಾ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (CSV)'))), table, empty, dispute);
     load();
     return wrap;
   }
@@ -112,16 +131,18 @@
   function renderResult(r, into, text) {
     into.textContent = '';
     into.append(h('div', { class: 'card' }, h('div', { class: 'row' }, badge(r.score), h('b', {}, I18n.grade(lang, r.grade.key)),
-      h('span', { class: 'muted' }, r.stats.words.toLocaleString() + ' words · ~' + r.stats.readingMinutes + ' min read · ' + r.findings.length + ' flagged'))));
+      h('span', { class: 'muted' }, r.stats.words.toLocaleString() + tr(' words · ~', ' शब्द · ~', ' ಪದಗಳು · ~') + r.stats.readingMinutes + tr(' min read · ', ' मिनट पठन · ', ' ನಿಮಿಷ ಓದು · ') + r.findings.length + tr(' flagged', ' चिह्नित', ' ಗುರುತಿಸಲಾಗಿದೆ')))));
     into.append(h('div', { class: 'note', role: 'note' }, I18n.t(lang, 'caveat')));
-    into.append(h('button',{class:'btn ghost',onclick:()=>window.print()},'Print a text-free summary'));
+    into.append(h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print a text-free summary','बिना टेक्स्ट वाला सारांश प्रिंट करें','ಪಠ್ಯರಹಿತ ಸಾರಾಂಶವನ್ನು ಮುದ್ರಿಸಿ')));
     const ml=window.TrustLensML?.predict(text);
     if (!r.findings.length && !ml?.review) into.append(h('p', {}, I18n.t(lang, 'noPol')));
     if(ml?.review) into.append(h('section',{class:'ml-signal'},
-      h('strong',{},'Experimental second check · Review the wording'),
-      h('p',{},'Two local models found wording similar to flagged examples. This can be a false alarm. Check the full sentence, especially any exceptions or denials.'),
-      h('p',{class:'private-source'},'Influential terms · '+ml.terms.join(', ')),
-      h('a',{href:'#research'},'How the models were tested')));
+      h('strong',{},tr('Experimental second check · Review the wording','प्रयोगात्मक दूसरी जाँच · शब्दों की समीक्षा करें','ಪ್ರಾಯೋಗಿಕ ಎರಡನೇ ಪರಿಶೀಲನೆ · ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ')),
+      h('p',{},tr('Two local models found wording similar to flagged examples. This can be a false alarm. Check the full sentence, especially any exceptions or denials.',
+        'दो स्थानीय मॉडल को चिह्नित उदाहरणों जैसे शब्द मिले। यह गलत चेतावनी भी हो सकती है। पूरा वाक्य जाँचें, खासकर अपवाद या इनकार।',
+        'ಎರಡು ಸ್ಥಳೀಯ ಮಾದರಿಗಳು ಗುರುತಿಸಿದ ಉದಾಹರಣೆಗಳಂತಹ ಪದಗಳನ್ನು ಕಂಡುಕೊಂಡಿವೆ. ಇದು ತಪ್ಪು ಎಚ್ಚರಿಕೆಯೂ ಆಗಿರಬಹುದು. ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು, ವಿಶೇಷವಾಗಿ ವಿನಾಯಿತಿ ಅಥವಾ ನಿರಾಕರಣೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.')),
+      h('p',{class:'private-source'},tr('Influential terms · ','प्रमुख शब्द · ','ಪ್ರಮುಖ ಪದಗಳು · ')+ml.terms.join(', ')),
+      h('a',{href:'#research'},tr('How the models were tested','मॉडल कैसे जाँचे गए','ಮಾದರಿಗಳನ್ನು ಹೇಗೆ ಪರೀಕ್ಷಿಸಲಾಯಿತು'))));
     for (const f of r.findings) {
       const c = I18n.category(lang, f.category, { label: f.label, plain: f.plain });
       into.append(h('div', { class: 'finding ' + f.severity }, h('b', {}, c.label), ' ', h('span', { class: 'muted' }, '(' + f.severity + ')'),
@@ -129,7 +150,7 @@
     }
   }
   async function check() {
-    const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: 'Paste Terms of Service, a loan agreement or a privacy policy here…', 'aria-label': 'Policy text' });
+    const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…'), 'aria-label': tr('Policy text', 'नीति का टेक्स्ट', 'ನೀತಿ ಪಠ್ಯ') });
     const out = h('div', { class:'results', 'aria-live': 'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo',accept:'image/png,image/jpeg,image/webp'});
@@ -142,14 +163,18 @@
       const file=photo.files[0];if(!file)return;
       const task=++ticket;
       pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
-      status.textContent='Reading on this device…';
+      status.textContent=tr('Reading on this device…','इस डिवाइस पर पढ़ा जा रहा है…','ಈ ಸಾಧನದಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ…');
       try{
         const text=await window.TrustLensOCR.read(file);
         if(ticket!==task || !photo.isConnected)return;
         ta.value=text;
-        status.textContent='Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.';
+        status.textContent=tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
+          'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
+          'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch{
-        if(ticket===task)status.textContent='Could not read screenshot. Try a sharper crop or type the wording below.';
+        if(ticket===task)status.textContent=tr('Could not read screenshot. Try a sharper crop or type the wording below.',
+          'स्क्रीनशॉट पढ़ा नहीं जा सका। अधिक साफ़ क्रॉप आज़माएँ या नीचे शब्द टाइप करें।',
+          'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟವಾದ ಕ್ರಾಪ್ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ.');
       }finally{
         if(ticket===task){pending=false;ta.disabled=false;photo.value='';}
       }
@@ -158,81 +183,136 @@
     const run=()=>{
       if(pending)return;
       const text=ta.value.trim();
-      if(text.length<12){out.textContent='Enter a complete sentence before checking.';return;}
+      if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return;}
       renderResult(Policy.analyze(text),out,text);
     };
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
-    return h('div', {class:'summary-only',lang:'en'}, h('p',{class:'kicker'},'On-device text check'),
-      h('h1', {}, 'Read the fine print'),h('p',{class:'lead'},'Use a fictional or public example. Remove private details first. Detection works in English only.'),
+    return h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
+      h('h1', {}, tr('Read the fine print','बारीक शर्तें पढ़ें','ಸೂಕ್ಷ್ಮ ಷರತ್ತುಗಳನ್ನು ಓದಿ')),
+      h('p',{class:'lead'},tr('Use a fictional or public example. Remove private details first. Detection works in English only.',
+        'काल्पनिक या सार्वजनिक उदाहरण का उपयोग करें। पहले निजी विवरण हटाएँ। टेक्स्ट पहचान केवल अंग्रेज़ी शर्तों पर काम करती है।',
+        'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪಠ್ಯ ಗುರುತಿಸುವಿಕೆ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.')),
       h('section',{class:'card capture private-source'},
-        h('label',{for:'photo'},'Read a screenshot'),h('p',{},'PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines of English text. Pictures stay on this device. Layout and checkbox states are not analysed.'),
-        photo,status),h('label',{for:'policy-text',class:'input-label'},'Paste or review English text'), ta,
-      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: run }, I18n.t(lang, 'analyse')), h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, 'Try a sample (typical predatory loan app)'),
+        h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ')),
+        h('p',{},tr('PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines of English text. Pictures stay on this device. Layout and checkbox states are not analysed.',
+          'PNG, JPEG या WebP · अधिकतम 8 MB। अंग्रेज़ी टेक्स्ट की कुछ पंक्तियाँ क्रॉप करें। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
+          'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದ ಕೆಲವು ಸಾಲುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
+        photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review English text','अंग्रेज़ी टेक्स्ट पेस्ट करें या जाँचें','ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta,
+      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: run }, I18n.t(lang, 'analyse')), h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
         h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
   }
 
   async function learn() {
     const pt = await patterns().catch(() => null);
-    const wrap = h('div', {}, h('h1', {}, 'Learn & act'),
-      h('p', { class: 'lead' }, 'Dark patterns are design choices that trick or pressure you into decisions that benefit the company. Here is how to recognise them and what you can do.'));
-    wrap.append(h('h2', {}, 'The tricks, explained'));
+    const wrap = h('div', { lang }, h('h1', {}, tr('Learn & act', 'जानें और कदम उठाएँ', 'ತಿಳಿಯಿರಿ ಮತ್ತು ಕ್ರಮ ಕೈಗೊಳ್ಳಿ')),
+      h('p', { class: 'lead' }, tr('Dark patterns are design choices that trick or pressure you into decisions that benefit the company. Here is how to recognise them and what you can do.',
+        'डार्क पैटर्न ऐसे डिज़ाइन तरीके हैं जो आपको धोखा देकर या दबाव डालकर ऐसे फैसले लेने को मजबूर करते हैं जिनसे कंपनी को फ़ायदा हो। इन्हें पहचानने और कार्रवाई करने का तरीका यहाँ है।',
+        'ಡಾರ್ಕ್ ಪ್ಯಾಟರ್ನ್‌ಗಳು ಕಂಪನಿಗೆ ಲಾಭವಾಗುವ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ನಿಮಗೆ ಮೋಸ ಅಥವಾ ಒತ್ತಡ ಹೇರುವ ವಿನ್ಯಾಸ ತಂತ್ರಗಳಾಗಿವೆ. ಇವನ್ನು ಗುರುತಿಸುವುದು ಹೇಗೆ ಮತ್ತು ನೀವೇನು ಮಾಡಬಹುದು ಎಂಬುದು ಇಲ್ಲಿದೆ.')));
+    wrap.append(h('h2', {}, tr('The tricks, explained', 'चालें — सरल शब्दों में', 'ತಂತ್ರಗಳ ವಿವರಣೆ')));
     const g = h('div', { class: 'grid' });
-    if (pt) for (const [id, p] of Object.entries(pt.domPatterns)) g.append(h('div', { class: 'card' }, h('h3', {}, I18n.domTitle(lang, id, p.label)), h('p', {}, p.text), h('p', { class: 'muted' }, 'Closest named pattern: ' + p.guideline)));
-    wrap.append(g, h('p', { class: 'muted' }, pt ? pt.disclaimer : ''));
+    if (pt) for (const [id, p] of Object.entries(pt.domPatterns)) g.append(h('div', { class: 'card' },
+      h('h3', {}, I18n.domTitle(lang, id, p.label)),
+      h('p', {}, I18n.domText(lang, id, p.text)),
+      h('p', { class: 'muted' }, tr('Closest named pattern: ', 'सबसे नज़दीकी मानक पैटर्न: ', 'ಸಮೀಪದ ಗುರುತಿಸಿದ ಮಾದರಿ: ') + p.guideline)));
+    wrap.append(g, h('p', { class: 'muted' }, pt ? tr(pt.disclaimer, 'दिशानिर्देश मिलान केवल अनुमानित और जानकारी के लिए हैं, कानूनी सलाह नहीं।', 'ಮಾರ್ಗಸೂಚಿ ಹೋಲಿಕೆಗಳು ಅಂದಾಜು ಮತ್ತು ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ, ಕಾನೂನು ಸಲಹೆಯಲ್ಲ.') : ''));
 
-    wrap.append(h('h2', {}, 'Red flags in loan apps'),
+    wrap.append(h('h2', {}, tr('Red flags in loan apps', 'लोन ऐप्स में खतरे के संकेत', 'ಸಾಲದ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಎಚ್ಚರಿಕೆಯ ಸಂಕೇತಗಳು')),
       h('div', { class: 'card' }, h('ul', { class: 'clean' },
-        h('li', {}, 'Asks for your contacts, SMS, call log, photos or files. Pause and check why access is requested.'),
-        h('li', {}, 'Interest or fees quoted “per day” or “per month” (0.1% per day is about 36.5% a year), or fees deducted before you receive the money.'),
-        h('li', {}, 'Threatens or mentions contacting your family, friends or employer.'),
-        h('li', {}, 'Not clearly linked to a bank or an RBI-regulated lender. Check the lender’s name on the RBI website before you borrow.'),
-        h('li', {}, 'Pressure: “money in 2 minutes”, “offer ends in 09:59”, “only 3 slots left”.'))));
+        h('li', {}, tr('Asks for your contacts, SMS, call log, photos or files. Pause and check why access is requested.', 'आपके कॉन्टैक्ट्स, SMS, कॉल लॉग, फ़ोटो या फ़ाइलों की अनुमति माँगता है। रुकें और जाँचें कि यह पहुँच क्यों माँगी जा रही है।', 'ನಿಮ್ಮ ಸಂಪರ್ಕಗಳು, SMS, ಕರೆ ವಿವರ, ಫೋಟೋ ಅಥವಾ ಫೈಲ್‌ಗಳಿಗೆ ಅನುಮತಿ ಕೇಳುತ್ತದೆ. ನಿಲ್ಲಿಸಿ ಮತ್ತು ಏಕೆ ಕೇಳಲಾಗುತ್ತಿದೆ ಎಂದು ಪರಿಶೀಲಿಸಿ.')),
+        h('li', {}, tr('Interest or fees quoted “per day” or “per month” (0.1% per day is about 36.5% a year), or fees deducted before you receive the money.', 'ब्याज या शुल्क "प्रति दिन" या "प्रति माह" बताया जाता है (0.1% प्रति दिन लगभग 36.5% सालाना होता है), या पैसे मिलने से पहले ही शुल्क काट लिया जाता है।', 'ಬಡ್ಡಿ ಅಥವಾ ಶುಲ್ಕವನ್ನು "ಪ್ರತಿ ದಿನ" ಅಥವಾ "ಪ್ರತಿ ತಿಂಗಳು" ಎಂದು ಹೇಳಲಾಗುತ್ತದೆ (ದಿನಕ್ಕೆ 0.1% ಎಂದರೆ ವರ್ಷಕ್ಕೆ ಸುಮಾರು 36.5%), ಅಥವಾ ಹಣ ಸಿಗುವ ಮೊದಲೇ ಶುಲ್ಕ ಕಡಿತಗೊಳಿಸಲಾಗುತ್ತದೆ.')),
+        h('li', {}, tr('Threatens or mentions contacting your family, friends or employer.', 'परिवार, दोस्तों या नियोक्ता से संपर्क करने की धमकी देता है या उसका ज़िक्र करता है।', 'ನಿಮ್ಮ ಕುಟುಂಬ, ಸ್ನೇಹಿತರು ಅಥವಾ ಉದ್ಯೋಗದಾತರನ್ನು ಸಂಪರ್ಕಿಸುವುದಾಗಿ ಬೆದರಿಸುತ್ತದೆ ಅಥವಾ ಉಲ್ಲೇಖಿಸುತ್ತದೆ.')),
+        h('li', {}, tr('Not clearly linked to a bank or an RBI-regulated lender. Check the lender’s name on the RBI website before you borrow.', 'किसी बैंक या RBI द्वारा विनियमित ऋणदाता से स्पष्ट रूप से जुड़ा नहीं है। उधार लेने से पहले RBI वेबसाइट पर ऋणदाता का नाम जाँचें।', 'ಬ್ಯಾಂಕ್ ಅಥವಾ RBI ನಿಯಂತ್ರಿತ ಸಾಲದಾತರೊಂದಿಗೆ ಸ್ಪಷ್ಟವಾಗಿ ಸಂಪರ್ಕ ಹೊಂದಿಲ್ಲ. ಸಾಲ ಪಡೆಯುವ ಮೊದಲು RBI ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಸಾಲದಾತರ ಹೆಸರನ್ನು ಪರಿಶೀಲಿಸಿ.')),
+        h('li', {}, tr('Pressure: “money in 2 minutes”, “offer ends in 09:59”, “only 3 slots left”.', 'दबाव बनाना: "2 मिनट में पैसे", "ऑफ़र 09:59 में खत्म", "सिर्फ़ 3 स्लॉट बचे हैं"।', 'ಒತ್ತಡ ಹೇರುವುದು: "2 ನಿಮಿಷದಲ್ಲಿ ಹಣ", "ಕೊಡುಗೆ 09:59 ರಲ್ಲಿ ಮುಗಿಯುತ್ತದೆ", "ಕೇವಲ 3 ಸ್ಥಾನಗಳು ಬಾಕಿ ಇವೆ".')))));
 
-    wrap.append(h('h2', {}, 'Where to ask for help in India'),
-      h('p',{},'For consumer grievances call 1915 or visit the ',h('a',{href:'https://consumerhelpline.gov.in/public/index.php/contact',rel:'noreferrer'},'National Consumer Helpline'),'.'),
-      h('p',{},'Read the ',h('a',{href:'https://www.pib.gov.in/PressReleasePage.aspx?PRID=1988681',rel:'noreferrer'},'CCPA overview of dark patterns'),'. A flag alone cannot establish a violation.'),checklist());
+    wrap.append(h('h2', {}, tr('Where to ask for help in India', 'भारत में मदद कहाँ माँगें', 'ಭಾರತದಲ್ಲಿ ಸಹಾಯ ಎಲ್ಲಿ ಕೇಳಬೇಕು')),
+      h('p',{},tr('For consumer grievances call 1915 or visit the ', 'उपभोक्ता शिकायतों के लिए 1915 पर कॉल करें या ', 'ಗ್ರಾಹಕ ದೂರುಗಳಿಗಾಗಿ 1915 ಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ '), h('a',{href:'https://consumerhelpline.gov.in/public/index.php/contact',rel:'noreferrer'},tr('National Consumer Helpline','राष्ट्रीय उपभोक्ता हेल्पलाइन','ರಾಷ್ಟ್ರೀಯ ಗ್ರಾಹಕ ಸಹಾಯವಾಣಿ')),tr('.',' देखें।',' ಭೇಟಿ ನೀಡಿ.')),
+      h('p',{},tr('Read the ', 'पढ़ें: ', 'ಓದಿ: '), h('a',{href:'https://www.pib.gov.in/PressReleasePage.aspx?PRID=1988681',rel:'noreferrer'},tr('CCPA overview of dark patterns','डार्क पैटर्न पर CCPA का सारांश','ಡಾರ್ಕ್ ಪ್ಯಾಟರ್ನ್‌ಗಳ ಕುರಿತು CCPA ಸಾರಾಂಶ')),tr('. A flag alone cannot establish a violation.','। केवल एक संकेत से कानून का उल्लंघन साबित नहीं होता।','। ಕೇವಲ ಒಂದು ಎಚ್ಚರಿಕೆಯಿಂದ ಉಲ್ಲಂಘನೆ ಸಾಬೀತಾಗುವುದಿಲ್ಲ.')),checklist());
     return wrap;
   }
 
   async function about() {
     const S = (n, cls, title, targets, text) => h('div', { class: 'card sdg' }, h('div', { class: 'sdgnum ' + cls, 'aria-hidden': 'true' }, n),
-      h('div', {}, h('h3', {}, 'SDG ' + n + ' — ' + title), h('p', { class: 'muted' }, 'Targets: ' + targets), h('p', {}, text)));
-    return h('div', {}, h('h1', {}, 'About & the Sustainable Development Goals'),
-      h('p', { class: 'lead' }, 'TrustLens is a public-interest project: free, open source and built to protect people who are least able to absorb the cost of a deceptive contract. It has no ads, no investors to satisfy, and no data to sell.'),
-      h('h2', {}, 'Self-guided consumer education'),
-      S('12', 's12', 'Responsible consumption', '12.8 information and awareness',
-        'Practise recognising unwanted extras and recurring payments before agreeing.'),
-      S('10', 's10', 'Inclusion to test', '10.2 access',
-        'Can people using different languages and devices explain the same choices?'),
-      simLinks(),h('h2', {}, 'Principles'),
+      h('div', {}, h('h3', {}, tr('SDG ', 'SDG ', 'SDG ') + n + ' — ' + title), h('p', { class: 'muted' }, tr('Targets: ', 'लक्ष्य: ', 'ಗುರಿಗಳು: ') + targets), h('p', {}, text)));
+    return h('div', { lang }, h('h1', {}, tr('About & the Sustainable Development Goals', 'परिचय और सतत विकास लक्ष्य (SDG)', 'ಕುರಿತು ಮತ್ತು ಸುಸ್ಥಿರ ಅಭಿವೃದ್ಧಿ ಗುರಿಗಳು (SDG)')),
+      h('p', { class: 'lead' }, tr('TrustLens is a public-interest project: free, open source and built to protect people who are least able to absorb the cost of a deceptive contract. It has no ads, no investors to satisfy, and no data to sell.',
+        'TrustLens एक जनहित परियोजना है: निःशुल्क, ओपन सोर्स और उन लोगों की सुरक्षा के लिए बनाया गया है जो भ्रामक अनुबंधों का नुकसान सहने की स्थिति में नहीं हैं। इसमें न विज्ञापन हैं, न निवेशकों का दबाव, न बेचने के लिए कोई डेटा।',
+        'TrustLens ಒಂದು ಸಾರ್ವಜನಿಕ ಹಿತಾಸಕ್ತಿ ಯೋಜನೆಯಾಗಿದೆ: ಉಚಿತ, ಮುಕ್ತ ಮೂಲ ಮತ್ತು ಮೋಸದ ಒಪ್ಪಂದಗಳ ವೆಚ್ಚವನ್ನು ಭರಿಸಲು ಸಾಧ್ಯವಾಗದ ಜನರನ್ನು ರಕ್ಷಿಸಲು ನಿರ್ಮಿಸಲಾಗಿದೆ. ಇದರಲ್ಲಿ ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ಹೂಡಿಕೆದಾರರ ಒತ್ತಡವಿಲ್ಲ ಮತ್ತು ಮಾರಾಟ ಮಾಡಲು ಯಾವುದೇ ಡೇಟಾ ಇಲ್ಲ.')),
+      h('h2', {}, tr('Self-guided consumer education', 'स्व-निर्देशित उपभोक्ता शिक्षा', 'ಸ್ವಯಂ-ಮಾರ್ಗದರ್ಶಿತ ಗ್ರಾಹಕ ಶಿಕ್ಷಣ')),
+      S('12', 's12', tr('Responsible consumption', 'जिम्मेदार उपभोग', 'ಜವಾಬ್ದಾರಿಯುತ ಬಳಕೆ'), tr('12.8 information and awareness', '12.8 जानकारी और जागरूकता', '12.8 ಮಾಹಿತಿ ಮತ್ತು ಜಾಗೃತಿ'),
+        tr('Practise recognising unwanted extras and recurring payments before agreeing.', 'सहमत होने से पहले अनचाहे अतिरिक्त शुल्क और बार-बार कटने वाले भुगतान पहचानने का अभ्यास करें।', 'ಒಪ್ಪುವ ಮೊದಲು ಬೇಡದ ಹೆಚ್ಚುವರಿ ವೆಚ್ಚಗಳು ಮತ್ತು ಮರುಕಳಿಸುವ ಪಾವತಿಗಳನ್ನು ಗುರುತಿಸಲು ಅಭ್ಯಾಸ ಮಾಡಿ.')),
+      S('10', 's10', tr('Inclusion to test', 'समावेशन का परीक्षण', 'ಒಳಗೊಳ್ಳುವಿಕೆಯ ಪರೀಕ್ಷೆ'), tr('10.2 access', '10.2 समान पहुँच', '10.2 ಸಮಾನ ಪ್ರವೇಶ'),
+        tr('Can people using different languages and devices explain the same choices?', 'क्या अलग-अलग भाषाओं और उपकरणों का उपयोग करने वाले लोग एक जैसे विकल्पों को समझ और समझा सकते हैं?', 'ಬೇರೆ ಬೇರೆ ಭಾಷೆಗಳು ಮತ್ತು ಸಾಧನಗಳನ್ನು ಬಳಸುವ ಜನರು ಒಂದೇ ರೀತಿಯ ಆಯ್ಕೆಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಂಡು ವಿವರಿಸಬಲ್ಲರೇ?')),
+      simLinks(),h('h2', {}, tr('Principles', 'सिद्धांत', 'ತತ್ವಗಳು')),
       h('div', { class: 'card' }, h('ul', { class: 'clean' },
-        h('li', {}, h('b', {}, 'Privacy first. '), 'No page content leaves your device. Reporting is disabled for this pilot.'),
-        h('li', {}, h('b', {}, 'Not a business. '), 'No ads, no data sales, no paywall.'),
-        h('li', {}, h('b', {}, 'Fair to companies. '), 'Publication requires a human review, reason and date. Operators can request corrections.'),
-        h('li', {}, h('b', {}, 'Honest limits. '), 'Heuristics can miss tricks and sometimes flag legitimate wording (a real “only 2 left”). Unfamiliar wording may be missed. Check fees, renewal and cancellation yourself. Hindi and Kannada need native review.'))),
-      h('p', { class: 'muted' }, 'We measure detection errors on fixed examples. No improvements in behaviour or inclusion have been established.'));
+        h('li', {}, h('b', {}, tr('Privacy first. ', 'गोपनीयता सर्वोपरि। ', 'ಗೌಪ್ಯತೆಗೆ ಮೊದಲ ಆದ್ಯತೆ. ')), tr('No page content leaves your device. Reporting is disabled for this pilot.', 'पेज की कोई भी सामग्री आपके डिवाइस से बाहर नहीं जाती। इस पायलट में रिपोर्टिंग बंद है।', 'ಪುಟದ ಯಾವುದೇ ವಿಷಯವು ನಿಮ್ಮ ಸಾಧನದಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ. ಈ ಪೈಲಟ್‌ನಲ್ಲಿ ವರದಿ ಮಾಡುವುದು ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ.')),
+        h('li', {}, h('b', {}, tr('Not a business. ', 'कोई व्यापार नहीं। ', 'ವ್ಯಾಪಾರವಲ್ಲ. ')), tr('No ads, no data sales, no paywall.', 'कोई विज्ञापन नहीं, कोई डेटा बिक्री नहीं, कोई पेवॉल नहीं।', 'ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ಡೇಟಾ ಮಾರಾಟವಿಲ್ಲ, ಪೇವಾಲ್ ಇಲ್ಲ.')),
+        h('li', {}, h('b', {}, tr('Fair to companies. ', 'कंपनियों के प्रति निष्पक्ष। ', 'ಕಂಪನಿಗಳಿಗೂ ನ್ಯಾಯಸಮ್ಮತ. ')), tr('Publication requires a human review, reason and date. Operators can request corrections.', 'प्रकाशन के लिए मानव समीक्षा, कारण और तारीख आवश्यक है। संचालक सुधार का अनुरोध कर सकते हैं।', 'ಪ್ರಕಟಣೆಗೆ ಮಾನವ ಪರಿಶೀಲನೆ, ಕಾರಣ ಮತ್ತು ದಿನಾಂಕ ಅಗತ್ಯ. ನಿರ್ವಾಹಕರು ತಿದ್ದುಪಡಿ ಕೋರಬಹುದು.')),
+        h('li', {}, h('b', {}, tr('Honest limits. ', 'ईमानदार सीमाएँ। ', 'ಪ್ರಾಮಾಣಿಕ ಮಿತಿಗಳು. ')), tr('Heuristics can miss tricks and sometimes flag legitimate wording (a real “only 2 left”). Unfamiliar wording may be missed. Check fees, renewal and cancellation yourself.', 'स्वचालित नियम कुछ चालें चूक सकते हैं या कभी-कभी सही शब्दों (जैसे सचमुच "केवल 2 बचे हैं") को भी चिह्नित कर सकते हैं। अनजाने शब्द छूट सकते हैं। शुल्क, नवीनीकरण और रद्द करने की शर्तें खुद जाँचें।', 'ಸ್ವಯಂಚಾಲಿತ ನಿಯಮಗಳು ಕೆಲವು ತಂತ್ರಗಳನ್ನು ತಪ್ಪಿಸಬಹುದು ಅಥವಾ ಕೆಲವೊಮ್ಮೆ ಸರಿಯಾದ ಪದಗಳನ್ನೂ (ನಿಜವಾಗಿಯೂ "2 ಮಾತ್ರ ಬಾಕಿ") ಗುರುತಿಸಬಹುದು. ಹೊಸ ಪದಬಳಕೆ ತಪ್ಪಿಹೋಗಬಹುದು. ಶುಲ್ಕ, ನವೀಕರಣ ಮತ್ತು ರದ್ದತಿಯನ್ನು ನೀವೇ ಪರಿಶೀಲಿಸಿ.')))),
+      h('p', { class: 'muted' }, tr('We measure detection errors on fixed examples. No improvements in behaviour or inclusion have been established.',
+        'हम तय उदाहरणों पर पहचान की त्रुटियाँ मापते हैं। व्यवहार या समावेशन में सुधार का कोई प्रमाण अभी स्थापित नहीं हुआ है।',
+        'ನಿಗದಿತ ಉದಾಹರಣೆಗಳ ಮೇಲೆ ನಾವು ಗುರುತಿಸುವ ದೋಷಗಳನ್ನು ಅಳೆಯುತ್ತೇವೆ. ವರ್ತನೆ ಅಥವಾ ಒಳಗೊಳ್ಳುವಿಕೆಯಲ್ಲಿ ಸುಧಾರಣೆ ಇನ್ನೂ ದೃಢಪಟ್ಟಿಲ್ಲ.')));
   }
 
   // ------------------------------------------------------------------ router
-  const cases = [
-    ['Checkout', 'You want a ₹600 bag. A ₹90 rain cover is already ticked. The total is ₹690.',
-      ['Untick the cover and check for ₹600','Pay because the cover is selected','Assume the extra is free'],0,
-      'An optional item can raise the total before you choose it. Remove the ₹90 cover and verify the final price.'],
-    ['Trial', 'A seven-day trial becomes ₹80 each month. You only want the free days.',
-      ['Delete the app on day seven','Check the cancellation steps and deadline first','Assume the trial stops itself'],1,
-      'The charge repeats until cancellation. If the stopping rule is unclear, decline the trial.'],
-    ['Loan offer', 'A fictional lender offers ₹10,000 and deducts a ₹500 fee before transferring the money. How much arrives?',
+  const getCases = () => [
+    [tr('Checkout','चेकआउट','ಚೆಕ್‌ಔಟ್'),
+      tr('You want a ₹600 bag. A ₹90 rain cover is already ticked. The total is ₹690.',
+        'आप ₹600 का बैग खरीदना चाहते हैं। ₹90 का रेन कवर पहले से टिक है। कुल राशि ₹690 दिख रही है।',
+        'ನೀವು ₹600 ಬೆಲೆಯ ಚೀಲವನ್ನು ಬಯಸುತ್ತೀರಿ. ₹90 ಮಳೆ ಕವಚ ಮೊದಲೇ ಟಿಕ್ ಆಗಿದೆ. ಒಟ್ಟು ₹690 ಆಗಿದೆ.'),
+      [tr('Untick the cover and check for ₹600','कवर का टिक हटाएँ और ₹600 जाँचें','ಕವಚದ ಟಿಕ್ ತೆಗೆದು ₹600 ಇದೆಯೇ ನೋಡಿ'),
+       tr('Pay because the cover is selected','कवर चुना हुआ है इसलिए भुगतान करें','ಕವಚ ಆಯ್ಕೆಯಾಗಿದೆ ಎಂದು ಪಾವತಿಸಿ'),
+       tr('Assume the extra is free','मान लें कि अतिरिक्त सामान मुफ़्त है','ಹೆಚ್ಚುವರಿ ವಸ್ತು ಉಚಿತ ಎಂದು ಭಾವಿಸಿ')],0,
+      tr('An optional item can raise the total before you choose it. Remove the ₹90 cover and verify the final price.',
+        'बिना आपके चुने कोई वैकल्पिक चीज़ कुल कीमत बढ़ा सकती है। ₹90 का कवर हटाएँ और अंतिम कीमत जाँचें।',
+        'ನೀವು ಆಯ್ಕೆ ಮಾಡುವ ಮೊದಲೇ ಐಚ್ಛಿಕ ವಸ್ತು ಒಟ್ಟು ಬೆಲೆಯನ್ನು ಹೆಚ್ಚಿಸಬಹುದು. ₹90 ಕವಚವನ್ನು ತೆಗೆದು ಅಂತಿಮ ಬೆಲೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.')],
+    [tr('Trial','मुफ़्त ट्रायल','ಉಚಿತ ಟ್ರಯಲ್'),
+      tr('A seven-day trial becomes ₹80 each month. You only want the free days.',
+        'सात दिन का मुफ़्त ट्रायल उसके बाद हर महीने ₹80 का हो जाता है। आपको केवल मुफ़्त दिन चाहिए।',
+        'ಏಳು ದಿನಗಳ ಉಚಿತ ಟ್ರಯಲ್ ನಂತರ ಪ್ರತಿ ತಿಂಗಳು ₹80 ಆಗುತ್ತದೆ. ನಿಮಗೆ ಉಚಿತ ದಿನಗಳು ಮಾತ್ರ ಬೇಕು.'),
+      [tr('Delete the app on day seven','सातवें दिन ऐप हटा दें','ಏಳನೇ ದಿನ ಆ್ಯಪ್ ಅಳಿಸಿ'),
+       tr('Check the cancellation steps and deadline first','पहले रद्द करने के नियम और अंतिम तिथि जाँचें','ಮೊದಲು ರದ್ದು ಮಾಡುವ ಹಂತಗಳು ಮತ್ತು ಗಡುವನ್ನು ಪರಿಶೀಲಿಸಿ'),
+       tr('Assume the trial stops itself','मान लें कि ट्रायल अपने-आप बंद हो जाएगा','ಟ್ರಯಲ್ ತಾನಾಗಿ ನಿಲ್ಲುತ್ತದೆ ಎಂದು ಭಾವಿಸಿ')],1,
+      tr('The charge repeats until cancellation. If the stopping rule is unclear, decline the trial.',
+        'रद्द करने तक हर महीने पैसे कटते रहते हैं। यदि रोकने का नियम स्पष्ट न हो, तो ट्रायल न लें।',
+        'ರದ್ದು ಮಾಡುವವರೆಗೆ ಶುಲ್ಕ ಮರುಕಳಿಸುತ್ತದೆ. ನಿಲ್ಲಿಸುವ ನಿಯಮ ಸ್ಪಷ್ಟವಾಗಿಲ್ಲದಿದ್ದರೆ ಟ್ರಯಲ್ ಬೇಡ ಎನ್ನಿ.')],
+    [tr('Loan offer','ऋण प्रस्ताव','ಸಾಲದ ಕೊಡುಗೆ'),
+      tr('A fictional lender offers ₹10,000 and deducts a ₹500 fee before transferring the money. How much arrives?',
+        'एक काल्पनिक ऋणदाता ₹10,000 का ऋण देता है और पैसे भेजने से पहले ₹500 शुल्क काट लेता है। खाते में कितने रुपये आएँगे?',
+        'ಒಬ್ಬ ಕಾಲ್ಪನಿಕ ಸಾಲದಾತ ₹10,000 ಸಾಲ ನೀಡಿ ಹಣ ಕಳುಹಿಸುವ ಮೊದಲು ₹500 ಶುಲ್ಕ ಕಡಿತಗೊಳಿಸುತ್ತಾನೆ. ಎಷ್ಟು ಹಣ ಬರುತ್ತದೆ?'),
       ['₹10,500','₹10,000','₹9,500'],2,
-      'The fee is withheld. Compare what arrives with the total of all repayments and any other charges.'],
-    ['Optional extra', 'A single ₹40 bus ticket shows an unticked insurance box. The total remains ₹40.',
-      ['Leave it unticked and verify the ₹40 total','Report an extra charge','Tick it to remove the fee'],0,
-      'There is no evidence of an extra charge here. An unselected option is different from a preselected purchase.'],
-    ['Permissions', 'A loan form asks for access to your whole contact list. The page shows no warning.',
-      ['Approve because the checker is quiet','Pause and ask why access is needed','Upload a friend’s contact list instead'],1,
-      'A scanner can miss a request. Contact lists also contain other people’s information. Decline unnecessary access.'],
-    ['A missed payment clause', '“At every new moon we take another fifty rupees from your saved wallet until you write to us.” The checker finds nothing. What does this mean?',
-      ['The payment is free','There is only one payment','Money will be taken repeatedly'],2,
-      'The unusual wording still describes repeated withdrawals. Find the amount, dates and cancellation route yourself.']
+      tr('The fee is withheld. Compare what arrives with the total of all repayments and any other charges.',
+        'शुल्क पहले ही काट लिया जाता है। खाते में आई राशि की तुलना कुल चुकौती और अन्य शुल्कों से करें।',
+        'ಶುಲ್ಕವನ್ನು ಮೊದಲೇ ಹಿಡಿದುಕೊಳ್ಳಲಾಗುತ್ತದೆ. ಕೈಗೆ ಬರುವ ಹಣವನ್ನು ಒಟ್ಟು ಮರುಪಾವತಿ ಮತ್ತು ಇತರ ಶುಲ್ಕಗಳೊಂದಿಗೆ ಹೋಲಿಸಿ.')],
+    [tr('Optional extra','वैकल्पिक अतिरिक्त','ಐಚ್ಛಿಕ ಹೆಚ್ಚುವರಿ'),
+      tr('A single ₹40 bus ticket shows an unticked insurance box. The total remains ₹40.',
+        '₹40 के बस टिकट पर बीमा का बॉक्स बिना टिक किए दिखता है। कुल कीमत ₹40 ही है।',
+        '₹40 ಬಸ್ ಟಿಕೆಟ್‌ನಲ್ಲಿ ವಿಮೆ ಬಾಕ್ಸ್ ಟಿಕ್ ಮಾಡದೆ ಇದೆ. ಒಟ್ಟು ಮೊತ್ತ ₹40 ಆಗಿಯೇ ಇದೆ.'),
+      [tr('Leave it unticked and verify the ₹40 total','इसे बिना टिक रहने दें और ₹40 कुल जाँचें','ಅದನ್ನು ಟಿಕ್ ಮಾಡದೆ ಬಿಟ್ಟು ₹40 ಒಟ್ಟು ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ'),
+       tr('Report an extra charge','अतिरिक्त शुल्क की शिकायत करें','ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಎಂದು ವರದಿ ಮಾಡಿ'),
+       tr('Tick it to remove the fee','शुल्क हटाने के लिए इस पर टिक करें','ಶುಲ್ಕ ತೆಗೆಯಲು ಅದನ್ನು ಟಿಕ್ ಮಾಡಿ')],0,
+      tr('There is no evidence of an extra charge here. An unselected option is different from a preselected purchase.',
+        'यहाँ किसी अतिरिक्त शुल्क का संकेत नहीं है। बिना चुना विकल्प पहले से चुनी खरीद से अलग होता है।',
+        'ಇಲ್ಲಿ ಹೆಚ್ಚುವರಿ ಶುಲ್ಕದ ಯಾವುದೇ ಪುರಾವೆ ಇಲ್ಲ. ಆಯ್ಕೆ ಮಾಡದ ಆಯ್ಕೆ ಮೊದಲೇ ಆಯ್ಕೆಯಾದ ಖರೀದಿಗಿಂತ ಭಿನ್ನವಾಗಿದೆ.')],
+    [tr('Permissions','अनुमतियाँ','ಅನುಮತಿಗಳು'),
+      tr('A loan form asks for access to your whole contact list. The page shows no warning.',
+        'एक ऋण फ़ॉर्म आपकी पूरी कॉन्टैक्ट लिस्ट तक पहुँच माँगता है। पेज पर कोई चेतावनी नहीं दिखती।',
+        'ಒಂದು ಸಾಲದ ಫಾರ್ಮ್ ನಿಮ್ಮ ಸಂಪೂರ್ಣ ಸಂಪರ್ಕ ಪಟ್ಟಿಗೆ ಪ್ರವೇಶ ಕೇಳುತ್ತದೆ. ಪುಟದಲ್ಲಿ ಯಾವುದೇ ಎಚ್ಚರಿಕೆ ಕಾಣಿಸುವುದಿಲ್ಲ.'),
+      [tr('Approve because the checker is quiet','चेतावनी नहीं है इसलिए अनुमति दे दें','ಎಚ್ಚರಿಕೆ ಇಲ್ಲದ ಕಾರಣ ಅನುಮತಿ ನೀಡಿ'),
+       tr('Pause and ask why access is needed','रुकें और पूछें कि यह अनुमति क्यों चाहिए','ನಿಲ್ಲಿಸಿ ಮತ್ತು ಈ ಪ್ರವೇಶ ಏಕೆ ಬೇಕು ಎಂದು ಕೇಳಿ'),
+       tr('Upload a friend’s contact list instead','इसके बजाय किसी मित्र की कॉन्टैक्ट लिस्ट अपलोड करें','ಬದಲಿಗೆ ಸ್ನೇಹಿತರ ಸಂಪರ್ಕ ಪಟ್ಟಿಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ')],1,
+      tr('A scanner can miss a request. Contact lists also contain other people’s information. Decline unnecessary access.',
+        'स्कैनर कोई माँग चूक सकता है। कॉन्टैक्ट लिस्ट में अन्य लोगों की जानकारी भी होती है। अनावश्यक अनुमति न दें।',
+        'ಸ್ಕ್ಯಾನರ್ ಕೆಲವು ವಿನಂತಿಗಳನ್ನು ತಪ್ಪಿಸಬಹುದು. ಸಂಪರ್ಕ ಪಟ್ಟಿಯಲ್ಲಿ ಇತರರ ಮಾಹಿತಿಯೂ ಇರುತ್ತದೆ. ಅನಗತ್ಯ ಪ್ರವೇಶವನ್ನು ನಿರಾಕರಿಸಿ.')],
+    [tr('A missed payment clause','छूटी हुई भुगतान शर्त','ತಪ್ಪಿಹೋದ ಪಾವತಿ ಷರತ್ತು'),
+      tr('“At every new moon we take another fifty rupees from your saved wallet until you write to us.” The checker finds nothing. What does this mean?',
+        '"जब तक आप हमें पत्र न लिखें, हर अमावस्या को हम आपके सेव किए वॉलेट से पचास रुपये काटेंगे।" जाँचकर्ता को कुछ नहीं मिला। इसका क्या अर्थ है?',
+        '"ನೀವು ನಮಗೆ ಬರೆಯುವವರೆಗೆ ಪ್ರತಿ ಅಮಾವಾಸ್ಯೆಯಂದು ನಿಮ್ಮ ಉಳಿಸಿದ ವಾಲೆಟ್‌ನಿಂದ ಇನ್ನೂ ಐವತ್ತು ರೂಪಾಯಿ ತೆಗೆದುಕೊಳ್ಳುತ್ತೇವೆ." ಪರಿಶೀಲಕಕ್ಕೆ ಏನೂ ಸಿಗಲಿಲ್ಲ. ಇದರ ಅರ್ಥವೇನು?'),
+      [tr('The payment is free','भुगतान मुफ़्त है','ಪಾವತಿ ಉಚಿತವಾಗಿದೆ'),
+       tr('There is only one payment','केवल एक ही भुगतान होगा','ಕೇವಲ ಒಂದೇ ಪಾವತಿ ಇದೆ'),
+       tr('Money will be taken repeatedly','पैसे बार-बार काटे जाएँगे','ಹಣವನ್ನು ಪದೇ ಪದೇ ಕಡಿತಗೊಳಿಸಲಾಗುತ್ತದೆ')],2,
+      tr('The unusual wording still describes repeated withdrawals. Find the amount, dates and cancellation route yourself.',
+        'अनोखे शब्दों के बावजूद यह बार-बार पैसे कटने की शर्त है। राशि, तारीखें और रद्द करने का तरीका खुद जाँचें।',
+        'ವಿಭಿನ್ನ ಪದಗಳಲ್ಲಿದ್ದರೂ ಇದು ಪದೇ ಪದೇ ಹಣ ತೆಗೆದುಕೊಳ್ಳುವ ಷರತ್ತೇ ಆಗಿದೆ. ಮೊತ್ತ, ದಿನಾಂಕ ಮತ್ತು ರದ್ದು ಮಾಡುವ ದಾರಿಯನ್ನು ನೀವೇ ಕಂಡುಕೊಳ್ಳಿ.')]
   ];
   function checklist(){
     const versions={
@@ -243,7 +323,9 @@
     const v=versions[lang] || versions.en;
     return h('section',{class:'card takeaway',lang},h('h2',{},v[0]),
       h('ol',{},v.slice(1,5).map(line=>h('li',{},line))),
-      h('p',{lang:'en',class:'muted'},'TrustLens · Keep this card. A missing warning cannot guarantee safety. Hindi and Kannada drafts await native review.'),
+      h('p',{class:'muted'},tr('TrustLens · Keep this card. A missing warning cannot guarantee safety.',
+        'TrustLens · यह कार्ड संभालकर रखें। कोई चेतावनी न मिलना सुरक्षा की गारंटी नहीं है।',
+        'TrustLens · ಈ ಕಾರ್ಡ್ ಅನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ. ಎಚ್ಚರಿಕೆ ಇಲ್ಲದಿರುವುದು ಸುರಕ್ಷತೆಯ ಖಾತರಿಯಲ್ಲ.')),
       h('button',{class:'btn ghost',onclick:()=>window.print()},v[5]));
   }
   function simLinks(){
@@ -256,81 +338,103 @@
       h('a',{class:'card',href:'#'+id},h('strong',{},text[2*i]+' →'),h('span',{},text[2*i+1]))));
   }
   function practice(){
+    const cases=getCases();
     const area=h('div',{class:'card practice'});
     const answers=[];
     function assessment(){
       const topics=[
-        ['Optional extras',[0,3],'traps','Compare the selected items with the final price.'],
-        ['Repeat payments',[1,5],'money','Find the first charge and count the paid months.'],
-        ['Loan costs',[2],'money','Subtract upfront costs from the advertised amount.'],
-        ['Privacy',[4],'traps','Question access to contacts before allowing it.']
+        [tr('Optional extras','वैकल्पिक अतिरिक्त सामान','ಐಚ್ಛಿಕ ಹೆಚ್ಚುವರಿಗಳು'),[0,3],'traps',tr('Compare the selected items with the final price.','चुनी गई चीज़ों की तुलना अंतिम कीमत से करें।','ಆಯ್ಕೆ ಮಾಡಿದ ವಸ್ತುಗಳನ್ನು ಅಂತಿಮ ಬೆಲೆಯೊಂದಿಗೆ ಹೋಲಿಸಿ.')],
+        [tr('Repeat payments','बार-बार भुगतान','ಮರುಕಳಿಸುವ ಪಾವತಿಗಳು'),[1,5],'money',tr('Find the first charge and count the paid months.','पहली कटौती की तारीख देखें और भुगतान वाले महीने गिनें।','ಮೊದಲ ಶುಲ್ಕವನ್ನು ಕಂಡುಹಿಡಿದು ಪಾವತಿಸಿದ ತಿಂಗಳುಗಳನ್ನು ಎಣಿಸಿ.')],
+        [tr('Loan costs','ऋण की लागत','ಸಾಲದ ವೆಚ್ಚಗಳು'),[2],'money',tr('Subtract upfront costs from the advertised amount.','बताई गई राशि में से शुरुआती शुल्क घटाएँ।','ಪ್ರಕಟಿಸಿದ ಮೊತ್ತದಿಂದ ಮುಂಗಡ ಶುಲ್ಕವನ್ನು ಕಳೆಯಿರಿ.')],
+        [tr('Privacy','गोपनीयता','ಗೌಪ್ಯತೆ'),[4],'traps',tr('Question access to contacts before allowing it.','अनुमति देने से पहले कॉन्टैक्ट्स तक पहुँच का कारण पूछें।','ಅನುಮತಿಸುವ ಮೊದಲು ಸಂಪರ್ಕಗಳ ಪ್ರವೇಶದ ಬಗ್ಗೆ ಪ್ರಶ್ನಿಸಿ.')]
       ];
-      return h('section',{id:'assessment'},h('h2',{tabindex:-1},score+' of 6 correct'),
-        h('p',{},'Your practice results for these six situations only. No financial or vulnerability rating.'),
+      return h('section',{id:'assessment'},h('h2',{tabindex:-1},lang==='en'?(score+' of 6 correct'):(score+' / 6 '+tr('correct','सही','ಸರಿ'))),
+        h('p',{},tr('Your practice results for these six situations only. No financial or vulnerability rating.','ये केवल इन छह स्थितियों के अभ्यास परिणाम हैं। कोई वित्तीय या जोखिम रेटिंग नहीं।','ಇವು ಕೇವಲ ಈ ಆರು ಸನ್ನಿವೇಶಗಳ ಅಭ್ಯಾಸ ಫಲಿತಾಂಶಗಳು. ಯಾವುದೇ ಆರ್ಥಿಕ ಅಥವಾ ದುರ್ಬಲತೆ ರೇಟಿಂಗ್ ಅಲ್ಲ.')),
         ...topics.map(([name,ids,route,tip])=>{
           const n=ids.filter(i=>answers[i]).length;
-          return h('div',{class:'topic'},h('strong',{},name+' · '+n+' of '+ids.length),
-            h('p',{},n===ids.length?'You spotted this in the exercise. '+tip:tip),
-            h('a',{href:'#'+route},n===ids.length?'Explore further':'Practise this skill'));
+          const count=lang==='en'?(n+' of '+ids.length):(n+' / '+ids.length);
+          return h('div',{class:'topic'},h('strong',{},name+' · '+count),
+            h('p',{},n===ids.length?(tr('You spotted this in the exercise. ','आपने अभ्यास में इसे पहचान लिया। ','ಅಭ್ಯಾಸದಲ್ಲಿ ನೀವು ಇದನ್ನು ಗುರುತಿಸಿದ್ದೀರಿ. ')+tip):tip),
+            h('a',{href:'#'+route},n===ids.length?tr('Explore further','और जानें','ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ'):tr('Practise this skill','इस कौशल का अभ्यास करें','ಈ ಕೌಶಲ್ಯವನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ')));
         }),
-        h('button',{class:'btn ghost',onclick:()=>window.print()},'Print my learning plan'));
+        h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print my learning plan','मेरी अभ्यास योजना प्रिंट करें','ನನ್ನ ಕಲಿಕಾ ಯೋಜನೆಯನ್ನು ಮುದ್ರಿಸಿ')));
     }
     let index=0, score=0;
     function draw(){
       area.replaceChildren();
       if(index===cases.length){
         area.append(assessment(),
-          h('p',{},'This is a practice score. It stays on this page and is not collected. Keep the checklist for your next purchase.'),
-          h('button',{class:'btn','data-retry':'',onclick:()=>{index=score=0;answers.length=0;draw();area.querySelector('h2').focus();}},'Try again'));
+          h('p',{},tr('This is a practice score. It stays on this page and is not collected. Keep the checklist for your next purchase.',
+            'यह एक अभ्यास स्कोर है। यह इसी पेज पर रहता है और कहीं भेजा नहीं जाता। अगली खरीदारी के लिए सूची साथ रखें।',
+            'ಇದು ಅಭ್ಯಾಸದ ಅಂಕವಾಗಿದೆ. ಇದು ಈ ಪುಟದಲ್ಲೇ ಇರುತ್ತದೆ ಮತ್ತು ಸಂಗ್ರಹಿಸಲಾಗುವುದಿಲ್ಲ. ನಿಮ್ಮ ಮುಂದಿನ ಖರೀದಿಗೆ ಪಟ್ಟಿಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ.')),
+          h('button',{class:'btn','data-retry':'',onclick:()=>{index=score=0;answers.length=0;draw();area.querySelector('h2').focus();}},tr('Try again','फिर से प्रयास करें','ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ')));
         return;
       }
       const [topic,question,options,correct,why]=cases[index];
       const feedback=h('p',{role:'status','aria-live':'polite'});
       const next=h('button',{class:'btn',hidden:true,'data-next':'',onclick:()=>{index++;draw();area.querySelector('h2').focus();}},
-        index===5?'See my score':'Next situation');
+        index===5?tr('See my score','मेरा स्कोर देखें','ನನ್ನ ಅಂಕ ನೋಡಿ'):tr('Next situation','अगली स्थिति','ಮುಂದಿನ ಸನ್ನಿವೇಶ'));
       const buttons=options.map((option,i)=>h('button',{class:'btn ghost','data-answer':i,onclick:()=>{
         if(!next.hidden) return;
         buttons.forEach((b,j)=>{b.disabled=true;if(j===correct)b.classList.add('correct');});
         answers[index]=i===correct;
         score+=Number(answers[index]);
-        feedback.textContent=(i===correct?'Correct. ':'Best choice · '+options[correct]+'. ')+why;
+        feedback.textContent=(i===correct?tr('Correct. ','सही। ','ಸರಿ. '):(tr('Best choice · ','सबसे सही विकल्प · ','ಉತ್ತಮ ಆಯ್ಕೆ · ')+options[correct]+'. '))+why;
         next.hidden=false;
         next.focus({preventScroll:true});
       }},option));
-      area.append(h('progress',{max:6,value:index+1,'aria-label':'Question number'}),
-        h('h2',{tabindex:-1},(index+1)+' of 6 · '+topic),h('p',{class:'lead'},question),...buttons,feedback,next);
+      const qLabel=lang==='en'?((index+1)+' of 6 · '+topic):((index+1)+' / 6 · '+topic);
+      area.append(h('progress',{max:6,value:index+1,'aria-label':tr('Question number','प्रश्न संख्या','ಪ್ರಶ್ನೆ ಸಂಖ್ಯೆ')}),
+        h('h2',{tabindex:-1},qLabel),h('p',{class:'lead'},question),...buttons,feedback,next);
     }
     draw();
-    return h('div',{lang:'en'},h('h1',{},'Would you agree?'),
-      h('p',{},'Six fictional choices in English. No sign-in or personal information. Choose one answer for each. The printable checklist follows your language setting.'),simLinks(),area,checklist());
+    return h('div',{lang},h('h1',{},tr('Would you agree?','क्या आप सहमत होंगे?','ನೀವು ಒಪ್ಪುತ್ತೀರಾ?')),
+      h('p',{},tr('Six fictional choices in English. No sign-in or personal information. Choose one answer for each. The printable checklist follows your language setting.',
+        'छह काल्पनिक स्थितियाँ। कोई लॉगिन या निजी जानकारी नहीं। हर स्थिति के लिए एक उत्तर चुनें। प्रिंट करने योग्य सूची आपकी चुनी हुई भाषा में रहेगी।',
+        'ಆರು ಕಾಲ್ಪನಿಕ ಆಯ್ಕೆಗಳು. ಯಾವುದೇ ಸೈನ್-ಇನ್ ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಇಲ್ಲ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಂದು ಉತ್ತರ ಆರಿಸಿ. ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿ ನಿಮ್ಮ ಭಾಷಾ ಆಯ್ಕೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ.')),simLinks(),area,checklist());
   }
   async function research(){
-    const wrap=h('div',{lang:'en'},h('h1',{},'What did the checker miss?'),
-      h('p',{class:'note'},'Regression only. These examples informed development. The results cannot establish performance on unseen providers or benefits to people.'));
+    const wrap=h('div',{lang},h('h1',{},tr('What did the checker miss?','जाँचकर्ता से क्या छूट गया?','ಪರಿಶೀಲಕದಿಂದ ಏನು ತಪ್ಪಿಹೋಗಿದೆ?')),
+      h('p',{class:'note'},tr('Regression only. These examples informed development. The results cannot establish performance on unseen providers or benefits to people.',
+        'केवल रिग्रेशन परीक्षण। इन उदाहरणों से सिस्टम विकसित किया गया है। ये परिणाम अनदेखे प्रदाताओं पर प्रदर्शन या लोगों को वास्तविक लाभ साबित नहीं करते।',
+        'ಇದು ರಿಗ್ರೆಶನ್ ಪರೀಕ್ಷೆ ಮಾತ್ರ. ಈ ಉದಾಹರಣೆಗಳು ಅಭಿವೃದ್ಧಿಗೆ ನೆರವಾಗಿವೆ. ಈ ಫಲಿತಾಂಶಗಳು ಹೊಸ ಸೇವೆಗಳ ಮೇಲಿನ ಕಾರ್ಯಕ್ಷಮತೆ ಅಥವಾ ಜನರಿಗೆ ಆಗುವ ಲಾಭವನ್ನು ದೃಢೀಕರಿಸುವುದಿಲ್ಲ.')));
     const r=await api('/results.json').catch(()=>null);
-    if(!r){wrap.append('No benchmark loaded. Run npm run research.');return wrap;}
+    if(!r){wrap.append(tr('No benchmark loaded. Run npm run research.','कोई बेंचमार्क लोड नहीं हुआ। npm run research चलाएँ।','ಯಾವುದೇ ಬೆಂಚ್‌ಮಾರ್ಕ್ ಲೋಡ್ ಆಗಿಲ್ಲ. npm run research ಚಲಾಯಿಸಿ.'));return wrap;}
     const comparison=await api('/ml-results.json').catch(()=>null);
-    if(comparison)wrap.append(h('h2',{},'Should a passage get a second look?'),
-      h('p',{},'Binary comparison on 30 familiar passages. The models trained on 129 other examples. Eighteen passages have one or more labels. This task does not identify which category applies.'),
-      h('div',{class:'tablewrap'},h('table',{},h('thead',{},h('tr',{},['Method','Found','False alarms','Missed','F1'].map(s=>h('th',{scope:'col'},s)))),
+    if(comparison)wrap.append(h('h2',{},tr('Should a passage get a second look?','क्या किसी अनुच्छेद को दोबारा देखना चाहिए?','ಒಂದು ಪ್ಯಾರಾಗೆ ಎರಡನೇ ನೋಟ ಬೇಕೇ?')),
+      h('p',{},tr('Binary comparison on 30 familiar passages. The models trained on 129 other examples. Eighteen passages have one or more labels. This task does not identify which category applies.',
+        '30 परिचित अनुच्छेदों पर तुलना। मॉडल को 129 अन्य उदाहरणों पर प्रशिक्षित किया गया। अठारह अनुच्छेदों में एक या अधिक लेबल हैं। यह कार्य श्रेणी की पहचान नहीं करता।',
+        '30 ಪರಿಚಿತ ಪ್ಯಾರಾಗಳ ಮೇಲೆ ಹೋಲಿಕೆ. ಮಾದರಿಗಳನ್ನು 129 ಇತರ ಉದಾಹರಣೆಗಳ ಮೇಲೆ ತರಬೇತಿ ನೀಡಲಾಗಿದೆ. ಹದಿನೆಂಟು ಪ್ಯಾರಾಗಳಲ್ಲಿ ಒಂದು ಅಥವಾ ಹೆಚ್ಚು ಲೇಬಲ್‌ಗಳಿವೆ. ಈ ಕಾರ್ಯವು ವರ್ಗವನ್ನು ಗುರುತಿಸುವುದಿಲ್ಲ.')),
+      h('div',{class:'tablewrap'},h('table',{},h('thead',{},h('tr',{},[
+        tr('Method','तरीका','ವಿಧಾನ'),tr('Found','मिले','ಪತ್ತೆಯಾದವು'),tr('False alarms','गलत चेतावनी','ತಪ್ಪು ಎಚ್ಚರಿಕೆಗಳು'),tr('Missed','छूटे','ತಪ್ಪಿಹೋದವು'),'F1'
+      ].map(s=>h('th',{scope:'col'},s)))),
         h('tbody',{},comparison.methods.map(m=>h('tr',{},h('th',{scope:'row'},m.name),[m.tp,m.fp,m.fn,m.f1].map(n=>h('td',{},n))))))),
-      h('p',{},'The hybrid flags a passage if a rule matches or both text models flag it. A model suggestion may be wrong. No independent accuracy estimate is available.'),
-      h('h2',{},'Which categories were identified?'));
+      h('p',{},tr('The hybrid flags a passage if a rule matches or both text models flag it. A model suggestion may be wrong. No independent accuracy estimate is available.',
+        'हाइब्रिड तरीका तब संकेत देता है जब कोई नियम मेल खाए या दोनों टेक्स्ट मॉडल उसे चिह्नित करें। मॉडल का सुझाव गलत भी हो सकता है। कोई स्वतंत्र सटीकता अनुमान उपलब्ध नहीं है।',
+        'ಒಂದು ನಿಯಮ ಹೊಂದಿಕೆಯಾದರೆ ಅಥವಾ ಎರಡೂ ಪಠ್ಯ ಮಾದರಿಗಳು ಗುರುತಿಸಿದರೆ ಹೈಬ್ರಿಡ್ ಸೂಚಿಸುತ್ತದೆ. ಮಾದರಿಯ ಸಲಹೆ ತಪ್ಪಾಗಿರಬಹುದು. ಯಾವುದೇ ಸ್ವತಂತ್ರ ನಿಖರತೆ ಅಂದಾಜು ಲಭ್ಯವಿಲ್ಲ.')),
+      h('h2',{},tr('Which categories were identified?','कौन-सी श्रेणियाँ पहचानी गईं?','ಯಾವ ವರ್ಗಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ?')));
     const engine=r.methods.find(m=>m.name==='TrustLens');
-    wrap.append(h('p',{class:'lead'},'On '+r.samples+' English examples, TrustLens found '+engine.tp+' of '+(engine.tp+engine.fn)+' expected labels. '+engine.fn+' were missed.'),
+    wrap.append(h('p',{class:'lead'},tr(
+      'On '+r.samples+' English examples, TrustLens found '+engine.tp+' of '+(engine.tp+engine.fn)+' expected labels. '+engine.fn+' were missed.',
+      r.samples+' अंग्रेज़ी उदाहरणों में TrustLens ने '+(engine.tp+engine.fn)+' में से '+engine.tp+' अपेक्षित लेबल पाए। '+engine.fn+' छूट गए।',
+      r.samples+' ಇಂಗ್ಲಿಷ್ ಉದಾಹರಣೆಗಳಲ್ಲಿ TrustLens '+(engine.tp+engine.fn)+' ನಿರೀಕ್ಷಿತ ಲೇಬಲ್‌ಗಳಲ್ಲಿ '+engine.tp+' ಅನ್ನು ಕಂಡುಹಿಡಿದಿದೆ. '+engine.fn+' ತಪ್ಪಿಹೋಗಿವೆ.')),
       h('div',{class:'grid'},r.methods.map(m=>h('section',{class:'card'},h('h2',{},m.name),
-        ['precision','recall','f1'].map(k=>h('div',{class:'metric'},h('span',{},k==='f1'?'F1':k),h('meter',{min:0,max:1,value:m[k],'aria-label':k}),h('b',{},m[k]?.toFixed(3)??'—'))),
-        h('p',{},m.tp+' correct · '+m.fp+' false · '+m.fn+' missed'),
-        h('p',{},m.benignAlerts+' of '+r.benign+' benign examples flagged'),
-        h('small',{},m.msPerClause+' ms per clause')))),
-      h('p',{},'Precision asks how many flags were correct. Recall asks how many expected labels were found. F1 balances both. A single example can have multiple labels. Timing is the median of 31 local batches after five warm-ups.'),
-      h('h2',{},'TrustLens by category'),
-      h('div',{class:'tablewrap'},h('table',{},h('thead',{},h('tr',{},['Category','Correct','False alarms','Missed'].map(k=>h('th',{scope:'col'},k)))),
-        h('tbody',{},Object.entries(engine.per).map(([id,m])=>h('tr',{},h('th',{scope:'row'},id.replaceAll('_',' ')),[m.tp,m.fp,m.fn].map(n=>h('td',{},n))))))),
-      h('p',{class:'muted'},r.node+' · '+r.cpu+' · Text rules only. Interface tests are separate.'),
-      h('div',{class:'row'},h('a',{class:'btn',href:'/results.csv',download:'regression.csv'},'Download comparison CSV'),
-        h('a',{class:'btn ghost',href:'/results.json',download:'regression.json'},'Full results and hashes'),
-        h('button',{class:'btn ghost',onclick:()=>window.print()},'Print report')));
+        ['precision','recall','f1'].map(k=>h('div',{class:'metric'},h('span',{},k==='f1'?'F1':k==='precision'?tr('precision','सटीकता (precision)','ನಿಖರತೆ (precision)'):tr('recall','कवरेज (recall)','ವ್ಯಾಪ್ತಿ (recall)')),h('meter',{min:0,max:1,value:m[k],'aria-label':k}),h('b',{},m[k]?.toFixed(3)??'—'))),
+        h('p',{},m.tp+tr(' correct · ',' सही · ',' ಸರಿ · ')+m.fp+tr(' false · ',' गलत · ',' ತಪ್ಪು · ')+m.fn+tr(' missed',' छूटे',' ತಪ್ಪಿಹೋದವು')),
+        h('p',{},m.benignAlerts+tr(' of ',' / ',' / ')+r.benign+tr(' benign examples flagged',' सामान्य उदाहरण चिह्नित',' ಸಾಮಾನ್ಯ ಉದಾಹರಣೆಗಳು ಗುರುತಿಸಲ್ಪಟ್ಟವು')),
+        h('small',{},m.msPerClause+tr(' ms per clause',' ms प्रति खंड',' ms ಪ್ರತಿ ಷರತ್ತಿಗೆ'))))),
+      h('p',{},tr('Precision asks how many flags were correct. Recall asks how many expected labels were found. F1 balances both. A single example can have multiple labels. Timing is the median of 31 local batches after five warm-ups.',
+        'सटीकता बताती है कि कितने संकेत सही थे। कवरेज बताता है कि कितने अपेक्षित लेबल मिले। F1 दोनों का संतुलन है। एक उदाहरण में कई लेबल हो सकते हैं।',
+        'ನಿಖರತೆ ಎಷ್ಟು ಸೂಚನೆಗಳು ಸರಿಯಾಗಿದ್ದವು ಎಂಬುದನ್ನು ಹೇಳುತ್ತದೆ. ವ್ಯಾಪ್ತಿ ಎಷ್ಟು ನಿರೀಕ್ಷಿತ ಲೇಬಲ್‌ಗಳು ಸಿಕ್ಕವು ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ. F1 ಎರಡನ್ನೂ ಸಮತೋಲನಗೊಳಿಸುತ್ತದೆ.')),
+      h('h2',{},tr('TrustLens by category','श्रेणी के अनुसार TrustLens','ವರ್ಗದ ಪ್ರಕಾರ TrustLens')),
+      h('div',{class:'tablewrap'},h('table',{},h('thead',{},h('tr',{},[
+        tr('Category','श्रेणी','ವರ್ಗ'),tr('Correct','सही','ಸರಿ'),tr('False alarms','गलत चेतावनी','ತಪ್ಪು ಎಚ್ಚರಿಕೆಗಳು'),tr('Missed','छूटे','ತಪ್ಪಿಹೋದವು')
+      ].map(k=>h('th',{scope:'col'},k)))),
+        h('tbody',{},Object.entries(engine.per).map(([id,m])=>h('tr',{},h('th',{scope:'row'},I18n.category(lang,id,{label:id.replaceAll('_',' ')}).label),[m.tp,m.fp,m.fn].map(n=>h('td',{},n))))))),
+      h('p',{class:'muted'},r.node+' · '+r.cpu+' · '+tr('Text rules only. Interface tests are separate.','केवल टेक्स्ट नियम। इंटरफ़ेस परीक्षण अलग हैं।','ಪಠ್ಯ ನಿಯಮಗಳು ಮಾತ್ರ. ಇಂಟರ್‌ಫೇಸ್ ಪರೀಕ್ಷೆಗಳು ಪ್ರತ್ಯೇಕವಾಗಿವೆ.')),
+      h('div',{class:'row'},h('a',{class:'btn',href:'/results.csv',download:'regression.csv'},tr('Download comparison CSV','तुलना CSV डाउनलोड करें','ಹೋಲಿಕೆ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ')),
+        h('a',{class:'btn ghost',href:'/results.json',download:'regression.json'},tr('Full results and hashes','पूर्ण परिणाम और हैश','ಪೂರ್ಣ ಫಲಿತಾಂಶಗಳು ಮತ್ತು ಹ್ಯಾಶ್‌ಗಳು')),
+        h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print report','रिपोर्ट प्रिंट करें','ವರದಿ ಮುದ್ರಿಸಿ'))));
     return wrap;
   }
 
@@ -341,6 +445,7 @@
     const id = (location.hash || '#home').slice(1);
     const route = routes[id] ? id : 'home';
     document.documentElement.lang = lang;
+    window.TrustLensAccess?.applyLang?.(lang);
     document.querySelectorAll('nav a').forEach((a) => { a.textContent = w(a.dataset.route); a.classList.toggle('on', a.dataset.route === route); a.toggleAttribute('aria-current', a.dataset.route === route); });
     main.textContent = '';
     const page = await routes[route]();

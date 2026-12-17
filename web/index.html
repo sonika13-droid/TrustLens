@@ -11,13 +11,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="skipToContent">Skip to content</a>
   <header class="site">
     <a class="brand" href="#home"><img src="icon.png" alt="" width="32" height="32"><span>TrustLens</span></a>
     <div class="reader">
-      <button id="listen" type="button">Read aloud</button>
-      <button id="stop" type="button" hidden>Stop</button>
-      <button id="access" type="button" aria-controls="settings" aria-expanded="false">Aa · Accessibility</button>
+      <button id="listen" type="button" data-i18n="listen">Read aloud</button>
+      <button id="stop" type="button" hidden data-i18n="stop">Stop</button>
+      <button id="access" type="button" aria-controls="settings" aria-expanded="false" data-i18n="access">Aa · Accessibility</button>
     </div>
     <nav id="nav" aria-label="Main">
       <a href="#home" data-route="home" id="nav-home">Home</a>
@@ -35,19 +35,19 @@
   </header>
 
   <aside id="settings" aria-label="Reading settings" hidden>
-    <label><input type="checkbox" id="senior"> Senior mode</label>
-    <label><input type="checkbox" id="contrast"> High contrast</label>
-    <label>Text size <select id="size"><option value="normal">Standard</option><option value="large">Large</option><option value="largest">Extra large</option></select></label>
-    <label>Reading speed <select id="speed"><option value="0.8">Slow</option><option value="1" selected>Normal</option></select></label>
-    <button id="reset-access">Reset</button>
+    <label><input type="checkbox" id="senior"> <span data-i18n="senior">Senior mode</span></label>
+    <label><input type="checkbox" id="contrast"> <span data-i18n="contrast">High contrast</span></label>
+    <label><span data-i18n="textSize">Text size</span> <select id="size"><option value="normal" data-i18n="sizeNormal">Standard</option><option value="large" data-i18n="sizeLarge">Large</option><option value="largest" data-i18n="sizeLargest">Extra large</option></select></label>
+    <label><span data-i18n="readSpeed">Reading speed</span> <select id="speed"><option value="0.8" data-i18n="speedSlow">Slow</option><option value="1" selected data-i18n="speedNormal">Normal</option></select></label>
+    <button id="reset-access" data-i18n="reset">Reset</button>
   </aside>
   <div id="voice-status" role="status"></div>
   <main id="main" tabindex="-1"></main>
 
   <footer class="site">
-    <button id="install" type="button">Install or use offline</button>
+    <button id="install" type="button" data-i18n="install">Install or use offline</button>
     <p id="install-status" role="status"></p>
-    <p>Free &amp; open source. No ads, no accounts, no tracking. Practice answers are never uploaded.
+    <p data-i18n="footerNote">Free &amp; open source. No ads, no accounts, no tracking. Practice answers are never uploaded.
        Findings are automated signals, not legal advice or a legal finding against any company.</p>
   </footer>
 

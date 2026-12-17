@@ -3,6 +3,19 @@
   const body=document.body;
   const local=location.protocol==='file:';
   let ready=false, installer, session=0;
+  const I18n=()=>window.TrustLensI18n;
+  const currentLang=()=>($('lang')?.value||document.documentElement.lang||'en').toLowerCase().split(/[-_]/)[0];
+  const tr=(key,fallback)=>{const i=I18n();return i?i.t(currentLang(),key):fallback;};
+  function applyLang(lang){
+    const i=I18n();if(!i)return;
+    const l=lang||currentLang();
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const key=el.getAttribute('data-i18n');
+      if(key==='install'&&installer) el.textContent=i.t(l,'installReady');
+      else el.textContent=i.t(l,key);
+    });
+  }
+  window.TrustLensAccess={applyLang};
   function appearance(){
     body.classList.toggle('senior',$('senior').checked);
     body.classList.toggle('contrast',$('contrast').checked);
@@ -25,24 +38,41 @@
     announce('');
   }
   $('stop').onclick=stop;
+  if(window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis){
+    window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+  }
+  function pickVoice(synth, language){
+    const voices=(synth?.getVoices()||[]).filter(v=>v.localService && v.lang && v.lang.toLowerCase().split(/[-_]/)[0]===language);
+    return voices.find(v=>v.lang.toLowerCase().endsWith('-in'))||voices[0]||null;
+  }
+  function splitSpeech(text){
+    const sentences=text.trim().split(/(?<=[।.?!])\s+/);
+    const chunks=[];
+    for(const sentence of sentences){
+      for(const word of sentence.split(/\s+/)){
+        if(!word)continue;
+        if(!chunks.length||chunks.at(-1).length+word.length+1>160) chunks.push(word);
+        else chunks[chunks.length-1]+=' '+word;
+      }
+    }
+    return chunks;
+  }
   $('listen').onclick=()=>{
     stop();
     const synth=window.speechSynthesis, main=$('main');
     const target=main.querySelector('.debrief,.scene,.finding,.practice,.sim .sim-grid')||main;
-    const language=target.closest('[lang]')?.lang||'en';
-    const voice=synth?.getVoices().find(v=>v.localService && v.lang.toLowerCase().split(/[-_]/)[0]===language);
+    const language=(target.closest('[lang]')?.lang||currentLang()).toLowerCase().split(/[-_]/)[0];
+    const voice=pickVoice(synth,language);
     if(!voice || !window.SpeechSynthesisUtterance){
-      announce('No on-device voice for '+language+'. Install a local speech voice or use your screen reader.');
+      const label=(I18n()?.LANGS?.[language])||language;
+      announce(tr('voiceMissing','No on-device {lang} voice found.').replace('{lang}',label));
       return;
     }
     const copy=target.cloneNode(true);
     copy.querySelectorAll('textarea,input,select,.private-source,[hidden],.no-speech').forEach(n=>n.remove());
     copy.querySelectorAll('p,li,button,h1,h2,h3,div,strong').forEach(n=>n.append(' '));
-    const parts=copy.textContent.trim().split(/\s+/).reduce((chunks,word)=>{
-      if(!chunks.length||chunks.at(-1).length+word.length>160)chunks.push(word);
-      else chunks[chunks.length-1]+=' '+word;
-      return chunks;
-    },[]);
+    const parts=splitSpeech(copy.textContent);
+    if(!parts.length)return;
     let i=0;
     const token=session;
     function next(){
@@ -52,15 +82,15 @@
       utterance.lang=voice.lang;utterance.voice=voice;
       utterance.rate=$('senior').checked?0.8:Number($('speed').value);
       utterance.onend=next;
-      utterance.onerror=()=>{if(session===token){stop();announce('Voice unavailable. Try another installed voice.');}};
+      utterance.onerror=()=>{if(session===token){stop();announce(tr('voiceError','Voice unavailable. Try another installed voice.'));}};
       synth.speak(utterance);
     }
-    announce('Reading with an on-device voice.');$('stop').hidden=false;next();
+    announce(tr('voiceReading','Reading with an on-device voice.'));$('stop').hidden=false;next();
   };
   addEventListener('hashchange',stop);
-  $('lang').addEventListener('change',stop);
+  $('lang').addEventListener('change',()=>{stop();applyLang($('lang').value);});
   $('main').addEventListener('click',()=>{if(!$('stop').hidden)stop();},true);
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;$('install').textContent='Install TrustLens';});
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;$('install').textContent=tr('installReady','Install TrustLens');});
   const note=s=>$('install-status').textContent=s;
   $('install').onclick=async()=>{
     if(local){note('This file already works offline. For installation, open the hosted edition over HTTPS or localhost.');return;}
@@ -72,4 +102,5 @@
     navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{ready=true;})
       .catch(()=>note('Offline installation is unavailable here. Use the standalone HTML edition.'));
   }
+  applyLang(currentLang());
 })();

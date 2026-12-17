@@ -10,8 +10,11 @@ test('every policy category has Hindi + Kannada label and explanation', () => {
     assert.ok(c.label && c.plain, `${l}:${cat.id}`);
   }
 });
-test('every dark-pattern type has Hindi + Kannada title', () => {
-  for (const type of Object.keys(DOM_PATTERNS)) for (const l of ['hi', 'kn']) assert.ok(I18n.domTitle(l, type, null), `${l}:${type}`);
+test('every dark-pattern type has Hindi + Kannada title and explanation', () => {
+  for (const type of Object.keys(DOM_PATTERNS)) for (const l of ['hi', 'kn']) {
+    assert.ok(I18n.domTitle(l, type, null), `${l}:title:${type}`);
+    assert.ok(I18n.domText(l, type, null), `${l}:text:${type}`);
+  }
 });
 test('UI string sets are complete for every language', () => {
   for (const l of ['hi', 'kn']) for (const k of Object.keys(I18n.UI.en)) assert.ok(I18n.UI[l][k], `${l}:${k}`);
