@@ -108,3 +108,20 @@ test('OCR prepares images in a worker and reports progress',()=>{
  assert.ok(read('web/ocr.js').includes('new Worker'));
  assert.ok(read('web/ocr.js').includes('logger'));
 });
+
+test('accessible mobile controls keep route, draft and focus',async t=>{
+ const {w,$}=await page(t,'check'),d=w.document;
+ const field=$('#policy-text');
+ field.value='Draft';$('.skip').click();
+ await new Promise(r=>w.setTimeout(r,10));
+ assert.equal(w.location.hash,'#check');assert.equal(d.activeElement,$('main'));
+ assert.equal($('#policy-text').value,'Draft');
+ $('#access').click();assert.equal(d.activeElement,$('#senior'));
+ $('#senior').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+ assert.ok($('#settings').hidden);assert.equal(d.activeElement,$('#access'));
+ $('.summary-only button.btn').click();
+ assert.equal(d.activeElement,field);assert.equal(field.getAttribute('aria-invalid'),'true');
+ assert.ok(d.getElementById(field.getAttribute('aria-describedby')).textContent.includes('sentence'));
+ field.dispatchEvent(new w.Event('input'));assert.ok(!field.hasAttribute('aria-invalid'));
+ assert.ok(d.getElementById($('#photo').getAttribute('aria-describedby')));
+});

@@ -1426,9 +1426,23 @@ if(typeof module==='object')module.exports={predict};else window.TrustLensML={pr
     body.classList.toggle('contrast',$('contrast').checked);
     body.dataset.size=$('size').value;
   }
+  document.querySelector('.skip').addEventListener('click',event=>{
+    event.preventDefault();
+    $('main').focus();
+    $('main').scrollIntoView?.({block:'start'});
+  });
+  $('settings').addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+      event.preventDefault();
+      $('settings').hidden=true;
+      $('access').setAttribute('aria-expanded','false');
+      $('access').focus();
+    }
+  });
   $('access').onclick=()=>{
     $('settings').hidden=!$('settings').hidden;
     $('access').setAttribute('aria-expanded',String(!$('settings').hidden));
+    if(!$('settings').hidden)$('senior').focus();
   };
   for(const key of ['senior','contrast','size']) $(key).onchange=appearance;
   $('reset-access').onclick=()=>{
@@ -2135,17 +2149,28 @@ window.TrustLensOCR=(()=>{
   }
   async function check() {
     const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…'), 'aria-label': tr('Policy text', 'नीति का टेक्स्ट', 'ನೀತಿ ಪಠ್ಯ') });
-    const out = h('div', { class:'results',tabindex:'-1','aria-live':'polite' });
+    const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
-    const photo=h('input',{type:'file',id:'photo',accept:'image/png,image/jpeg,image/webp'});
+    const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});
     let pending=false, ticket=0, screenshot=false;
     const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
+    function resetError(){
+      ta.removeAttribute('aria-invalid');
+      ta.removeAttribute('aria-describedby');
+    }
+    function invalid(){
+      ta.setAttribute('aria-invalid','true');
+      ta.setAttribute('aria-describedby','check-result');
+      ta.focus();
+    }
     function clear(){
+      resetError();
       ticket++;screenshot=false;pending=false;photo.value='';ta.value='';ta.disabled=false;
       out.replaceChildren();status.textContent='';
     }
     photo.onchange=async()=>{
       const file=photo.files[0];if(!file)return;
+      resetError();
       const task=++ticket;
       screenshot=true;pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
       status.textContent=tr('Reading on this device…','इस डिवाइस पर पढ़ा जा रहा है…','ಈ ಸಾಧನದಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ…');
@@ -2165,14 +2190,15 @@ window.TrustLensOCR=(()=>{
         if(ticket===task){pending=false;ta.disabled=false;photo.value='';}
       }
     };
-    ta.oninput=()=>{out.replaceChildren();if(!pending)status.textContent='';};
+    ta.oninput=()=>{resetError();out.replaceChildren();if(!pending)status.textContent='';};
     const run=()=>{
       if(pending)return;
+      resetError();
       const text=ta.value.trim();
-      if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return;}
+      if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
       if(!I18n.readableEnglish(text)){
         out.textContent=tr('Could not verify readable English. Detection works in English only.','पठनीय अंग्रेज़ी की पुष्टि नहीं हुई। जाँच केवल अंग्रेज़ी में है।','ಓದಬಹುದಾದ ಇಂಗ್ಲಿಷ್ ಖಚಿತವಾಗಿಲ್ಲ. ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
-        return;
+        return invalid();
       }
       const result=Policy.analyze(text);
       renderResult(result,out,text);
@@ -2187,7 +2213,7 @@ window.TrustLensOCR=(()=>{
         'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪಠ್ಯ ಗುರುತಿಸುವಿಕೆ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.')),
       h('section',{class:'card capture private-source'},
         h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ')),
-        h('p',{},tr('PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines of English text. Pictures stay on this device. Layout and checkbox states are not analysed.',
+        h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines of English text. Pictures stay on this device. Layout and checkbox states are not analysed.',
           'PNG, JPEG या WebP · अधिकतम 8 MB। अंग्रेज़ी टेक्स्ट की कुछ पंक्तियाँ क्रॉप करें। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
           'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದ ಕೆಲವು ಸಾಲುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
         photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review English text','अंग्रेज़ी टेक्स्ट पेस्ट करें या जाँचें','ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta,

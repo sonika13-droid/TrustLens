@@ -22,9 +22,23 @@
     body.classList.toggle('contrast',$('contrast').checked);
     body.dataset.size=$('size').value;
   }
+  document.querySelector('.skip').addEventListener('click',event=>{
+    event.preventDefault();
+    $('main').focus();
+    $('main').scrollIntoView?.({block:'start'});
+  });
+  $('settings').addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+      event.preventDefault();
+      $('settings').hidden=true;
+      $('access').setAttribute('aria-expanded','false');
+      $('access').focus();
+    }
+  });
   $('access').onclick=()=>{
     $('settings').hidden=!$('settings').hidden;
     $('access').setAttribute('aria-expanded',String(!$('settings').hidden));
+    if(!$('settings').hidden)$('senior').focus();
   };
   for(const key of ['senior','contrast','size']) $(key).onchange=appearance;
   $('reset-access').onclick=()=>{
