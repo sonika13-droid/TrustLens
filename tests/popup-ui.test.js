@@ -33,3 +33,15 @@ test('localized controls and focus styles',async t=>{
  assert.match(read('popup/popup.css'),/prefers-reduced-motion/);
  assert.match(read('src/content.js'),/aria-label.*tr\('closeDetails'\)/);
 });
+test('paste rejects unsupported and unreadable text and states what was checked',async t=>{
+ const x=await popup(t);x.w.TrustLensPolicy=require('../src/policy-engine');
+ const paste=text=>{x.$('pasteBox').value=text;x.$('analyzePaste').click();return x.$('pasteResult').textContent;};
+ for(const text of ['abc','x'.repeat(80),'ಪ್ರತಿ ತಿಂಗಳು ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗುತ್ತದೆ','हर महीने आपके खाते से राशि काटी जाएगी।'.repeat(3),'Your account will be charged monthly. ನಿಮ್ಮ ಖಾತೆ']){
+  assert.match(paste(text),/English text/);
+  assert.doesNotMatch(x.$('pasteResult').textContent,/No warning found/);
+ }
+ assert.match(paste('Your plan is billed monthly.'),/Warnings found/);
+ assert.match(paste('The meeting starts at noon in the library.'),/Only the pasted/);
+ x.$('pasteBox').dispatchEvent(new x.w.Event('input'));
+ assert.equal(x.$('pasteResult').textContent,'');
+});

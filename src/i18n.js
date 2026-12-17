@@ -409,6 +409,10 @@
   "accessReason": "ತಾಣದ ಅನುಮತಿಯಿಂದ ಫಾರ್ಮ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತವೆ. ಲಿಂಕ್ ಮಾಡಿದ ನೀತಿಗಳನ್ನು ಕುಕೀಗಳಿಲ್ಲದೆ ಕೇಳಲಾಗುತ್ತದೆ.",
   "morePopup": "ಹೆಚ್ಚಿನ ಎಚ್ಚರಿಕೆಗಳಿಗಾಗಿ ವಿಸ್ತರಣೆ ನೋಡಿ."
 });
+  // Hindi and Kannada pending native review.
+  Object.assign(UI.en,{pasteError:'Not checked. Paste a complete sentence in readable English text.',pasteScope:'Only the pasted English text was checked. Other terms, layout and selected options were not checked.'});
+  Object.assign(UI.hi,{pasteError:'जाँच नहीं हुई। अंग्रेज़ी में एक पूरा, स्पष्ट वाक्य पेस्ट करें।',pasteScope:'केवल पेस्ट किए गए अंग्रेज़ी टेक्स्ट की जाँच हुई। अन्य शर्तें, लेआउट और चुने विकल्प नहीं जाँचे गए।'});
+  Object.assign(UI.kn,{pasteError:'ಪರಿಶೀಲಿಸಿಲ್ಲ. ಓದಲು ಸಾಧ್ಯವಿರುವ ಪೂರ್ಣ ಇಂಗ್ಲಿಷ್ ವಾಕ್ಯ ಅಂಟಿಸಿ.',pasteScope:'ಅಂಟಿಸಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.'});
   const norm = (l) => (LANGS[l] ? l : 'en');
   function t(lang, key) { lang = norm(lang); return (UI[lang] && UI[lang][key]) || UI.en[key] || key; }
   function category(lang, id, fallback) {
@@ -421,10 +425,16 @@
     const k = 'grade' + key.charAt(0).toUpperCase() + key.slice(1);
     return t(lang, k);
   }
+  // A conservative input check, not a language classifier.
+  function readableEnglish(text){
+      const words=text.match(/[a-z]{2,}/gi)||[];
+      return text.trim().length>=12 && !(/[^\x00-\x7f]/u.test(text.replace(/[^\p{L}\p{M}]/gu,'')) || words.length<3 ||
+         !/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text));
+  }
   function detectLang() {
     const n = (typeof navigator !== 'undefined' && (navigator.language || '')).slice(0, 2).toLowerCase();
     return LANGS[n] ? n : 'en';
   }
 
-  return { LANGS, UI, t, category, domTitle, domText, grade, detectLang };
+  return { LANGS, UI, t, category, domTitle, domText, grade, detectLang, readableEnglish };
 });

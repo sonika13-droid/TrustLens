@@ -144,15 +144,16 @@
   });
 
   // ---- paste analysis
+  $('pasteBox').addEventListener('input',()=>{$('pasteResult').replaceChildren();});
   $('analyzePaste').addEventListener('click', () => {
     const text = $('pasteBox').value;
     const out = $('pasteResult'); out.textContent = '';
-    if (text.trim().length < 40) { out.append(h('div', { class: 'empty' }, '…')); return; }
+    if(!I18n.readableEnglish(text)){out.textContent=t('pasteError');return;}
     const r = window.TrustLensPolicy.analyze(text);
-    out.append(h('strong',{},t(r.findings.length?'hasWarnings':'noneFound')),h('p',{},t('pasteHint')));
+    out.append(h('strong',{},t(r.findings.length?'hasWarnings':'noneFound')),h('p',{},t('pasteScope')));
     const list = h('div');
     r.findings.forEach((f) => list.append(clauseItem(f, false)));
-    out.append(h('div', { class: 'notice' }, t('caveat')), h('h3', {}, t('polHeading')), r.findings.length ? list : h('div', { class: 'empty' }, t('noPol')));
+    out.append(h('div', { class: 'notice' }, t('caveat')), h('h3', {}, t('polHeading')), r.findings.length ? list : h('div', { class: 'empty' }, t('checkOwn')));
   });
   $('clearPaste').addEventListener('click', () => { $('pasteBox').value = ''; $('pasteResult').textContent = ''; });
 
