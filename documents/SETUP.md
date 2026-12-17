@@ -68,7 +68,7 @@ it is **not** a trained neural network and hasn't been validated on a large labe
 
 ## Pre-agree guard
 
-On a high-risk page (score ≥ 50 with at least one high-severity finding), clicking a commit button such as **"I Agree"**, **"Get Money Now"**
+On a checked page with a medium or high warning, clicking a commit button such as **"I Agree"**, **"Get Money Now"**
 or **"Pay"** first shows a short dialog with the top reasons. The user can **Go back** (or press Esc) or **continue** — it never blocks permanently, it
 ignores cookie banners, and each qualifying action is checked separately. It can be turned off in Settings.
 
@@ -86,7 +86,7 @@ See [counts and sampling plan](guides/POLICY-REGRESSION.md). No independent perf
 ## Privacy model
 
 * Scanning and scoring happen in the browser. There is no telemetry, no account, no cloud model.
-* The extension only fetches a site's **own** linked policy pages (no cookies/referrer; private IPs blocked).
+* The extension requests same-origin policies only. Links with credentials or query strings and all redirects are blocked (no cookies/referrer; private IPs blocked).
 * No pilot report uploads.
 * Three submissions can come from one person. Each publication requires human approval with a reason and date.
 

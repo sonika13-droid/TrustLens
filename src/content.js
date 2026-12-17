@@ -338,7 +338,7 @@
   const POLICY_LINK = /\b(terms|conditions|t\s?&\s?c|privacy|policy|policies|user agreement|eula|tos|legal|loan agreement|key facts?|kfs)\b/i;
   const CONSENT_RE = /\b(?:billed|charged|debited)\s+(?:monthly|annually|weekly)|\b(?:automatic(?:ally)?\s+(?:renew|charge|debit)|recurring (?:fee|charge|payment))|\b(?:i|we)\s+(?:hereby\s+)?(?:agree|accept|consent|authori[sz]e|allow|confirm)\b|\bby\s+(?:clicking|continuing|signing|registering|proceeding|tapping|submitting)\b/i;
 
-  function findPolicyLinks() {
+  function findPolicyLinks(skipped) {
     const out = [], seen = new Set();
     for (const a of document.querySelectorAll('a[href]')) {
       const label = (a.textContent || '').trim().slice(0, 80);
@@ -348,6 +348,10 @@
       let u;
       try { u = new URL(href, location.href); } catch (e) { continue; }
       if (!/^https?:$/.test(u.protocol)) continue;
+      if(u.origin!==location.origin || u.username || u.password || u.search){
+        skipped?.push({label:tr('polHeading'),error:tr('failed')});
+        continue;
+      }
       u.hash = '';
       if (u.href === location.href.split('#')[0] || seen.has(u.href)) continue;
       seen.add(u.href);
@@ -456,7 +460,7 @@
 
     // 3. linked policies (only when it looks like a consent moment, or the user asked)
     if (!pageFlat && (force || (settings.autoPolicy && hasConsentContext()))) {
-      const links = findPolicyLinks();
+      const links = findPolicyLinks(sources);
       await Promise.all(links.map(async (l, i) => {
         const r = await bgFetch(l.url);
         if (run !== policyRun) return;

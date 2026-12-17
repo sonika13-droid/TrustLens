@@ -45,10 +45,11 @@ async function fetchText(url, pageUrl) {
   if (isPrivateHost(u.hostname) && u.hostname !== p.hostname) return { ok: false, error: 'Blocked: private address' };
   const unavailable = { ok: false, error: 'Policy unavailable' };
 
+  if(u.origin!==p.origin || u.username || u.password || u.search)return unavailable;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 12000);
   try {
-    const res = await fetch(u.href, { credentials: 'omit', redirect: 'follow', signal: ctl.signal, referrerPolicy: 'no-referrer', cache: 'no-store' });
+    const res = await fetch(u.href, { credentials: 'omit', redirect: 'error', signal: ctl.signal, referrerPolicy: 'no-referrer', cache: 'no-store' });
     if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
     const type = res.headers.get('content-type') || '';
     const pdf=/application\/pdf/i.test(type)||/\.pdf$/i.test(u.pathname);

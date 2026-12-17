@@ -42,3 +42,5 @@ Branch audit/mobile-baseline. Added AGENTS.md, DECISIONS.md and [baseline eviden
 Open issues include reassuring scores, cross-site policy URLs, missed categories, crowded results, no Android share target and stale guard documentation. Next step is human-led consent and five fictional mobile observations. Physical phone timing, native review, independent model review and merge approval remain pending. Nothing deployed.
 
 Mobile redesign. User deferred observations. Installed app opens the checker. Full evidence remains expandable. No risk grade on pasted results. Tests 91 passed, frozen P 1.00 R 0.63. Device timing and native review pending.
+
+Policy privacy. Origin, query, credentials and redirects checked before or during fetch. Setup guide corrected. 93 tests passed including two new network boundary tests. Web, cache and OCR suites passed on mobile results.
