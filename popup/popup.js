@@ -6,7 +6,7 @@
   const SEV = { 1: 'low', 2: 'medium', 3: 'high', low: 'low', medium: 'medium', high: 'high' };
   const COLOR = { high: '#dc2626', medium: '#d97706', low: '#2563eb' };
   const GRADE = { low: '#16a34a', moderate: '#d97706', high: '#dc2626', severe: '#7f1d1d' };
-  const DEFAULTS = { enabled: true, highlights: true, chip: true, autoPolicy: true, disabledHosts: [], lang: '', guard: true, server: 'http://localhost:8787' };
+  const DEFAULTS = { enabled: true, highlights: true, chip: true, autoPolicy: true, alwaysHosts: [], disabledHosts: [], lang: '', guard: true, server: 'http://localhost:8787' };
   let tabId = null, host = '', settings = Object.assign({}, DEFAULTS), lastState = null;
   const L = () => settings.lang || I18n.detectLang();
   const t = (k) => I18n.t(L(), k);
@@ -40,25 +40,16 @@
 
   // ---- tabs
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.tabs button').forEach((x) => {x.classList.toggle('on', x === b);x.setAttribute('aria-pressed',String(x===b));});
     for (const n of ['page', 'paste', 'settings']) $('tab-' + n).hidden = n !== b.dataset.tab;
   }));
 
   // ---- rendering
-  function setGauge(score, key, sub) {
-    const ring = $('ring');
-    ring.style.setProperty('--p', score);
-    ring.style.setProperty('--c', GRADE[key]);
-    $('score').textContent = score;
-    $('gradeLabel').textContent = I18n.grade(L(), key);
-    $('gradeLabel').style.color = GRADE[key];
-    $('gradeSub').textContent = sub || '';
-  }
-  function domItem(f) {
+  function domItem(f,compact=false) {
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[SEV[f.severity]] }),
-      h('div', {}, h('strong', {}, I18n.domTitle(L(), f.type, f.title)), h('p', {}, I18n.domText(L(),f.type,f.detail)),
-        f.snippet ? h('q', {}, f.snippet) : null,
-        h('button', { onclick: () => send({ type: 'tl:focus', id: f.id }) }, t('showOnPage'))));
+      h('div', {}, h('strong', {}, I18n.domTitle(L(), f.type, f.title)), h('b',{class:'severity'},t(SEV[f.severity])), h('p', {}, I18n.domText(L(),f.type,f.detail)),
+        f.snippet ? h('q', {}, f.snippet) : null, h('p',{class:'tipline'},t(f.type==='prechecked'?'uncheck':'checkChoice')),
+        !compact ? h('button', { onclick: () => send({ type: 'tl:focus', id: f.id }) }, t('showOnPage')) : null));
   }
   function clauseItem(f, canShow) {
     const c = I18n.category(L(), f.category, { label: f.label, plain: f.plain });
@@ -73,24 +64,36 @@
     else nodes.forEach((n) => el.append(n));
   }
 
+  let refreshTimer;
   function render(s) {
-    lastState = s;
-    if (!s) {
-      $('gauge').hidden = true; $('notice').hidden = false;
-      $('notice').textContent = t('unavailable');
-      updateShare(); return;
+    lastState=s;
+    clearTimeout(refreshTimer);
+    const policy=s?.policy.status;
+    const warnings=s?.active?[...s.domFindings,...s.policy.findings]:[];
+    const status=!s?'scanFailed':!s.active?'notChecked':policy==='loading'?'checkingPage':
+      policy==='partial'||(policy==='failed'&&warnings.length)?'partChecked':
+      policy==='failed'?'scanFailed':warnings.length?'hasWarnings':'noneFound';
+    $('gradeLabel').textContent=t(status);
+    $('gradeSub').textContent=!s?t('unavailable'):!s.active?(settings.enabled?'':t('disabled')):
+      ['failed','partial'].includes(policy)?t('failed'):policy==='loading'?t('reading'):
+      [policy==='unchecked'?t('pageOnly'):'',warnings.length?'':t('checkOwn')].join(' ').trim();
+    const rank=f=>({low:1,medium:2,high:3}[SEV[f.severity]]||0);
+    $('topWarnings').replaceChildren(...warnings.sort((a,b)=>rank(b)-rank(a)).slice(0,2)
+      .map(f=>f.category?clauseItem(f,false):domItem(f,true)));
+    $('rescan').disabled=tabId==null||!settings.enabled;
+    $('readPolicy').disabled=!s||$('rescan').disabled||policy==='loading';
+    $('rescan').classList.toggle('primary',!warnings.length);
+    $('scanDetails').classList.toggle('priority',!!warnings.length);
+    if(policy==='loading')refreshTimer=setTimeout(refresh,900);
+    if(!s?.active){
+      for(const id of ['domList','polList','polSources'])$(id).replaceChildren();
+      $('polCount').textContent=$('domCount').textContent='0';
+      $('draft').disabled=true;
+      return;
     }
-    $('gauge').hidden = false; $('notice').hidden = true;
-    if (!s.active) {
-      setGauge(0, 'low', t('disabled'));
-      fill($('domList'), [], '—'); fill($('polList'), [], '—');
-      $('domCount').textContent = '0'; $('polCount').textContent = '0'; $('polSources').textContent = '';
-      updateShare(); return;
-    }
-    const total = s.domFindings.length + s.policy.findings.length;
-    setGauge(s.pageScore, s.grade.key, total ? total + ' ' + t('worthLook') : t('nothingFound'));
+    $('draft').disabled=!warnings.length;
     $('domCount').textContent = s.domFindings.length;
-    fill($('domList'), s.domFindings.map(domItem), t('noDom'));
+    fill($('domList'), s.domFindings.map(f=>domItem(f)), t('noDom'));
     $('polCount').textContent = s.policy.findings.length;
     const src = $('polSources'); src.textContent = '';
     if (s.policy.status === 'loading') src.append(h('div', {}, t('reading')));
@@ -98,7 +101,7 @@
     for (const x of s.policy.sources) {
       const label=x.id==='page'?t('pageSource'):x.id==='consent'?t('consentSource'):x.label;
       src.append(h('div',{},x.error?'⚠ '+label+' · '+t('failed'):
-        '✓ '+label+' · '+x.stats.words+' '+t('words')+' (~'+x.stats.readingMinutes+' '+t('minutes')+'), '+x.score+'/100'));
+        '✓ '+label+' · '+x.stats.words+' '+t('words')+' (~'+x.stats.readingMinutes+' '+t('minutes')+'), '+t('completed')));
     }
     if (s.policy.sources.some((x) => !x.error)) src.append(h('div', { class: 'notice' }, t('caveat')));
     fill($('polList'), s.policy.findings.map((f) => clauseItem(f, f.sourceId === 'page')),
@@ -157,7 +160,10 @@
   $('clearPaste').addEventListener('click', () => { $('pasteBox').value = ''; $('pasteResult').textContent = ''; });
 
   // ---- actions
-  $('rescan').addEventListener('click', async () => render(await send({ type: 'tl:rescan' })));
+  $('rescan').addEventListener('click', async () => {
+    $('gradeLabel').textContent=t('checkingPage');
+    render(await send({type:lastState?.policy.status==='loading'?'tl:getState':'tl:rescan'}));
+  });
   $('readPolicy').addEventListener('click', async () => {
     $('readPolicy').textContent = t('reading');
     render(await send({ type: 'tl:policy' }));
@@ -171,9 +177,8 @@
     $(id).addEventListener('change', () => { saveSettings({ [key]: $(id).checked }); setTimeout(refresh, 400); });
   }
   $('siteOn').addEventListener('change', () => {
-    const list = new Set(settings.disabledHosts || []);
-    $('siteOn').checked ? list.delete(host) : list.add(host);
-    saveSettings({ disabledHosts: [...list] });
+    const hosts=(key,mode)=>[...settings[key].filter(h=>h!==host),...($('siteOn').value===mode?[host]:[])];
+    saveSettings({disabledHosts:hosts('disabledHosts','never'),alwaysHosts:hosts('alwaysHosts','always')});
     setTimeout(refresh, 500);
   });
 
@@ -183,22 +188,18 @@
 
   (async function init() {
     settings = Object.assign({}, DEFAULTS, await new Promise((r) => chrome.storage.local.get(DEFAULTS, r)));
+    document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))));
     langSel.value = L();
     applyI18n();
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     tabId = tab ? tab.id : null;
     try { host = new URL(tab.url).hostname; } catch (e) { host = ''; }
     $('host').textContent = host || t('tabPage');
-    $('siteOn').checked = !(settings.disabledHosts || []).includes(host);
+    $('siteOn').value=settings.disabledHosts.includes(host)?'never':settings.alwaysHosts.includes(host)?'always':'auto';
 
     bindSetting('optEnabled', 'enabled'); bindSetting('optHighlights', 'highlights');
     bindSetting('optChip', 'chip'); bindSetting('optAuto', 'autoPolicy'); bindSetting('optGuard', 'guard');
     await refresh();
-    let n = 0; // policy fetch can take a few seconds — poll lightly while it loads
-    const timer = setInterval(async () => {
-      const s = await send({ type: 'tl:getState' });
-      render(s);
-      if (++n > 12 || !s || s.policy.status !== 'loading') clearInterval(timer);
-    }, 1200);
+
   })();
 })();

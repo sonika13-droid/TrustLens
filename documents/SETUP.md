@@ -134,3 +134,11 @@ Registry summaries describe voluntarily submitted flagged pages. They cannot mea
 We aim to acknowledge correction requests within 3 working days and resolve them within 14 calendar days. If we need longer, we will tell the requester why.
 
 [Optional workshop archive](archive/WORKSHOP.md) · [Manual checks](guides/MANUAL-CHECKS.md)
+
+## Automatic checks in Chrome
+
+The extension checks for combinations of English payment, signup, consent and borrowing signals on ordinary HTTP and HTTPS pages. A single keyword does not trigger the full analyzer. It runs locally and can read linked policy pages without cookies when automatic policy reading is enabled. This creates requests to the linked sites. Community reporting stays disabled.
+
+Chrome site access allows automatic checks and background policy requests. Switching to activeTab alone would require a user gesture. Storage keeps preferences, including only sites you explicitly set to Always or Never. Offscreen supports local PDF parsing. No site risk list is maintained.
+
+Choose Settings and the site mode to override Automatic. Never stops automatic scans. Scan this page requests a check for this page only. Dismiss hides the current warnings. A new risk can bring back the card. Silence is not a safety assessment. The bounded check may miss embedded frames, unusual labels, unsupported languages or late controls on very long pages.

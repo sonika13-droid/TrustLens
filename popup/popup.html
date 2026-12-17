@@ -10,7 +10,7 @@
     <div class="brand"><span class="logo">🛡️</span><div><strong>TrustLens</strong><small id="host">—</small></div></div>
     <div class="topright">
       <select id="lang" aria-label="Language" title="Language"></select>
-      <label class="switch" title="Pause TrustLens on this site"><input type="checkbox" id="siteOn"><span></span></label>
+
     </div>
   </header>
 
@@ -23,10 +23,14 @@
   <small id="pending" data-i18n="review" hidden></small>
   <main>
     <section id="tab-page">
-      <div id="gauge" class="gauge"><div class="ring" id="ring"><b id="score">–</b></div>
-        <div><div id="gradeLabel" class="grade">…</div><div id="gradeSub" class="sub"></div></div></div>
+      <div id="gauge" role="status" aria-atomic="true">
+        <h1 id="gradeLabel">…</h1><div id="gradeSub" class="sub"></div>
+      </div>
+      <div id="topWarnings"></div>
+      <button id="rescan" class="primary" data-i18n="scanNow">Scan this page</button>
+      <details id="scanDetails">
+      <summary data-i18n="viewDetails">View details</summary>
       <div class="actions">
-        <button id="rescan" data-i18n="rescan">Rescan page</button>
         <button id="readPolicy" data-i18n="readPolicy">Read linked policies</button>
       </div>
       <div id="notice" class="notice" hidden></div>
@@ -56,22 +60,24 @@
       </div>
 
       <p data-i18n="reportOff"></p>
+      </details>
     </section>
 
     <section id="tab-paste" hidden>
       <p class="sub" data-i18n="pasteHint"></p>
       <textarea id="pasteBox" placeholder="…"></textarea>
       <div class="actions"><button id="analyzePaste" class="primary" data-i18n="analyse">Analyse text</button><button id="clearPaste" data-i18n="clear">Clear</button></div>
-      <div id="pasteResult"></div>
+      <div id="pasteResult" aria-live="polite"></div>
     </section>
 
     <section id="tab-settings" hidden>
+      <label><span data-i18n="site"></span> <select id="siteOn"><option value="auto" data-i18n="automatic"></option><option value="always" data-i18n="alwaysScan"></option><option value="never" data-i18n="neverScan"></option></select></label>
       <label class="row"><input type="checkbox" id="optEnabled"><span><b data-i18n="enable"></b><small data-i18n="enableHint"></small></span></label>
       <label class="row"><input type="checkbox" id="optHighlights"><span><b data-i18n="highlight"></b><small data-i18n="highlightHint"></small></span></label>
       <label class="row"><input type="checkbox" id="optChip"><span><b data-i18n="chip"></b><small data-i18n="chipHint"></small></span></label>
       <label class="row"><input type="checkbox" id="optAuto"><span><b data-i18n="auto"></b><small data-i18n="autoHint"></small></span></label>
       <label class="row"><input type="checkbox" id="optGuard"><span><b data-i18n="guard"></b><small data-i18n="guardHint"></small></span></label>
-      <p data-i18n="local"></p>
+      <p data-i18n="local"></p><p data-i18n="accessReason"></p>
     </section>
   </main>
 

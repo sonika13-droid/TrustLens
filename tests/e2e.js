@@ -71,6 +71,8 @@ const server = http.createServer((req, res) => {
 
   const fails = [];
   const need = (cond, msg) => { if (!cond) fails.push(msg); };
+  const hasCard=async()=> (await (await page.createCDPSession()).send('Accessibility.getFullAXTree')).nodes.some(n=>n.role.value==='button'&&n.name?.value==='View details');
+  need(await hasCard(),'automatic loan card');
   need(s.active, 'content script not active');
   for (const t of ['urgency', 'scarcity', 'prechecked', 'confirmshaming', 'cookie_no_reject', 'permission_request', 'bundled_consent'])
     need(s.domFindings.some((f) => f.type === t), 'DOM: missing ' + t);
@@ -133,9 +135,11 @@ const server = http.createServer((req, res) => {
   await page.goto(base+'/checkout');
   await new Promise(r=>setTimeout(r,1500));
   const failed=await getState();
+  need(await hasCard(),'automatic checkout card');
   need(failed.domFindings.some(f=>f.type==='prechecked') && failed.policy.status==='failed' && failed.policy.score===null,'unreadable checkout');
   await page.goto(base+'/practice');
   await new Promise(r=>setTimeout(r,700));
+  need(!await page.$('trustlens-root')&&!(await getState()).active,'silent practice');
   need((await getState()).policy.status==='unchecked','practice unchecked');
   await page.evaluate(()=>setTimeout(()=>document.body.insertAdjacentHTML('beforeend',
     '<label><input type="checkbox" checked> Add insurance for $49</label><p>I agree to automatic payments every month from my bank account.</p><a href="/missing">Privacy Policy</a>'),200));
@@ -145,6 +149,33 @@ const server = http.createServer((req, res) => {
   need(delayed.domFindings.some(f=>f.type==='prechecked'),'delayed add-on');
   need(delayed.policy.status==='partial' && delayed.policy.score===null,'delayed partial policy');
 
+  need(await hasCard(),'delayed automatic card');
+  await page.evaluate(()=>{history.pushState({},'','/news');document.body.innerHTML='<h1>Loan news</h1>';});
+  await new Promise(r=>setTimeout(r,700));
+  need(!await page.$('trustlens-root')&&!(await getState()).active,'SPA returns to silence');
+  await page.evaluate(()=>{document.body.innerHTML='<h1>Subscription</h1><p>Your plan is billed monthly until you cancel.</p><button>Subscribe</button>';document.querySelector('button').focus();});
+  await new Promise(r=>setTimeout(r,800));
+  need(await hasCard()&&await page.evaluate(()=>document.activeElement.textContent==='Subscribe'),'SPA subscription card without focus theft');
+  const overlap=await page.evaluate(()=>{
+    const r=document.querySelector('button').getBoundingClientRect();
+    return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)!==document.querySelector('button');
+  });
+  need(!overlap,'warning card must leave checkout control reachable');
+  const popup=await browser.newPage();
+  await popup.setViewport({width:240,height:420,deviceScaleFactor:2});
+  await popup.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+  await popup.goto(new URL('/popup/popup.html',sw.url()).href);
+  await popup.waitForSelector('#gradeLabel');
+  await popup.keyboard.press('Tab');
+  need(await popup.evaluate(()=>document.activeElement.matches(':focus-visible')),'popup keyboard focus');
+  for(const language of ['en','hi','kn']){
+    await popup.select('#lang',language);
+    for(const id of ['settings','page']){
+      await popup.click('[data-tab="'+id+'"]');
+      need(await popup.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'narrow popup '+language+' '+id);
+    }
+  }
+  await popup.select('#lang','en');await popup.close();
   // the policy page itself: clause highlighting
   const p2 = await browser.newPage();
   await p2.goto(base + '/terms.html', { waitUntil: 'load' });

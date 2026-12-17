@@ -14,7 +14,7 @@
   if (!Policy || !Dom) return;
 
   const I18n = window.TrustLensI18n;
-  const DEFAULTS = { enabled: true, highlights: true, chip: true, autoPolicy: true, disabledHosts: [], lang: '', guard: true };
+  const DEFAULTS = { enabled: true, highlights: true, chip: true, autoPolicy: true, alwaysHosts: [], disabledHosts: [], lang: '', guard: true };
   const L = () => (I18n ? (settings.lang || I18n.detectLang()) : 'en');
   const tr = (k) => (I18n ? I18n.t(L(), k) : k);
   const domT = (f) => (I18n ? I18n.domTitle(L(), f.type, f.title) : f.title);
@@ -30,8 +30,7 @@
   let overlay = null;
   let observer = null;
   let scanTimer = null;
-  let scanCount = 0;
-  let lastScan = 0;
+  let badgeCount=0;
 
   const state = {
     domFindings: [],
@@ -82,6 +81,8 @@
   function updateBadge() {
     if (!active) return;
     const count = state.domFindings.length + state.policy.findings.length;
+    if(!count&&!badgeCount)return;
+    badgeCount=count;
     try { chrome.runtime.sendMessage({ type: 'tl:badge', count, level: currentGrade().key }); } catch (e) { /* ext reloaded */ }
   }
 
@@ -96,18 +97,6 @@
       .box{position:fixed;border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 8%,transparent);border-radius:4px;pointer-events:none;display:none}
       .box.pulse{animation:pulse .7s ease-in-out 3}
       @keyframes pulse{50%{background:color-mix(in srgb,var(--c) 35%,transparent)}}
-      .chip{position:absolute;left:-2px;top:0;transform:translateY(-100%);max-width:260px;background:var(--c);color:#fff;font-size:11px;line-height:1;
-        padding:4px 7px;border-radius:5px 5px 0 0;white-space:nowrap;overflow:visible;pointer-events:auto;cursor:help}
-      .chip.in{transform:none;border-radius:0 0 5px 0;left:-2px;top:-2px}
-      .tip{display:none;position:absolute;left:0;top:100%;width:280px;white-space:normal;background:#111827;color:#f9fafb;font-size:12px;line-height:1.4;
-        padding:9px 11px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:3}
-      .chip.flip .tip{left:auto;right:0}
-      .chip:hover .tip{display:block}
-      .tip b{display:block;margin-bottom:3px;font-size:12.5px}
-      .tip i{display:block;margin-top:6px;color:#9ca3af;font-style:normal;font-size:11px}
-      .fab{position:fixed;right:16px;bottom:16px;pointer-events:auto;border:0;border-radius:999px;padding:9px 14px 9px 11px;color:#fff;font-size:13px;font-weight:600;
-        cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;gap:7px;align-items:center}
-      .fab small{font-weight:500;opacity:.9}
       .panel{position:fixed;right:16px;bottom:64px;width:min(360px,calc(100vw - 32px));max-height:min(520px,70vh);overflow:auto;pointer-events:auto;background:#fff;color:#111827;
         border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.35);font-size:13px;line-height:1.45}
       .panel header{padding:14px 16px;color:#fff;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -129,11 +118,16 @@
       .dlg button.go{background:#111827;color:#fff;border-color:#111827}.dlg button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
       @media (prefers-color-scheme:dark){.panel{background:#1f2937;color:#f3f4f6}.item{border-color:#374151}.item p{color:#d1d5db}.item q{color:#9ca3af;border-color:#4b5563}
         .item button,.foot button{background:#374151;color:#f3f4f6;border-color:#4b5563}.foot{border-color:#374151}.panel h4{color:#9ca3af}}
+      .warning-card{position:fixed;width:min(340px,calc(100vw - 16px));background:white;color:#16253a;pointer-events:auto;padding:12px;border:2px solid #965000;border-radius:14px;box-shadow:0 6px 24px #10203433;font:15px/1.45 system-ui;overflow:auto;overflow-wrap:anywhere}
+      .warning-card p{margin:6px 0}.warning-card button{padding:9px;border:0;border-radius:7px;background:#123c60;color:white;cursor:pointer;font-size:14px;margin:3px}
+      .warning-card .panel{position:static;width:auto;max-height:none;box-shadow:none;margin:0}
+      button:focus-visible{outline:3px solid #e28100;outline-offset:2px}
+      @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
     `;
     const layer = h('div');
     const fabHolder = h('div');
     shadow.append(style, layer, fabHolder);
-    document.documentElement.appendChild(host);
+
 
     const boxes = new Map(); // id -> {box, chip, el, finding}
     let raf = 0;
@@ -141,7 +135,7 @@
     let panelEl = null;
 
     function position() {
-      raf = 0;
+      raf = 0; place();
       const vw = innerWidth, vh = innerHeight;
       for (const b of boxes.values()) {
         const r = b.el.isConnected ? b.el.getBoundingClientRect() : null;
@@ -151,8 +145,6 @@
         b.box.style.top = r.top - 2 + 'px';
         b.box.style.width = r.width + 4 + 'px';
         b.box.style.height = r.height + 4 + 'px';
-        b.chip.classList.toggle('in', r.top < 22);
-        b.chip.classList.toggle('flip', r.left > vw - 300);
       }
     }
     function schedule() { if (!raf) raf = requestAnimationFrame(position); }
@@ -167,17 +159,13 @@
           let b = boxes.get(f.id);
           const sev = SEV_NAME[f.severity];
           if (!b) {
-            const chip = h('div', { class: 'chip' }, '⚠ ' + (domT(f).length > 34 ? domT(f).slice(0, 33) + '…' : domT(f)),
-              h('div', { class: 'tip' }, h('b', {}, domT(f)), f.detail, f.snippet ? h('i', {}, '“' + f.snippet + '”') : null));
-            const box = h('div', { class: 'box' }, chip);
+            const box = h('div', { class: 'box' });
             layer.appendChild(box);
-            b = { box, chip, el: f.el, finding: f };
+            b = { box, el: f.el, finding: f };
             boxes.set(f.id, b);
           }
           b.el = f.el;
           b.box.style.setProperty('--c', SEV_COLOR[sev]);
-          b.chip.style.setProperty('--c', SEV_COLOR[sev]);
-          b.chip.style.background = SEV_COLOR[sev];
         }
       }
       for (const [id, b] of boxes) if (!want.has(id)) { b.box.remove(); boxes.delete(id); }
@@ -187,30 +175,61 @@
     function focusFinding(id) {
       const f = state.domFindings.find((x) => x.id === id);
       if (!f || !f.el || !f.el.isConnected) return false;
-      f.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      f.el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth', block: 'center' });
       const b = boxes.get(id);
       if (b) { b.box.classList.remove('pulse'); void b.box.offsetWidth; b.box.classList.add('pulse'); }
       setTimeout(schedule, 400); setTimeout(schedule, 900);
       return true;
     }
 
-    function renderFab() {
-      fabHolder.textContent = '';
-      panelEl = null;
-      if (!settings.chip) return;
-      const g = currentGrade();
-      const count = state.domFindings.length + state.policy.findings.length;
-      const fab = h('button', { class: 'fab', title: 'TrustLens page audit', onclick: () => { panelOpen = !panelOpen; renderFab(); } },
-        '🛡️ ', h('span', {}, tr('risk') + ' ' + pageScore()), h('small', {}, count ? count + ' ' + tr('flags') : tr('clean')));
-      fab.style.background = GRADE_COLOR[g.key];
-      fabHolder.appendChild(fab);
-      if (panelOpen) { panelEl = buildPanel(g); fabHolder.appendChild(panelEl); }
+    const live=h('div',{role:'status','aria-live':'polite','aria-atomic':'true',style:'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'});
+    shadow.append(live);
+    let shown='',card;
+    function place(){
+      if(!card||!card.isConnected)return;
+      const controls=[...document.querySelectorAll('button,input,select,textarea,[role=button],[role=checkbox],label,a[href]')]
+        .filter(el=>!el.matches('a')||COMMIT.test(el.textContent))
+        .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<innerHeight);
+      const w=card.offsetWidth;
+      let best={height:0};
+      for(const left of [8,Math.max(8,innerWidth-w-8)]){
+        let top=8;
+        for(const r of [...controls.filter(r=>r.right>left&&r.left<left+w).sort((a,b)=>a.top-b.top),{top:innerHeight,bottom:innerHeight}]){
+          const height=r.top-top-8;
+          if(height>best.height)best={top,left,height};
+          top=Math.max(top,r.bottom+8);
+        }
+      }
+      card.style.visibility=best.height<48?'hidden':'visible';
+      if(best.height>=48)Object.assign(card.style,{left:best.left+'px',top:best.top+'px',maxHeight:Math.min(best.height,innerHeight*.6)+'px'});
+    }
+    function renderFab(){
+      const risks=[...state.domFindings,...state.policy.findings].sort((a,b)=>rank(b)-rank(a));
+      function rank(f){return Number(f.severity)||({high:3,medium:2,low:1}[f.severity]||0);}
+      const key=f=>JSON.stringify([f.type||f.category,['countdown','fake_timer'].includes(f.type)?f.type:f.excerpt||f.snippet||f.title]);
+      const f=risks.find(r=>!dismissed.has(key(r)));
+      const signature=JSON.stringify([L(),risks.map(key),!!f,settings.chip,panelOpen,panelOpen&&state.policy.status]);
+      if(shown===signature){schedule();return;}
+      shown=signature;fabHolder.replaceChildren();card=null;live.textContent='';
+      if(!risks.length){host.remove();panelOpen=false;return;}
+      if(!host.isConnected)document.documentElement.appendChild(host);
+      host.lang=L();
+      if(!settings.chip||!f)return;
+      const title=f.category?catOf(f).label:domT(f);
+      const why=f.category?catOf(f).plain:I18n.domText(L(),f.type,f.detail);
+      const action=f.category&&L()==='en'?f.tip:tr(f.category?'tip':f.type==='prechecked'?'uncheck':'checkChoice');
+      const view=h('button',{onclick:()=>{panelOpen=true;renderFab();panelEl?.querySelector('button')?.focus();}},tr('viewDetails'));
+      const dismiss=h('button',{'data-dismiss':'',onclick:()=>{risks.forEach(r=>dismissed.add(key(r)));panelOpen=false;renderFab();}},tr('dismiss'));
+      card=h('section',{class:'warning-card','aria-label':'TrustLens'},h('strong',{},title),h('q', {style:'display:block'},(f.matched||f.snippet||'').slice(0,100)),h('p',{},why),h('p',{},action),view,dismiss);
+      if(panelOpen){panelEl=buildPanel(currentGrade());card.replaceChildren(panelEl);}
+      fabHolder.append(card);place();
+      if(!panelOpen)requestAnimationFrame(()=>{if(shown===signature)live.textContent='TrustLens. '+title+'. '+why+' '+action;});
     }
 
     function buildPanel(g) {
-      const head = h('header', {}, h('strong', {}, g.label + ' • ' + pageScore() + '/100'),
-        h('button', { onclick: () => { panelOpen = false; renderFab(); }, style: 'background:transparent;color:#fff;border:0;font-size:18px;cursor:pointer' }, '×'));
-      head.style.background = GRADE_COLOR[g.key];
+      const head = h('header', {}, h('strong', {}, tr('hasWarnings')),
+        h('button', { 'aria-label':tr('closeDetails'), onclick: () => { panelOpen = false; renderFab();card?.querySelector('button')?.focus(); }, style: 'background:transparent;color:#fff;border:0;font-size:18px;cursor:pointer' }, '×'));
+      head.style.background = '#123c60';
       const panel = h('div', { class: 'panel' }, head);
 
       panel.appendChild(h('h4', {}, tr('domHeading') + ' (' + state.domFindings.length + ')'));
@@ -218,27 +237,27 @@
       for (const f of state.domFindings) {
         panel.appendChild(h('div', { class: 'item' },
           h('span', { class: 'dot', style: 'background:' + SEV_COLOR[SEV_NAME[f.severity]] }),
-          h('div', {}, h('strong', {}, domT(f)), h('p', {}, f.detail),
+          h('div', {}, h('strong', {}, domT(f)), h('q',{},f.snippet), h('p', {}, I18n.domText(L(),f.type,f.detail)), h('p',{},tr(f.type==='prechecked'?'uncheck':'checkChoice')),
             h('button', { onclick: () => focusFinding(f.id) }, tr('showOnPage')))));
       }
 
       const ps = state.policy;
       panel.appendChild(h('h4', {}, tr('polHeading') + ' (' + ps.findings.length + ')'));
-      if (ps.status === 'loading') panel.appendChild(h('div', { class: 'muted' }, 'Reading policy text locally…'));
-      else if (ps.status === 'failed' || ps.status === 'partial') panel.appendChild(h('div', {}, ps.status === 'failed' ? 'Policy unavailable' : 'Policy unavailable in part'));
-      else if (!ps.sources.length) panel.appendChild(h('div', { class: 'muted' }, 'No policy text analysed yet.'));
+      if (ps.status === 'loading') panel.appendChild(h('div', { class: 'muted' }, tr('reading')));
+      else if (ps.status === 'failed' || ps.status === 'partial') panel.appendChild(h('div', {}, tr('failed')));
+      else if (!ps.sources.length) panel.appendChild(h('div', { class: 'muted' }, tr('unchecked')));
       if (ps.sources.some((x) => !x.error)) panel.appendChild(h('div', { class: 'muted' }, tr('caveat')));
       if (ps.status === 'completed' && !ps.findings.length) panel.appendChild(h('p', {}, tr('noPol')));
-      for (const s of ps.sources) if (s.error) panel.appendChild(h('div', { class: 'muted' }, s.label + ': ' + s.error));
+      for (const s of ps.sources) if (s.error) panel.appendChild(h('div', { class: 'muted' }, s.label + ' · ' + tr('failed')));
       for (const f of ps.findings.slice(0, 12)) {
         const btn = f.sourceId === 'page' && hlRanges.has(f.key)
           ? h('button', { onclick: () => scrollToClause(f.key) }, tr('showInText')) : null;
         panel.appendChild(h('div', { class: 'item' },
           h('span', { class: 'dot', style: 'background:' + SEV_COLOR[f.severity] }),
           h('div', {}, h('strong', {}, catOf(f).label), h('p', {}, catOf(f).plain), h('q', {}, f.matched), h('p', {}, f.excerpt),
-            h('p', {}, h('em', {}, '→ ' + f.tip)), btn)));
+            h('p', {}, h('em', {}, '→ ' + (L()==='en'?f.tip:tr('tip')))), btn)));
       }
-      if (ps.findings.length > 12) panel.appendChild(h('div', { class: 'muted' }, '+' + (ps.findings.length - 12) + ' more in the extension popup'));
+      if (ps.findings.length > 12) panel.appendChild(h('div', { class: 'muted' }, '+' + (ps.findings.length - 12) + ' '+tr('morePopup')));
 
       panel.appendChild(h('div', { class: 'foot' },
         h('button', { onclick: () => runScan(true) }, tr('rescan')),
@@ -317,7 +336,7 @@
 
   // ------------------------------------------------------------------ policy discovery
   const POLICY_LINK = /\b(terms|conditions|t\s?&\s?c|privacy|policy|policies|user agreement|eula|tos|legal|loan agreement|key facts?|kfs)\b/i;
-  const CONSENT_RE = /\b(?:i|we)\s+(?:hereby\s+)?(?:agree|accept|consent|authori[sz]e|allow|confirm)\b|\bby\s+(?:clicking|continuing|signing|registering|proceeding|tapping|submitting)\b/i;
+  const CONSENT_RE = /\b(?:billed|charged|debited)\s+(?:monthly|annually|weekly)|\b(?:automatic(?:ally)?\s+(?:renew|charge|debit)|recurring (?:fee|charge|payment))|\b(?:i|we)\s+(?:hereby\s+)?(?:agree|accept|consent|authori[sz]e|allow|confirm)\b|\bby\s+(?:clicking|continuing|signing|registering|proceeding|tapping|submitting)\b/i;
 
   function findPolicyLinks() {
     const out = [], seen = new Set();
@@ -402,7 +421,7 @@
     const r = hlRanges.get(key);
     if (!r) return;
     const rect = r.getBoundingClientRect();
-    scrollTo({ top: rect.top + scrollY - innerHeight / 3, behavior: 'smooth' });
+    scrollTo({ top: rect.top + scrollY - innerHeight / 3, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth' });
   }
 
   // ------------------------------------------------------------------ policy pipeline
@@ -471,12 +490,14 @@
 
   // ------------------------------------------------------------------ DOM scan loop
   let previousConsent = '';
+  function evidenceFor(f){
+    return f.snippet || (f.el?.textContent||'').trim().replace(/\s+/g,' ').slice(0,140);
+  }
   function runScan(manual) {
     if (!active) return;
-    lastScan = Date.now();
-    scanCount++;
+
     const res = analyzer.scan();
-    state.domFindings = res.findings.map((f) => f); // keep `el`
+    state.domFindings = res.findings.map(f=>({...f,snippet:evidenceFor(f)}));
     state.domScore = res.score;
     overlay.render();
     updateBadge();
@@ -484,22 +505,69 @@
     if (manual || (previousConsent && current !== previousConsent)) runPolicy(false);
     previousConsent = current;
   }
-  function scheduleScan(delay) {
-    if (!active) return;
-    clearTimeout(scanTimer);
-    const gap = Math.min(15000, 1500 * (1 + scanCount / 5));
-    const wait = Math.max(delay || 800, lastScan + gap - Date.now());
-    scanTimer = setTimeout(() => runScan(false), wait);
+  // Bounded, local preflight. Never read field values or fetch links here.
+  function relevant() {
+    const topic=/\b(?:loans?|checkout|check out|payment|subscribe|subscription|sign[ -]?up|register|free trial|membership|borrow|order summary)\b/i;
+    let context=false, action=false, consent=false, payment=false, terms=false, clause=false;
+    const candidates=document.querySelectorAll('h1,h2,legend,button,[role=button],input,select,label,[role=checkbox],form,[aria-label][role=heading]');
+    for(let i=0;i<Math.min(candidates.length,160);i++){
+      const el=candidates[i];
+      if(el.closest('[hidden],[inert],[aria-hidden=true]') || el.checkVisibility?.()===false)continue;
+      if(el.matches('input,select')){
+        if(/^cc-|^transaction-/.test(el.autocomplete)||/card.?number|cvv|expiry/i.test(el.name))payment=true;
+        if(el.type==='password')context=true;
+        if(!['checkbox','submit','button'].includes(el.type))continue;
+      }
+      const label=(el.getAttribute('aria-label')||el.matches('input[type=submit],input[type=button]')&&el.getAttribute('value')||el.labels?.[0]?.textContent|| (el.tagName==='FORM'?'':el.textContent)||'').trim().slice(0,220);
+      if(el.matches('button,[role=button],input[type=submit],input[type=button]')){
+        if(COMMIT.test(label)||/\bstart (?:free )?trial\b/i.test(label))action=true;
+      }else if(el.matches('input[type=checkbox],[role=checkbox]')){
+        if(/\b(agree|consent|accept|terms|privacy|authori[sz]e|insurance|add|subscribe|renew|fee|trial|protection|marketing)\b|[₹$£€]/i.test(label)){
+          consent=true;
+          if(el.checked && /insurance|add.on|protection|[₹$£€]/i.test(label))context=true;
+        }
+      }else if(el.matches('h1,h2,legend,[role=heading],form')){
+        if(topic.test(label)&&!/\b(help|news|guide|how to|search|faq|blog)\b/i.test(label))context=true;
+        if(el.matches('h1')&&/\b(terms|agreement|key facts?|privacy policy)\b/i.test(label))terms=true;
+      }
+      if((context||payment||consent)&&action || consent&&(context||payment)||context&&payment)return true;
+    }
+    if(terms || action || consent){
+      const lines=document.getElementsByTagName('p');
+      for(let i=0;i<Math.min(lines.length,24);i++){
+        const line=lines[i].textContent.slice(0,500);
+        if(CONSENT_RE.test(line)||/renew|recurring|billed|debit|charge|fees?|automatically|interest rate/i.test(line))clause=true;
+        if(terms&&topic.test(line))context=true;
+      }
+    }
+    return (terms&&context)||(clause&&(action||consent||terms));
   }
 
+  let route=location.href, manualPage=false, timerCheck;
+  const dismissed=new Set();
+  function evaluatePage(force=false){
+    if(route!==location.href){
+      route=location.href;manualPage=false;dismissed.clear();stop();
+    }
+    if(force)manualPage=true;
+    if(!settings.enabled||(!manualPage&&(hostDisabled()||(!(settings.alwaysHosts||[]).includes(HOST)&&!relevant())))){
+      stop();return;
+    }
+    if(!active)start();
+    else runScan(force);
+  }
+  function scheduleScan(){
+    if(scanTimer)return;
+    scanTimer=setTimeout(()=>{scanTimer=null;evaluatePage();},300);
+  }
   // ------------------------------------------------------------------ pre-agree guard
   const COMMIT = /\b(i agree|agree|accept|apply|get (?:money|loan|cash)|continue|proceed|submit|pay|confirm|sign ?up|register|subscribe|borrow|check ?out|place order)\b/i;
   // Only the synthetic replay bypasses the trusted-click guard.
   function guardAll() { // every distinct high-severity reason, most important first
     const out = [], seen = new Set();
     const push = (label) => { if (label && !seen.has(label)) { seen.add(label); out.push(label); } };
-    for (const f of state.domFindings) if (f.severity === 3) push(domT(f));
-    for (const f of state.policy.findings) if (f.severity === 'high') push(catOf(f).label);
+    for (const f of state.domFindings) if (f.severity >= 2) push(domT(f));
+    for (const f of state.policy.findings) if (['high','medium'].includes(f.severity)) push(catOf(f).label);
     return out;
   }
   function onGuardClick(e) {
@@ -509,7 +577,7 @@
     const label = (el.tagName === 'INPUT' ? el.value : el.textContent || '').replace(/\s+/g, ' ').trim();
     if (!label || label.length > 60 || !COMMIT.test(label) || /cookie|consent preferences/i.test(label)) return;
     if (el.closest('[id*="cookie" i],[class*="cookie" i],[class*="consent" i]')) return;
-    if (pageScore() < 50) return;
+
     const all = guardAll();
     if (!all.length) return;
     const reasons = all.slice(0, 5);
@@ -517,7 +585,7 @@
     e.stopImmediatePropagation();
     if (all.length > reasons.length) reasons.push(tr('guardMore').replace('{n}', String(all.length - reasons.length)));
     const signature = () => JSON.stringify([el.value, el.textContent, el.href, guardAll(),
-      state.domFindings.map(f => [f.type, f.severity, f.evidence]),
+      state.domFindings.map(f => [f.type, f.severity, f.type==='countdown'?'':f.snippet, f.evidence]),
       state.policy.findings.map(f => [f.category, f.excerpt])]);
     const original = signature();
     let consumed = false;
@@ -535,40 +603,48 @@
     analyzer = Dom.create();
     overlay = createOverlay();
     document.addEventListener('click', onGuardClick, true);
-    document.addEventListener('change', (e) => { if (e.isTrusted && e.target && e.target.type === 'checkbox') analyzer.markTouched(e.target); }, true);
-    observer = new MutationObserver(() => scheduleScan(900));
-    observer.observe(document.body, { childList: true, subtree: true });
-    runScan(false);
-    setTimeout(() => runScan(false), 2800); // lets us judge whether timers really tick
-    runPolicy(false);
+
+    runScan(true);
+    timerCheck=setTimeout(()=>evaluatePage(),2800);
   }
   function stop() {
     if (!active) return;
     active = false;
-    clearTimeout(scanTimer);
-    if (observer) observer.disconnect();
+    clearTimeout(timerCheck); policyRun++; previousConsent='';
+    state.domFindings=[];state.domScore=0;
+    state.policy={status:'unchecked',sources:[],findings:[],score:null,grade:null};
     document.removeEventListener('click', onGuardClick, true);
     if (overlay) overlay.destroy();
     clearHighlights();
     overlay = null;
+    if(!badgeCount)return;
+    badgeCount=0;
     try { chrome.runtime.sendMessage({ type: 'tl:badge', count: 0, level: 'low' }); } catch (e) { /* ignore */ }
   }
-  function applySettings() { (settings.enabled && !hostDisabled()) ? start() : stop(); if (active) { overlay.render(); } }
+  function applySettings(){
+    if(observer)observer.disconnect();
+    if(settings.enabled&&!hostDisabled()){
+      observer ||= new MutationObserver(scheduleScan);
+      observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['checked','hidden','aria-checked','aria-hidden','type','disabled','class','style','aria-label','autocomplete']});
+    }
+    evaluatePage();
+  }
 
   try {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local') return;
       for (const k in changes) settings[k] = changes[k].newValue;
-      const wasHL = settings.highlights;
+      if(changes.disabledHosts||changes.alwaysHosts||changes.enabled)manualPage=false;
+      if(!settings.highlights)clearHighlights();
       applySettings();
-      if (active) { runScan(false); if (!wasHL) clearHighlights(); }
+
     });
     chrome.runtime.onMessage.addListener((msg, _s, send) => {
       if (!msg || typeof msg.type !== 'string' || !msg.type.startsWith('tl:')) return false;
       switch (msg.type) {
         case 'tl:getState': send(serializable()); return false;
-        case 'tl:rescan': runScan(false); send(serializable()); return false;
-        case 'tl:policy': runPolicy(true).then(() => send(serializable())); return true;
+        case 'tl:rescan': evaluatePage(true); send(serializable()); return false;
+        case 'tl:policy': if(!active)evaluatePage(true); runPolicy(true).then(() => send(serializable())); return true;
         case 'tl:focus':
           if (msg.kind === 'clause') scrollToClause(msg.id); else overlay && overlay.focusFinding(msg.id);
           send({ ok: true }); return false;
@@ -579,8 +655,13 @@
 
   loadSettings().then((s) => {
     settings = s;
-    const go = () => applySettings();
-    if (document.readyState === 'complete') setTimeout(go, 400);
-    else addEventListener('load', () => setTimeout(go, 400), { once: true });
+    document.addEventListener('change',e=>{
+      if(active&&e.isTrusted&&e.target.type==='checkbox')analyzer.markTouched(e.target);
+      scheduleScan();
+    },true);
+    addEventListener('popstate',scheduleScan);
+    addEventListener('hashchange',scheduleScan);
+    window.navigation?.addEventListener('currententrychange',scheduleScan);
+    applySettings();
   });
 })();
