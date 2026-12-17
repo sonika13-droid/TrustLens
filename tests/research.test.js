@@ -112,3 +112,20 @@ test('project documents have a working index and local links',()=>{
     }
   }
 });
+
+test('held-out rejects later development excerpts even when renamed',()=>{
+ const {heldOut}=require('../tools/research');
+ const later=JSON.parse(read('documents/research/public-dev-2026-12-17.json'));
+ for(const r of later){
+   // Structural test placeholders, never scored or persisted as human labels.
+   const row={...r,provider:'alias',url:'https://alias.example/terms',split:'test',a:[],b:[],l:[]};
+   assert.throws(()=>heldOut([row]),/overlap/);
+ }
+});
+test('held-out rejects billing probe providers and their subdomains',()=>{
+ const {heldOut}=require('../tools/research');
+ const row={provider:'alias',url:'https://support.microsoft.com/new',split:'test',t:'unique test marker',date:'2026-12-17',a:[],b:[],l:[]};
+ for(const host of ['support.microsoft.com','billing.microsoft.com','help.netflix.com','netflix.com']){
+   assert.throws(()=>heldOut([{...row,url:'https://'+host+'/example'}]),/overlap/);
+ }
+});

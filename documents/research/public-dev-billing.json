@@ -1,0 +1,22 @@
+[
+  {
+    "provider": "Netflix",
+    "url": "https://help.netflix.com/en/node/112419",
+    "date": "2026-12-17",
+    "split": "dev",
+    "t": "As a Netflix member, you are charged once a month on the date you signed up.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Microsoft",
+    "url": "https://support.microsoft.com/en-us/windows/apps/usage-rules-for-digital-goods-rules",
+    "date": "2026-12-17",
+    "split": "dev",
+    "t": "subscription continues to be charged at the then-current regular price (subject to change) plus applicable taxes unless cancelled.",
+    "a": null,
+    "b": null,
+    "l": null
+  }
+]

@@ -49,3 +49,11 @@ Interface unit = one checkbox state. Eight authored paid labels each appear pres
 | consent_override | Consent inferred from continued use or silence |
 
 A blank label or an unresolved disagreement is not a negative example. A flag is a reading cue. No legal finding is assigned.
+
+## Independent evaluation handoff
+
+Use the blank public-clauses-template.csv outside the repository. Assign whole providers to development or test before annotation. Exclude sources already represented in public-dev*.json, including billing examples and related subdomains. Review common ownership and aliases manually. The automated domain map covers known providers only.
+
+Two independent human readers should each receive their own copy with no model outputs or other reader decisions. Record the source URL, access date, exact public wording, category IDs and rationale. Include benign lookalikes. An empty list means an explicit decision of no matching categories. A blank entry means unreviewed. Resolve disagreements with reasons before scoring.
+
+Keep test data outside Git. Convert the reviewed records to a local JSON array using provider, split, url, date, t, a, b, l and reason as in tools/research.js. Use arrays of category IDs for a, b and l. Run node tools/research.js followed by the local JSON path. Review the aggregate held-out reports before sharing. Do not send unseen clauses or labels to rule authors. No new human results are recorded here.

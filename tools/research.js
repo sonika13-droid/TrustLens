@@ -76,9 +76,18 @@ function heldOut(submitted){
   validate(submitted);
   const test=submitted.filter(r=>r.split==='test');
   if(!test.length) throw Error('Need test providers');
-  const dev=[...JSON.parse(read('documents/research/public-dev.json')),...submitted.filter(r=>r.split==='dev')];
+  const sources=fs.readdirSync(path.join(root,'documents/research'))
+    .filter(file=>/^public-dev(?:-[a-z0-9-]+)?\.json$/i.test(file));
+  const dev=[...sources.flatMap(file=>JSON.parse(read('documents/research/'+file))),
+    ...submitted.filter(r=>r.split==='dev')];
   const known=new Set(dev.map(r=>r.provider.toLowerCase().trim()));
-  const host=r=>new URL(r.url).hostname.replace(/^www\./,'');
+  // Explicit publisher domains avoid treating public suffixes as organizations.
+  const roots=['netflix.com','spotify.com','adobe.com','google.com','canva.com',
+    'bajajfinserv.in','icicibank.com','dropbox.com','openai.com','microsoft.com'];
+  const host=r=>{
+    const name=new URL(r.url).hostname.replace(/^www\./,'').replace(/\.$/,'');
+    return roots.find(d=>name===d||name.endsWith('.'+d))||name;
+  };
   const domains=new Set(dev.map(host));
   const fixtures=['dev','heldout','test','final'].flatMap(name=>JSON.parse(read('tests/fixtures/labelled-'+name+'.json')));
   const normalize=r=>r.t.toLowerCase().replace(/[^a-z0-9]/g,'');
