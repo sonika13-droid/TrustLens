@@ -22,7 +22,10 @@ const puppeteer=require('puppeteer-core');
     await page.emulateMediaType('print');
     assert.ok(await page.$eval('#assessment',e=>e.getBoundingClientRect().height>0));
     await page.emulateMediaType('screen');
-    await page.click('#access');
+    // After print emulation, let the screen header settle before clicking.
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await page.locator('#access').click();
+    await page.waitForSelector('#access[aria-expanded="true"]',{timeout:3000});
     await page.click('#senior');
     await page.click('#contrast');
     await page.select('#size','largest');

@@ -52,3 +52,5 @@ Optional Android share-only app, hosted PWA retains paste and upload. SDK build 
 Days 12–13. Mobile changes merged to main 4357689 and verified live. Popup and checker share an English input heuristic. Clear stale paste results on edits. Short meaningful warnings supported. 98 passed, P 1.00 R 0.63. Language heuristic can misclassify text. Device and native review pending.
 
 Days 14–18 preparation. Evaluator now includes dated development files and recurring billing probes with null annotations, and groups known publisher subdomains. Two overlap tests failed before the fix. 100 passed, P 1.00 R 0.63 F1 0.77. Independent human annotations required before measuring unseen performance. Instructions in research/PROTOCOL.md.
+
+Chrome verification. Web test intermittently missed the settings button after print mode. After waiting for stable position and asserting expansion, three consecutive runs passed. Extension, cache upgrade, offline share bridge and OCR suites passed. Android physical checks and native review pending. Next-day commits are separate from main.
