@@ -14,6 +14,7 @@
       if(key==='install'&&installer) el.textContent=i.t(l,'installReady');
       else el.textContent=i.t(l,key);
     });
+    listVoices();
   }
   window.TrustLensAccess={applyLang};
   function appearance(){
@@ -38,8 +39,15 @@
     announce('');
   }
   $('stop').onclick=stop;
+  function listVoices(){
+    const list=$('local-voices');
+    const names=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService).map(v=>v.name+' ('+v.lang+')');
+    if(!names.length)names.push(tr('voicesNone','None detected'));
+    list.replaceChildren(...names.map(name=>{const li=document.createElement('li');li.textContent=name;return li;}));
+  }
+  listVoices();
   if(window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis){
-    window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged=listVoices;
   }
   function pickVoice(synth, language){
     const voices=(synth?.getVoices()||[]).filter(v=>v.localService && v.lang && v.lang.toLowerCase().split(/[-_]/)[0]===language);

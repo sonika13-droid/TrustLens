@@ -154,25 +154,27 @@
     const out = h('div', { class:'results', 'aria-live': 'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo',accept:'image/png,image/jpeg,image/webp'});
-    let pending=false, ticket=0;
+    let pending=false, ticket=0, screenshot=false;
+    const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function clear(){
-      ticket++;pending=false;photo.value='';ta.value='';ta.disabled=false;
+      ticket++;screenshot=false;pending=false;photo.value='';ta.value='';ta.disabled=false;
       out.replaceChildren();status.textContent='';
     }
     photo.onchange=async()=>{
       const file=photo.files[0];if(!file)return;
       const task=++ticket;
-      pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
+      screenshot=true;pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
       status.textContent=tr('Reading on this device…','इस डिवाइस पर पढ़ा जा रहा है…','ಈ ಸಾಧನದಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ…');
       try{
-        const text=await window.TrustLensOCR.read(file);
+        const label=status.textContent;
+        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';});
         if(ticket!==task || !photo.isConnected)return;
         ta.value=text;
         status.textContent=tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
           'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch{
-        if(ticket===task)status.textContent=tr('Could not read screenshot. Try a sharper crop or type the wording below.',
+        if(ticket===task)status.textContent=unsupported()+' '+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
           'स्क्रीनशॉट पढ़ा नहीं जा सका। अधिक साफ़ क्रॉप आज़माएँ या नीचे शब्द टाइप करें।',
           'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟವಾದ ಕ್ರಾಪ್ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ.');
       }finally{
@@ -184,7 +186,17 @@
       if(pending)return;
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return;}
-      renderResult(Policy.analyze(text),out,text);
+      const words=text.match(/[a-z]{2,}/gi)||[];
+      if(/[^\x00-\x7f]/u.test(text.replace(/[^\p{L}\p{M}]/gu,'')) || words.length<3 ||
+         !/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text)){
+        out.textContent=tr('Could not verify readable English. Detection works in English only.','पठनीय अंग्रेज़ी की पुष्टि नहीं हुई। जाँच केवल अंग्रेज़ी में है।','ಓದಬಹುದಾದ ಇಂಗ್ಲಿಷ್ ಖಚಿತವಾಗಿಲ್ಲ. ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
+        return;
+      }
+      const result=Policy.analyze(text);
+      if(screenshot && !result.findings.length){
+        out.textContent=tr('No match in extracted English. Check fees, renewal and cancellation yourself.','निकाली गई अंग्रेज़ी में मिलान नहीं मिला। शुल्क, नवीनीकरण और रद्द करने की शर्तें जाँचें।','ತೆಗೆದ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ ಇಲ್ಲ. ಶುಲ್ಕ, ನವೀಕರಣ ಮತ್ತು ರದ್ದತಿ ಪರಿಶೀಲಿಸಿ.');
+      }else renderResult(result,out,text);
+      if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
     return h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),

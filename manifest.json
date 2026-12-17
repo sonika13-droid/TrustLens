@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "Privacy-first audit of the page you're on: highlights deceptive UI tricks and flags risky Terms/Privacy clauses with a plain-language score. Runs fully on your device.",
   "minimum_chrome_version": "105",
-  "permissions": ["storage"],
+  "permissions": ["storage", "offscreen"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "src/background.js" },
   "content_scripts": [

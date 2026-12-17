@@ -235,6 +235,7 @@ body.contrast .hero .lead{color:white}
     <label><span data-i18n="textSize">Text size</span> <select id="size"><option value="normal" data-i18n="sizeNormal">Standard</option><option value="large" data-i18n="sizeLarge">Large</option><option value="largest" data-i18n="sizeLargest">Extra large</option></select></label>
     <label><span data-i18n="readSpeed">Reading speed</span> <select id="speed"><option value="0.8" data-i18n="speedSlow">Slow</option><option value="1" selected data-i18n="speedNormal">Normal</option></select></label>
     <button id="reset-access" data-i18n="reset">Reset</button>
+    <div><strong data-i18n="voicesLocal">On-device voices</strong><ul id="local-voices"></ul><p data-i18n="voiceHelp"></p></div>
   </aside>
   <div id="voice-status" role="status"></div>
   <main id="main" tabindex="-1"></main>
@@ -452,6 +453,131 @@ body.contrast .hero .lead{color:white}
     },
   };
 
+  // Hindi and Kannada drafts pending native review.
+  Object.assign(UI.en, {
+  "enable": "Enable TrustLens",
+  "enableHint": "All sites",
+  "highlight": "Highlight page warnings",
+  "highlightHint": "Outline items and explain on hover",
+  "chip": "Show risk badge",
+  "chipHint": "Bottom right of page",
+  "auto": "Read linked policies automatically",
+  "autoHint": "On signup or checkout, request linked policies without cookies.",
+  "guard": "Pause before agreement",
+  "guardHint": "Review serious warnings before continuing.",
+  "local": "Local analysis may fetch linked policies.",
+  "unchecked": "Policy unchecked",
+  "failed": "Policy unavailable",
+  "partial": "Policy unavailable in part",
+  "completed": "Policy check completed",
+  "disabled": "Off for this site",
+  "unavailable": "Reload this tab or use Paste text.",
+  "words": "words",
+  "minutes": "min",
+  "low": "low",
+  "medium": "medium",
+  "high": "high",
+  "tip": "Check this term and ask for clarification before agreeing.",
+  "request": "Please review these automated observations for",
+  "reply": "Please clarify the terms and available options.",
+  "review": "Translations pending native review",
+  "reportOff": "Community reporting is disabled.",
+  "site": "Enable on this site",
+  "consumer": "National Consumer Helpline",
+  "fraud": "Cyber fraud / harassment",
+  "banks": "Banks / lenders",
+  "verify": "Check official sites for details.",
+  "pageSource": "Page text",
+  "consentSource": "Consent text"
+});
+  Object.assign(UI.hi, {
+  "enable": "TrustLens चालू करें",
+  "enableHint": "सभी साइटें",
+  "highlight": "चेतावनी दिखाएँ",
+  "highlightHint": "चिह्न पर माउस रखने पर विवरण",
+  "chip": "जोखिम चिह्न दिखाएँ",
+  "chipHint": "नीचे दाईं ओर",
+  "auto": "जुड़ी नीतियाँ अपने आप पढ़ें",
+  "autoHint": "पंजीकरण या भुगतान पर बिना कुकी के नीति खोलें।",
+  "guard": "सहमति से पहले रुकें",
+  "guardHint": "आगे बढ़ने से पहले गंभीर चेतावनी पढ़ें।",
+  "local": "स्थानीय जाँच में जुड़ी नीतियाँ डाउनलोड हो सकती हैं।",
+  "unchecked": "नीति जाँची नहीं गई",
+  "failed": "नीति उपलब्ध नहीं",
+  "partial": "नीति का कुछ भाग उपलब्ध नहीं",
+  "completed": "नीति जाँच पूरी",
+  "disabled": "इस साइट पर बंद",
+  "unavailable": "टैब फिर खोलें या टेक्स्ट चिपकाएँ।",
+  "words": "शब्द",
+  "minutes": "मिनट",
+  "low": "कम",
+  "medium": "मध्यम",
+  "high": "उच्च",
+  "tip": "सहमति से पहले यह शर्त पढ़ें और स्पष्टीकरण माँगें।",
+  "request": "कृपया इन स्वचालित संकेतों की जाँच करें",
+  "reply": "कृपया शर्तें और विकल्प स्पष्ट करें।",
+  "review": "अनुवाद की मूल वक्ता द्वारा समीक्षा बाकी है",
+  "reportOff": "सामुदायिक रिपोर्ट बंद हैं।",
+  "site": "इस साइट पर चालू करें",
+  "consumer": "राष्ट्रीय उपभोक्ता हेल्पलाइन",
+  "fraud": "साइबर धोखाधड़ी या उत्पीड़न",
+  "banks": "बैंक या ऋणदाता",
+  "verify": "आधिकारिक साइटों पर जाँचें।",
+  "pageSource": "पृष्ठ का पाठ",
+  "consentSource": "सहमति का पाठ"
+});
+  Object.assign(UI.kn, {
+  "enable": "TrustLens ಸಕ್ರಿಯಗೊಳಿಸಿ",
+  "enableHint": "ಎಲ್ಲ ತಾಣಗಳು",
+  "highlight": "ಎಚ್ಚರಿಕೆ ಗುರುತಿಸಿ",
+  "highlightHint": "ಗುರುತಿನ ಮೇಲೆ ಮೌಸ್ ಇಟ್ಟಾಗ ವಿವರಣೆ",
+  "chip": "ಅಪಾಯದ ಗುರುತು ತೋರಿಸಿ",
+  "chipHint": "ಕೆಳಗೆ ಬಲಭಾಗದಲ್ಲಿ",
+  "auto": "ಲಿಂಕ್ ಮಾಡಿದ ನೀತಿಗಳನ್ನು ಸ್ವಯಂ ಓದಿ",
+  "autoHint": "ನೋಂದಣಿ ಅಥವಾ ಪಾವತಿಸುವಾಗ ಕುಕೀ ಇಲ್ಲದೆ ನೀತಿ ಪಡೆಯಿರಿ.",
+  "guard": "ಒಪ್ಪುವ ಮೊದಲು ನಿಲ್ಲಿಸಿ",
+  "guardHint": "ಮುಂದುವರಿಯುವ ಮೊದಲು ಗಂಭೀರ ಎಚ್ಚರಿಕೆ ಓದಿ.",
+  "local": "ಸ್ಥಳೀಯ ಪರಿಶೀಲನೆಗೆ ನೀತಿಗಳನ್ನು ತರಬಹುದು.",
+  "unchecked": "ನೀತಿ ಪರಿಶೀಲಿಸಿಲ್ಲ",
+  "failed": "ನೀತಿ ಲಭ್ಯವಿಲ್ಲ",
+  "partial": "ನೀತಿಯ ಭಾಗ ಲಭ್ಯವಿಲ್ಲ",
+  "completed": "ನೀತಿ ಪರಿಶೀಲನೆ ಮುಗಿದಿದೆ",
+  "disabled": "ಈ ತಾಣಕ್ಕೆ ನಿಷ್ಕ್ರಿಯ",
+  "unavailable": "ಟ್ಯಾಬ್ ಮರುಲೋಡ್ ಮಾಡಿ ಅಥವಾ ಪಠ್ಯ ಅಂಟಿಸಿ.",
+  "words": "ಪದಗಳು",
+  "minutes": "ನಿಮಿಷ",
+  "low": "ಕಡಿಮೆ",
+  "medium": "ಮಧ್ಯಮ",
+  "high": "ಹೆಚ್ಚು",
+  "tip": "ಒಪ್ಪುವ ಮೊದಲು ಈ ಷರತ್ತು ಓದಿ ವಿವರಣೆ ಕೇಳಿ.",
+  "request": "ಈ ಸ್ವಯಂಚಾಲಿತ ಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+  "reply": "ದಯವಿಟ್ಟು ಷರತ್ತುಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ವಿವರಿಸಿ.",
+  "review": "ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ",
+  "reportOff": "ಸಮುದಾಯ ವರದಿ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ.",
+  "site": "ಈ ತಾಣದಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಿ",
+  "consumer": "ರಾಷ್ಟ್ರೀಯ ಗ್ರಾಹಕ ಸಹಾಯವಾಣಿ",
+  "fraud": "ಸೈಬರ್ ವಂಚನೆ ಅಥವಾ ಕಿರುಕುಳ",
+  "banks": "ಬ್ಯಾಂಕ್ ಅಥವಾ ಸಾಲದಾತರು",
+  "verify": "ಅಧಿಕೃತ ತಾಣಗಳಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
+  "pageSource": "ಪುಟದ ಪಠ್ಯ",
+  "consentSource": "ಒಪ್ಪಿಗೆ ಪಠ್ಯ"
+});
+  // Hindi and Kannada drafts pending native review.
+  Object.assign(UI.en, {
+  "voicesLocal": "On-device voices",
+  "voicesNone": "None detected",
+  "voiceHelp": "For Hindi or Kannada, if offered, install a voice and reopen this page. Windows → Settings → Time & language → Speech → Add voices. Android → Accessibility → Text-to-speech output → Engine settings → Install voice data."
+});
+  Object.assign(UI.hi, {
+  "voicesLocal": "डिवाइस की आवाज़ें",
+  "voicesNone": "कोई नहीं मिली",
+  "voiceHelp": "यदि उपलब्ध हो तो हिंदी या कन्नड़ की आवाज़ जोड़ें और पेज फिर खोलें। Windows → सेटिंग → समय और भाषा → वाक् → आवाज़ें जोड़ें। Android → सुलभता → टेक्स्ट से बोली → इंजन सेटिंग → आवाज़ का डेटा इंस्टॉल करें।"
+});
+  Object.assign(UI.kn, {
+  "voicesLocal": "ಸಾಧನದಲ್ಲಿನ ಧ್ವನಿಗಳು",
+  "voicesNone": "ಯಾವುದೂ ಕಂಡುಬಂದಿಲ್ಲ",
+  "voiceHelp": "ಲಭ್ಯವಿದ್ದರೆ ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡ ಧ್ವನಿ ಸೇರಿಸಿ ಪುಟವನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ. Windows → ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಸಮಯ ಮತ್ತು ಭಾಷೆ → ಮಾತು → ಧ್ವನಿ ಸೇರಿಸಿ. Android → ಪ್ರವೇಶಸಾಧ್ಯತೆ → ಪಠ್ಯದಿಂದ ಮಾತು → ಎಂಜಿನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಧ್ವನಿ ಡೇಟಾ ಸ್ಥಾಪಿಸಿ."
+});
   const norm = (l) => (LANGS[l] ? l : 'en');
   function t(lang, key) { lang = norm(lang); return (UI[lang] && UI[lang][key]) || UI.en[key] || key; }
   function category(lang, id, fallback) {
@@ -615,6 +741,8 @@ body.contrast .hero .lead{color:white}
       tip: 'Check how to cancel, and prefer paying manually. Set a bank alert for debits.',
       anchors: [
         [/\b(?:lender|we|bank)\s+(?:(?:will|may|can)\s+)?(?:withdraw|deduct|debit)\w*\s+(?:each|every|your|the)\s+(?:monthly\s+)?(?:instalments?|installments?|payments?|emis?)\b[^.;]{0,45}\b(?:account|wallet|card)\b/i, 2.6],
+        [/\b(?:paid )?(?:subscriptions?|memberships?|plans?)\b[^.;]{0,80}\b(?:will )?automatically continue (?:each|every) (?:month|week|year) until you cancel\b/i, 2.5],
+        [/\bpaid (?:subscriptions?|memberships?|plans?) continue indefinitely until cancel(?:led|ed)\b/i, 2.5],
         [/\brolls? over (?:each|every) (?:month|year|week)\b[^.;]{0,70}\b(?:taken|charged|debited|billed)\b/i, 2.4],
         [/\b(?:billed|charged|debited) (?:monthly|weekly|quarterly|annually|yearly)\b/i, 2.5],
         [/\b(?:plan|subscription|membership) (?:will )?continue[s]? at (?:the )?(?:advertised )?recurring price\b/i, 2.5],
@@ -624,7 +752,7 @@ body.contrast .hero .lead{color:white}
         [/\bauto[- ]?(renew|pay)/i, 2.0],
         [/\b(recurring|automatic(?:ally)?)\s+(payment|charge|billing|debit)s?/i, 2.0],
         [/authori[sz]e\s+(?:us|the company|[\w.]+)\s+to\s+(debit|charge|deduct)/i, 2.6],
-        [/\b(?:renew\w*|bill\w*|charg\w*|debit\w*)\s+automatically\b|\bautomatically\s+(?:renew\w*|charg\w*|bill\w*|debit\w*|deduct\w*)/i, 2.0],
+        [/\b(?:renew\w*|bill\w*|charg\w*|debit\w*)\s+automatically\b|(?<!\b(?:not|never|don['’]t|doesn['’]t|won['’]t)\s)\bautomatically\s+(?:renew\w*|charg\w*|bill\w*|debit\w*|deduct\w*)/i, 2.0],
         near(/\b(authori[sz]\w*|mandate\w*|instruct\w*|permit\w*|allow\w*|empower\w*|entitle\w*)\b/, /\b(debit\w*|deduct\w*|recover\w*|collect\w*|clear\w*|charg\w*|ecs|nach|emi)\b/, 60, 2.0, /\b(account|bank|card|wallet)\b/i),
         [/\b(billed|charged|debited|deducted)\b[^;]{0,50}\b(every|each|per)\s+(month|week|year|quarter)\b[^.;]{0,30}\b(until|unless)\s+you\s+cancel/i, 2.4],
         [/\bcharge\w*\s+your\s+(?:card|payment method|account|wallet)[^.;]{0,50}\b(?:every|each|monthly|weekly|annually|until you cancel)/i, 2.4],
@@ -1182,6 +1310,7 @@ if(typeof module==='object')module.exports={predict};else window.TrustLensML={pr
       if(key==='install'&&installer) el.textContent=i.t(l,'installReady');
       else el.textContent=i.t(l,key);
     });
+    listVoices();
   }
   window.TrustLensAccess={applyLang};
   function appearance(){
@@ -1206,8 +1335,15 @@ if(typeof module==='object')module.exports={predict};else window.TrustLensML={pr
     announce('');
   }
   $('stop').onclick=stop;
+  function listVoices(){
+    const list=$('local-voices');
+    const names=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService).map(v=>v.name+' ('+v.lang+')');
+    if(!names.length)names.push(tr('voicesNone','None detected'));
+    list.replaceChildren(...names.map(name=>{const li=document.createElement('li');li.textContent=name;return li;}));
+  }
+  listVoices();
   if(window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis){
-    window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged=listVoices;
   }
   function pickVoice(synth, language){
     const voices=(synth?.getVoices()||[]).filter(v=>v.localService && v.lang && v.lang.toLowerCase().split(/[-_]/)[0]===language);
@@ -1699,12 +1835,40 @@ window.TrustLensOCRAssets={"main":"LyohIEZvciBsaWNlbnNlIGluZm9ybWF0aW9uIHBsZWFzZ
 </script>
 <script>// Decode the bundled runtime only on demand. Pixels never go to an API.
 window.TrustLensOCR=(()=>{
-  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function prepare({data:{file,assets}}){
+    try{
+      const bitmap=await createImageBitmap(file);
+      const {width:w,height:h}=bitmap;
+      if(w*h>16000000||Math.min(w,h)<24)throw Error();
+      const scale=Math.min(2,3000/Math.max(w,h));
+      const canvas=new OffscreenCanvas(Math.round(w*scale),Math.round(h*scale));
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+      const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+      const image=await (await canvas.convertToBlob()).arrayBuffer();
+      const main=bytes(assets.main),runtime=bytes(assets.worker);
+      postMessage({image:new Uint8Array(image),main,runtime},[image,main.buffer,runtime.buffer]);
+    }catch{postMessage(null);}
+  }
+  async function decode(file,assets){
+    const src=url(['self.onmessage=',prepare.toString()]);
+    let thread,timer;
+    try{
+      return await new Promise((resolve,reject)=>{
+        thread=new Worker(src);
+        timer=setTimeout(()=>reject(Error('Decode timeout')),20000);
+        thread.onerror=reject;
+        thread.onmessage=e=>e.data?resolve(e.data):reject(Error('Decode failed'));
+        thread.postMessage({file,assets:{main:assets.main,worker:assets.worker}});
+      });
+    }finally{clearTimeout(timer);thread?.terminate();URL.revokeObjectURL(src);}
+  }
   const url=parts=>URL.createObjectURL(new Blob(parts,{type:'text/javascript'}));
   let loaded;
-  async function engine(){
+  async function engine(main){
     if(window.Tesseract)return;
-    const src=url([bytes(window.TrustLensOCRAssets.main)]);
+    const src=url([main]);
     try{
       await new Promise((ok,fail)=>{
         const script=document.createElement('script');
@@ -1713,42 +1877,49 @@ window.TrustLensOCR=(()=>{
       });
     }finally{URL.revokeObjectURL(src);}
   }
-  async function read(file){
+  async function read(file,progress=()=>{}){
     if(!file || !['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
-    const bitmap=await createImageBitmap(file);
-    const canvas=document.createElement('canvas');
-    try{
-      if(bitmap.width*bitmap.height>16000000||Math.min(bitmap.width,bitmap.height)<24)throw Error('Invalid dimensions');
-      const scale=Math.min(2,3000/Math.max(bitmap.width,bitmap.height));
-      canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
-      const ctx=canvas.getContext('2d');
-      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    }finally{bitmap.close();}
-    await (loaded ||= engine().catch(e=>{loaded=null;throw e;}));
+    progress(0);
     const assets=window.TrustLensOCRAssets;
+    const {image,main,runtime}=typeof Worker==='undefined' && window.Tesseract
+      ? {image:file} : await decode(file,assets);
+    progress(15);
+    await (loaded ||= engine(main).catch(e=>{loaded=null;throw e;}));
     // Tesseract expects a language URL. Supply its Response in the isolated worker.
     // Block every other request, including any accidental CDN fallback.
     const src=url(["self.fetch=async path=>{if(!String(path).endsWith('/eng.traineddata.gz'))throw Error('Offline only');return new Response(Uint8Array.from(atob('",
-      assets.lang,"'),c=>c.charCodeAt(0)));};\n",bytes(assets.worker)]);
+      assets.lang,"'),c=>c.charCodeAt(0)));};\n",runtime]);
     let worker,timer,expired=false;
     try{
       const run=async()=>{
         worker=await window.Tesseract.createWorker('eng',1,{workerPath:src,workerBlobURL:false,
-          corePath:'./embedded-core.js',langPath:'./embedded-language',cacheMethod:'none',errorHandler:()=>{}});
+          logger:m=>{if(m.status==='recognizing text')progress(20+Math.round(80*m.progress));},corePath:'./embedded-core.js',langPath:'./embedded-language',cacheMethod:'none',errorHandler:()=>{}});
         if(expired){await worker.terminate();throw Error('Expired');}
         await worker.setParameters({tessedit_pageseg_mode:'6'});
-        const {data}=await worker.recognize(canvas);
-        const text=data.text.trim();
-        if(!Number.isFinite(data.confidence)||data.confidence<75 ||
-           (text.match(/[a-z]{2,}/gi)||[]).length<3 || text.length<12)throw Error('Unreliable');
-        return text;
+        const {data}=await worker.recognize(image,{}, {text:true,tsv:true});
+        const lines=new Map();
+        for(const row of (data.tsv||'').split('\n')){
+          const cols=row.split('\t');
+          if(cols[0]!=='5'||!cols[11]?.trim())continue;
+          const key=cols.slice(1,5).join('.');
+          if(!lines.has(key))lines.set(key,[]);
+          lines.get(key).push({word:cols[11].trim(),confidence:Number(cols[10])});
+        }
+        const good=[];
+        for(const line of lines.values()){
+          const s=line.map(t=>t.word).join(' ');
+          if(line.reduce((n,t)=>n+t.confidence,0)/line.length>=75 &&
+             /\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) &&
+             (s.match(/[a-z]{2,}/gi)||[]).length>=3)good.push(s);
+        }
+        if(!good.length||good.join(' ').length<12)throw Error('Unreliable');
+        return good.join('\n');
       };
       return await Promise.race([run(),new Promise((_,reject)=>{
         timer=setTimeout(()=>reject(Error('Timeout')),60000);
       })]);
     }finally{
-      expired=true;clearTimeout(timer);URL.revokeObjectURL(src);canvas.width=canvas.height=0;
+      expired=true;clearTimeout(timer);URL.revokeObjectURL(src);
       if(worker)await worker.terminate();
     }
   }
@@ -1851,25 +2022,27 @@ window.TrustLensOCR=(()=>{
     const out = h('div', { class:'results', 'aria-live': 'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo',accept:'image/png,image/jpeg,image/webp'});
-    let pending=false, ticket=0;
+    let pending=false, ticket=0, screenshot=false;
+    const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function clear(){
-      ticket++;pending=false;photo.value='';ta.value='';ta.disabled=false;
+      ticket++;screenshot=false;pending=false;photo.value='';ta.value='';ta.disabled=false;
       out.replaceChildren();status.textContent='';
     }
     photo.onchange=async()=>{
       const file=photo.files[0];if(!file)return;
       const task=++ticket;
-      pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
+      screenshot=true;pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
       status.textContent=tr('Reading on this device…','इस डिवाइस पर पढ़ा जा रहा है…','ಈ ಸಾಧನದಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ…');
       try{
-        const text=await window.TrustLensOCR.read(file);
+        const label=status.textContent;
+        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';});
         if(ticket!==task || !photo.isConnected)return;
         ta.value=text;
         status.textContent=tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
           'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch{
-        if(ticket===task)status.textContent=tr('Could not read screenshot. Try a sharper crop or type the wording below.',
+        if(ticket===task)status.textContent=unsupported()+' '+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
           'स्क्रीनशॉट पढ़ा नहीं जा सका। अधिक साफ़ क्रॉप आज़माएँ या नीचे शब्द टाइप करें।',
           'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟವಾದ ಕ್ರಾಪ್ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ.');
       }finally{
@@ -1881,7 +2054,17 @@ window.TrustLensOCR=(()=>{
       if(pending)return;
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return;}
-      renderResult(Policy.analyze(text),out,text);
+      const words=text.match(/[a-z]{2,}/gi)||[];
+      if(/[^\x00-\x7f]/u.test(text.replace(/[^\p{L}\p{M}]/gu,'')) || words.length<3 ||
+         !/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text)){
+        out.textContent=tr('Could not verify readable English. Detection works in English only.','पठनीय अंग्रेज़ी की पुष्टि नहीं हुई। जाँच केवल अंग्रेज़ी में है।','ಓದಬಹುದಾದ ಇಂಗ್ಲಿಷ್ ಖಚಿತವಾಗಿಲ್ಲ. ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
+        return;
+      }
+      const result=Policy.analyze(text);
+      if(screenshot && !result.findings.length){
+        out.textContent=tr('No match in extracted English. Check fees, renewal and cancellation yourself.','निकाली गई अंग्रेज़ी में मिलान नहीं मिला। शुल्क, नवीनीकरण और रद्द करने की शर्तें जाँचें।','ತೆಗೆದ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ ಇಲ್ಲ. ಶುಲ್ಕ, ನವೀಕರಣ ಮತ್ತು ರದ್ದತಿ ಪರಿಶೀಲಿಸಿ.');
+      }else renderResult(result,out,text);
+      if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
     return h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),

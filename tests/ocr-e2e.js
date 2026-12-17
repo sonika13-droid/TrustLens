@@ -33,7 +33,7 @@ const {pathToFileURL}=require('node:url');
         assert.ok(await page.evaluate(()=>navigator.serviceWorker.controller!==null));
       }
       await page.waitForSelector('#photo',{timeout:3000});
-      for(const sample of ['clear','blank','noise']){
+      for(const sample of ['clear','blank','noise','hi','kn','mixed']){
         await page.evaluate((sample)=>{
           const c=document.createElement('canvas');c.width=1080;c.height=170;
           const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
@@ -42,6 +42,9 @@ const {pathToFileURL}=require('node:url');
             g.fillText('Your plan is billed monthly until you cancel.',30,65);
             g.fillText('The subscription renews automatically.',30,120);
           }
+          if(sample==='hi'||sample==='mixed')g.fillText('आपके खाते से हर महीने पैसे काटे जाएंगे।',30,65);
+          if(sample==='kn')g.fillText('ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ',30,65);
+          if(sample==='mixed')g.fillText('Your plan is billed monthly until you cancel.',30,120);
           if(sample==='noise'){
             for(let i=0;i<900;i++)g.fillRect(i*43%1080,i*97%170,8,4);
           }
@@ -60,7 +63,12 @@ const {pathToFileURL}=require('node:url');
           await page.focus('textarea');await page.keyboard.press('End');await page.keyboard.type(' Review.');
           assert.match(await page.$eval('textarea',e=>e.value),/Review/);
           await page.click('.summary-only .btn');await page.waitForSelector('.finding',{timeout:2000});
+        }else if(sample==='mixed'){
+          assert.match(await page.$eval('textarea',e=>e.value),/billed monthly/i);
+          await page.click('.summary-only button.btn');
+          assert.match(await page.$eval('main',e=>e.innerText),/Only the English parts were checked/);
         }else{
+          assert.match(status,/Could not check this screenshot. Only English text is supported/);
           assert.match(status,/Could not read screenshot/);
           assert.ok(!(await page.$eval('main',e=>e.innerText)).includes('No warning found'));
           assert.equal(await page.$eval('textarea',e=>e.value),'');

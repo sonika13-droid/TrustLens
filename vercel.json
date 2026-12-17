@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "mkdir -p web/shared && cp src/policy-engine.js src/i18n.js web/shared/",
+  "buildCommand": "mkdir -p web/shared && cp src/policy-engine.js src/i18n.js web/shared/ && node tools/cache-version.js",
   "outputDirectory": "web",
   "rewrites": [
     {

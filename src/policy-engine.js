@@ -141,6 +141,8 @@
       tip: 'Check how to cancel, and prefer paying manually. Set a bank alert for debits.',
       anchors: [
         [/\b(?:lender|we|bank)\s+(?:(?:will|may|can)\s+)?(?:withdraw|deduct|debit)\w*\s+(?:each|every|your|the)\s+(?:monthly\s+)?(?:instalments?|installments?|payments?|emis?)\b[^.;]{0,45}\b(?:account|wallet|card)\b/i, 2.6],
+        [/\b(?:paid )?(?:subscriptions?|memberships?|plans?)\b[^.;]{0,80}\b(?:will )?automatically continue (?:each|every) (?:month|week|year) until you cancel\b/i, 2.5],
+        [/\bpaid (?:subscriptions?|memberships?|plans?) continue indefinitely until cancel(?:led|ed)\b/i, 2.5],
         [/\brolls? over (?:each|every) (?:month|year|week)\b[^.;]{0,70}\b(?:taken|charged|debited|billed)\b/i, 2.4],
         [/\b(?:billed|charged|debited) (?:monthly|weekly|quarterly|annually|yearly)\b/i, 2.5],
         [/\b(?:plan|subscription|membership) (?:will )?continue[s]? at (?:the )?(?:advertised )?recurring price\b/i, 2.5],
@@ -150,7 +152,7 @@
         [/\bauto[- ]?(renew|pay)/i, 2.0],
         [/\b(recurring|automatic(?:ally)?)\s+(payment|charge|billing|debit)s?/i, 2.0],
         [/authori[sz]e\s+(?:us|the company|[\w.]+)\s+to\s+(debit|charge|deduct)/i, 2.6],
-        [/\b(?:renew\w*|bill\w*|charg\w*|debit\w*)\s+automatically\b|\bautomatically\s+(?:renew\w*|charg\w*|bill\w*|debit\w*|deduct\w*)/i, 2.0],
+        [/\b(?:renew\w*|bill\w*|charg\w*|debit\w*)\s+automatically\b|(?<!\b(?:not|never|don['’]t|doesn['’]t|won['’]t)\s)\bautomatically\s+(?:renew\w*|charg\w*|bill\w*|debit\w*|deduct\w*)/i, 2.0],
         near(/\b(authori[sz]\w*|mandate\w*|instruct\w*|permit\w*|allow\w*|empower\w*|entitle\w*)\b/, /\b(debit\w*|deduct\w*|recover\w*|collect\w*|clear\w*|charg\w*|ecs|nach|emi)\b/, 60, 2.0, /\b(account|bank|card|wallet)\b/i),
         [/\b(billed|charged|debited|deducted)\b[^;]{0,50}\b(every|each|per)\s+(month|week|year|quarter)\b[^.;]{0,30}\b(until|unless)\s+you\s+cancel/i, 2.4],
         [/\bcharge\w*\s+your\s+(?:card|payment method|account|wallet)[^.;]{0,50}\b(?:every|each|monthly|weekly|annually|until you cancel)/i, 2.4],

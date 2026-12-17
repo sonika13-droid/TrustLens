@@ -1,5 +1,7 @@
 # TrustLens | BMSIT&M · 1BSOP308 · Review II
 
+[Five intended SDG contributions and optional pilot measures](../guides/SDG.md)
+
 Review I result reported by the student — 36/40. Panel feedback questioned whether TrustLens was a business project. This plan addresses the public need through a self-guided educational resource and a transparent technical evaluation. It does not assume a workshop or claim participant outcomes.
 
 ## What to say in the first 30 seconds

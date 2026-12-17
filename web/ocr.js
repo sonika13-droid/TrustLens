@@ -1,11 +1,39 @@
 // Decode the bundled runtime only on demand. Pixels never go to an API.
 window.TrustLensOCR=(()=>{
-  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function prepare({data:{file,assets}}){
+    try{
+      const bitmap=await createImageBitmap(file);
+      const {width:w,height:h}=bitmap;
+      if(w*h>16000000||Math.min(w,h)<24)throw Error();
+      const scale=Math.min(2,3000/Math.max(w,h));
+      const canvas=new OffscreenCanvas(Math.round(w*scale),Math.round(h*scale));
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+      const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+      const image=await (await canvas.convertToBlob()).arrayBuffer();
+      const main=bytes(assets.main),runtime=bytes(assets.worker);
+      postMessage({image:new Uint8Array(image),main,runtime},[image,main.buffer,runtime.buffer]);
+    }catch{postMessage(null);}
+  }
+  async function decode(file,assets){
+    const src=url(['self.onmessage=',prepare.toString()]);
+    let thread,timer;
+    try{
+      return await new Promise((resolve,reject)=>{
+        thread=new Worker(src);
+        timer=setTimeout(()=>reject(Error('Decode timeout')),20000);
+        thread.onerror=reject;
+        thread.onmessage=e=>e.data?resolve(e.data):reject(Error('Decode failed'));
+        thread.postMessage({file,assets:{main:assets.main,worker:assets.worker}});
+      });
+    }finally{clearTimeout(timer);thread?.terminate();URL.revokeObjectURL(src);}
+  }
   const url=parts=>URL.createObjectURL(new Blob(parts,{type:'text/javascript'}));
   let loaded;
-  async function engine(){
+  async function engine(main){
     if(window.Tesseract)return;
-    const src=url([bytes(window.TrustLensOCRAssets.main)]);
+    const src=url([main]);
     try{
       await new Promise((ok,fail)=>{
         const script=document.createElement('script');
@@ -14,42 +42,49 @@ window.TrustLensOCR=(()=>{
       });
     }finally{URL.revokeObjectURL(src);}
   }
-  async function read(file){
+  async function read(file,progress=()=>{}){
     if(!file || !['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
-    const bitmap=await createImageBitmap(file);
-    const canvas=document.createElement('canvas');
-    try{
-      if(bitmap.width*bitmap.height>16000000||Math.min(bitmap.width,bitmap.height)<24)throw Error('Invalid dimensions');
-      const scale=Math.min(2,3000/Math.max(bitmap.width,bitmap.height));
-      canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
-      const ctx=canvas.getContext('2d');
-      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    }finally{bitmap.close();}
-    await (loaded ||= engine().catch(e=>{loaded=null;throw e;}));
+    progress(0);
     const assets=window.TrustLensOCRAssets;
+    const {image,main,runtime}=typeof Worker==='undefined' && window.Tesseract
+      ? {image:file} : await decode(file,assets);
+    progress(15);
+    await (loaded ||= engine(main).catch(e=>{loaded=null;throw e;}));
     // Tesseract expects a language URL. Supply its Response in the isolated worker.
     // Block every other request, including any accidental CDN fallback.
     const src=url(["self.fetch=async path=>{if(!String(path).endsWith('/eng.traineddata.gz'))throw Error('Offline only');return new Response(Uint8Array.from(atob('",
-      assets.lang,"'),c=>c.charCodeAt(0)));};\n",bytes(assets.worker)]);
+      assets.lang,"'),c=>c.charCodeAt(0)));};\n",runtime]);
     let worker,timer,expired=false;
     try{
       const run=async()=>{
         worker=await window.Tesseract.createWorker('eng',1,{workerPath:src,workerBlobURL:false,
-          corePath:'./embedded-core.js',langPath:'./embedded-language',cacheMethod:'none',errorHandler:()=>{}});
+          logger:m=>{if(m.status==='recognizing text')progress(20+Math.round(80*m.progress));},corePath:'./embedded-core.js',langPath:'./embedded-language',cacheMethod:'none',errorHandler:()=>{}});
         if(expired){await worker.terminate();throw Error('Expired');}
         await worker.setParameters({tessedit_pageseg_mode:'6'});
-        const {data}=await worker.recognize(canvas);
-        const text=data.text.trim();
-        if(!Number.isFinite(data.confidence)||data.confidence<75 ||
-           (text.match(/[a-z]{2,}/gi)||[]).length<3 || text.length<12)throw Error('Unreliable');
-        return text;
+        const {data}=await worker.recognize(image,{}, {text:true,tsv:true});
+        const lines=new Map();
+        for(const row of (data.tsv||'').split('\n')){
+          const cols=row.split('\t');
+          if(cols[0]!=='5'||!cols[11]?.trim())continue;
+          const key=cols.slice(1,5).join('.');
+          if(!lines.has(key))lines.set(key,[]);
+          lines.get(key).push({word:cols[11].trim(),confidence:Number(cols[10])});
+        }
+        const good=[];
+        for(const line of lines.values()){
+          const s=line.map(t=>t.word).join(' ');
+          if(line.reduce((n,t)=>n+t.confidence,0)/line.length>=75 &&
+             /\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) &&
+             (s.match(/[a-z]{2,}/gi)||[]).length>=3)good.push(s);
+        }
+        if(!good.length||good.join(' ').length<12)throw Error('Unreliable');
+        return good.join('\n');
       };
       return await Promise.race([run(),new Promise((_,reject)=>{
         timer=setTimeout(()=>reject(Error('Timeout')),60000);
       })]);
     }finally{
-      expired=true;clearTimeout(timer);URL.revokeObjectURL(src);canvas.width=canvas.height=0;
+      expired=true;clearTimeout(timer);URL.revokeObjectURL(src);
       if(worker)await worker.terminate();
     }
   }

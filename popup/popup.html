@@ -20,6 +20,7 @@
     <button data-tab="settings" data-i18n="tabSettings">Settings</button>
   </nav>
 
+  <small id="pending" data-i18n="review" hidden></small>
   <main>
     <section id="tab-page">
       <div id="gauge" class="gauge"><div class="ring" id="ring"><b id="score">–</b></div>
@@ -46,15 +47,15 @@
         <details class="helplines">
           <summary data-i18n="helplines">Where to complain (India)</summary>
           <ul>
-            <li>National Consumer Helpline: <b>1915</b> · <a href="https://consumerhelpline.gov.in" target="_blank" rel="noopener noreferrer">consumerhelpline.gov.in</a></li>
-            <li>Cyber fraud / harassment: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a></li>
-            <li>Banks / lenders: <a href="https://cms.rbi.org.in" target="_blank" rel="noopener noreferrer">cms.rbi.org.in</a> · <a href="https://sachet.rbi.org.in" target="_blank" rel="noopener noreferrer">sachet.rbi.org.in</a></li>
+            <li><span data-i18n="consumer"></span>: <b>1915</b> · <a href="https://consumerhelpline.gov.in" target="_blank" rel="noopener noreferrer">consumerhelpline.gov.in</a></li>
+            <li><span data-i18n="fraud"></span>: <b>1930</b> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a></li>
+            <li><span data-i18n="banks"></span>: <a href="https://cms.rbi.org.in" target="_blank" rel="noopener noreferrer">cms.rbi.org.in</a> · <a href="https://sachet.rbi.org.in" target="_blank" rel="noopener noreferrer">sachet.rbi.org.in</a></li>
           </ul>
-          <p class="sub">Verify on the official sites. General information, not legal advice.</p>
+          <p class="sub" data-i18n="verify"></p>
         </details>
       </div>
 
-      <p>Community reporting is disabled for the pilot.</p>
+      <p data-i18n="reportOff"></p>
     </section>
 
     <section id="tab-paste" hidden>
@@ -65,12 +66,12 @@
     </section>
 
     <section id="tab-settings" hidden>
-      <label class="row"><input type="checkbox" id="optEnabled"><span><b>Enable TrustLens</b><small>Master switch for all sites</small></span></label>
-      <label class="row"><input type="checkbox" id="optHighlights"><span><b>Highlight tricks on the page</b><small>Dashed outlines and hover explanations</small></span></label>
-      <label class="row"><input type="checkbox" id="optChip"><span><b>Show on-page risk badge</b><small>Floating score button, bottom-right</small></span></label>
-      <label class="row"><input type="checkbox" id="optAuto"><span><b>Auto-read linked policies</b><small>Only on sign-up/checkout-style pages. Fetches the site's own Terms/Privacy pages directly — no cookies, nothing sent to us.</small></span></label>
-      <label class="row"><input type="checkbox" id="optGuard"><span><b>Pause me before risky “I Agree” clicks</b><small>On high-risk pages, shows the top reasons first. You can always continue.</small></span></label>
-      <p>Analysis runs locally. Linked policies may be fetched from their websites.</p>
+      <label class="row"><input type="checkbox" id="optEnabled"><span><b data-i18n="enable"></b><small data-i18n="enableHint"></small></span></label>
+      <label class="row"><input type="checkbox" id="optHighlights"><span><b data-i18n="highlight"></b><small data-i18n="highlightHint"></small></span></label>
+      <label class="row"><input type="checkbox" id="optChip"><span><b data-i18n="chip"></b><small data-i18n="chipHint"></small></span></label>
+      <label class="row"><input type="checkbox" id="optAuto"><span><b data-i18n="auto"></b><small data-i18n="autoHint"></small></span></label>
+      <label class="row"><input type="checkbox" id="optGuard"><span><b data-i18n="guard"></b><small data-i18n="guardHint"></small></span></label>
+      <p data-i18n="local"></p>
     </section>
   </main>
 

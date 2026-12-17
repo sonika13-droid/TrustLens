@@ -1,0 +1,42 @@
+[
+  {
+    "provider": "Adobe",
+    "url": "https://www.adobe.com/legal/subscription-terms/",
+    "date": "2026-12-17",
+    "split": "dev",
+    "t": "Your subscription begins as soon as your initial payment is processed and will automatically continue each year until you cancel.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Spotify",
+    "url": "https://www.spotify.com/us/legal/paid-subscription-terms/",
+    "date": "2026-12-17",
+    "split": "dev",
+    "t": "Paid Subscriptions continue indefinitely until cancelled.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Google Play",
+    "url": "https://support.google.com/googleplay/answer/2476088?co=GENIE.Platform%3DAndroid",
+    "date": "2026-12-17",
+    "split": "dev",
+    "t": "Prepaid plans are subscriptions for a fixed duration of time offered by some apps, and they don’t automatically renew.",
+    "a": null,
+    "b": null,
+    "l": null
+  },
+  {
+    "provider": "Netflix",
+    "url": "https://help.netflix.com/en/node/407",
+    "date": "2026-12-17",
+    "split": "dev",
+    "t": "you can continue to use Netflix for as many months of service that the remaining balance of your Netflix gift card or promotion covers.",
+    "a": null,
+    "b": null,
+    "l": null
+  }
+]

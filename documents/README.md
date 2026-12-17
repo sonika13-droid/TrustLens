@@ -1,5 +1,7 @@
 # TrustLens | Project documents
 
+[Five intended SDG contributions and optional pilot measures](guides/SDG.md)
+
 ## Start here for Review II
 
 [Accessible edition guide](guides/ACCESSIBLE-EDITION.md) · [Machine learning and OCR supplement](research/ML-NOTES.md)

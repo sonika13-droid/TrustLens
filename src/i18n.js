@@ -204,6 +204,131 @@
     },
   };
 
+  // Hindi and Kannada drafts pending native review.
+  Object.assign(UI.en, {
+  "enable": "Enable TrustLens",
+  "enableHint": "All sites",
+  "highlight": "Highlight page warnings",
+  "highlightHint": "Outline items and explain on hover",
+  "chip": "Show risk badge",
+  "chipHint": "Bottom right of page",
+  "auto": "Read linked policies automatically",
+  "autoHint": "On signup or checkout, request linked policies without cookies.",
+  "guard": "Pause before agreement",
+  "guardHint": "Review serious warnings before continuing.",
+  "local": "Local analysis may fetch linked policies.",
+  "unchecked": "Policy unchecked",
+  "failed": "Policy unavailable",
+  "partial": "Policy unavailable in part",
+  "completed": "Policy check completed",
+  "disabled": "Off for this site",
+  "unavailable": "Reload this tab or use Paste text.",
+  "words": "words",
+  "minutes": "min",
+  "low": "low",
+  "medium": "medium",
+  "high": "high",
+  "tip": "Check this term and ask for clarification before agreeing.",
+  "request": "Please review these automated observations for",
+  "reply": "Please clarify the terms and available options.",
+  "review": "Translations pending native review",
+  "reportOff": "Community reporting is disabled.",
+  "site": "Enable on this site",
+  "consumer": "National Consumer Helpline",
+  "fraud": "Cyber fraud / harassment",
+  "banks": "Banks / lenders",
+  "verify": "Check official sites for details.",
+  "pageSource": "Page text",
+  "consentSource": "Consent text"
+});
+  Object.assign(UI.hi, {
+  "enable": "TrustLens चालू करें",
+  "enableHint": "सभी साइटें",
+  "highlight": "चेतावनी दिखाएँ",
+  "highlightHint": "चिह्न पर माउस रखने पर विवरण",
+  "chip": "जोखिम चिह्न दिखाएँ",
+  "chipHint": "नीचे दाईं ओर",
+  "auto": "जुड़ी नीतियाँ अपने आप पढ़ें",
+  "autoHint": "पंजीकरण या भुगतान पर बिना कुकी के नीति खोलें।",
+  "guard": "सहमति से पहले रुकें",
+  "guardHint": "आगे बढ़ने से पहले गंभीर चेतावनी पढ़ें।",
+  "local": "स्थानीय जाँच में जुड़ी नीतियाँ डाउनलोड हो सकती हैं।",
+  "unchecked": "नीति जाँची नहीं गई",
+  "failed": "नीति उपलब्ध नहीं",
+  "partial": "नीति का कुछ भाग उपलब्ध नहीं",
+  "completed": "नीति जाँच पूरी",
+  "disabled": "इस साइट पर बंद",
+  "unavailable": "टैब फिर खोलें या टेक्स्ट चिपकाएँ।",
+  "words": "शब्द",
+  "minutes": "मिनट",
+  "low": "कम",
+  "medium": "मध्यम",
+  "high": "उच्च",
+  "tip": "सहमति से पहले यह शर्त पढ़ें और स्पष्टीकरण माँगें।",
+  "request": "कृपया इन स्वचालित संकेतों की जाँच करें",
+  "reply": "कृपया शर्तें और विकल्प स्पष्ट करें।",
+  "review": "अनुवाद की मूल वक्ता द्वारा समीक्षा बाकी है",
+  "reportOff": "सामुदायिक रिपोर्ट बंद हैं।",
+  "site": "इस साइट पर चालू करें",
+  "consumer": "राष्ट्रीय उपभोक्ता हेल्पलाइन",
+  "fraud": "साइबर धोखाधड़ी या उत्पीड़न",
+  "banks": "बैंक या ऋणदाता",
+  "verify": "आधिकारिक साइटों पर जाँचें।",
+  "pageSource": "पृष्ठ का पाठ",
+  "consentSource": "सहमति का पाठ"
+});
+  Object.assign(UI.kn, {
+  "enable": "TrustLens ಸಕ್ರಿಯಗೊಳಿಸಿ",
+  "enableHint": "ಎಲ್ಲ ತಾಣಗಳು",
+  "highlight": "ಎಚ್ಚರಿಕೆ ಗುರುತಿಸಿ",
+  "highlightHint": "ಗುರುತಿನ ಮೇಲೆ ಮೌಸ್ ಇಟ್ಟಾಗ ವಿವರಣೆ",
+  "chip": "ಅಪಾಯದ ಗುರುತು ತೋರಿಸಿ",
+  "chipHint": "ಕೆಳಗೆ ಬಲಭಾಗದಲ್ಲಿ",
+  "auto": "ಲಿಂಕ್ ಮಾಡಿದ ನೀತಿಗಳನ್ನು ಸ್ವಯಂ ಓದಿ",
+  "autoHint": "ನೋಂದಣಿ ಅಥವಾ ಪಾವತಿಸುವಾಗ ಕುಕೀ ಇಲ್ಲದೆ ನೀತಿ ಪಡೆಯಿರಿ.",
+  "guard": "ಒಪ್ಪುವ ಮೊದಲು ನಿಲ್ಲಿಸಿ",
+  "guardHint": "ಮುಂದುವರಿಯುವ ಮೊದಲು ಗಂಭೀರ ಎಚ್ಚರಿಕೆ ಓದಿ.",
+  "local": "ಸ್ಥಳೀಯ ಪರಿಶೀಲನೆಗೆ ನೀತಿಗಳನ್ನು ತರಬಹುದು.",
+  "unchecked": "ನೀತಿ ಪರಿಶೀಲಿಸಿಲ್ಲ",
+  "failed": "ನೀತಿ ಲಭ್ಯವಿಲ್ಲ",
+  "partial": "ನೀತಿಯ ಭಾಗ ಲಭ್ಯವಿಲ್ಲ",
+  "completed": "ನೀತಿ ಪರಿಶೀಲನೆ ಮುಗಿದಿದೆ",
+  "disabled": "ಈ ತಾಣಕ್ಕೆ ನಿಷ್ಕ್ರಿಯ",
+  "unavailable": "ಟ್ಯಾಬ್ ಮರುಲೋಡ್ ಮಾಡಿ ಅಥವಾ ಪಠ್ಯ ಅಂಟಿಸಿ.",
+  "words": "ಪದಗಳು",
+  "minutes": "ನಿಮಿಷ",
+  "low": "ಕಡಿಮೆ",
+  "medium": "ಮಧ್ಯಮ",
+  "high": "ಹೆಚ್ಚು",
+  "tip": "ಒಪ್ಪುವ ಮೊದಲು ಈ ಷರತ್ತು ಓದಿ ವಿವರಣೆ ಕೇಳಿ.",
+  "request": "ಈ ಸ್ವಯಂಚಾಲಿತ ಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+  "reply": "ದಯವಿಟ್ಟು ಷರತ್ತುಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ವಿವರಿಸಿ.",
+  "review": "ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ",
+  "reportOff": "ಸಮುದಾಯ ವರದಿ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ.",
+  "site": "ಈ ತಾಣದಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಿ",
+  "consumer": "ರಾಷ್ಟ್ರೀಯ ಗ್ರಾಹಕ ಸಹಾಯವಾಣಿ",
+  "fraud": "ಸೈಬರ್ ವಂಚನೆ ಅಥವಾ ಕಿರುಕುಳ",
+  "banks": "ಬ್ಯಾಂಕ್ ಅಥವಾ ಸಾಲದಾತರು",
+  "verify": "ಅಧಿಕೃತ ತಾಣಗಳಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
+  "pageSource": "ಪುಟದ ಪಠ್ಯ",
+  "consentSource": "ಒಪ್ಪಿಗೆ ಪಠ್ಯ"
+});
+  // Hindi and Kannada drafts pending native review.
+  Object.assign(UI.en, {
+  "voicesLocal": "On-device voices",
+  "voicesNone": "None detected",
+  "voiceHelp": "For Hindi or Kannada, if offered, install a voice and reopen this page. Windows → Settings → Time & language → Speech → Add voices. Android → Accessibility → Text-to-speech output → Engine settings → Install voice data."
+});
+  Object.assign(UI.hi, {
+  "voicesLocal": "डिवाइस की आवाज़ें",
+  "voicesNone": "कोई नहीं मिली",
+  "voiceHelp": "यदि उपलब्ध हो तो हिंदी या कन्नड़ की आवाज़ जोड़ें और पेज फिर खोलें। Windows → सेटिंग → समय और भाषा → वाक् → आवाज़ें जोड़ें। Android → सुलभता → टेक्स्ट से बोली → इंजन सेटिंग → आवाज़ का डेटा इंस्टॉल करें।"
+});
+  Object.assign(UI.kn, {
+  "voicesLocal": "ಸಾಧನದಲ್ಲಿನ ಧ್ವನಿಗಳು",
+  "voicesNone": "ಯಾವುದೂ ಕಂಡುಬಂದಿಲ್ಲ",
+  "voiceHelp": "ಲಭ್ಯವಿದ್ದರೆ ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡ ಧ್ವನಿ ಸೇರಿಸಿ ಪುಟವನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ. Windows → ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಸಮಯ ಮತ್ತು ಭಾಷೆ → ಮಾತು → ಧ್ವನಿ ಸೇರಿಸಿ. Android → ಪ್ರವೇಶಸಾಧ್ಯತೆ → ಪಠ್ಯದಿಂದ ಮಾತು → ಎಂಜಿನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಧ್ವನಿ ಡೇಟಾ ಸ್ಥಾಪಿಸಿ."
+});
   const norm = (l) => (LANGS[l] ? l : 'en');
   function t(lang, key) { lang = norm(lang); return (UI[lang] && UI[lang][key]) || UI.en[key] || key; }
   function category(lang, id, fallback) {

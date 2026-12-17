@@ -316,7 +316,7 @@
   }
 
   // ------------------------------------------------------------------ policy discovery
-  const POLICY_LINK = /\b(terms|conditions|t\s?&\s?c|privacy|policy|policies|user agreement|eula|tos|legal|loan agreement|key fact)\b/i;
+  const POLICY_LINK = /\b(terms|conditions|t\s?&\s?c|privacy|policy|policies|user agreement|eula|tos|legal|loan agreement|key facts?|kfs)\b/i;
   const CONSENT_RE = /\b(?:i|we)\s+(?:hereby\s+)?(?:agree|accept|consent|authori[sz]e|allow|confirm)\b|\bby\s+(?:clicking|continuing|signing|registering|proceeding|tapping|submitting)\b/i;
 
   function findPolicyLinks() {
@@ -325,12 +325,12 @@
       const label = (a.textContent || '').trim().slice(0, 80);
       const href = a.getAttribute('href') || '';
       if (!/^(https?:|\/|\.|[a-z0-9_-]+(\/|\.|$))/i.test(href) || /^(mailto|tel|javascript|#)/i.test(href)) continue;
-      if (!(POLICY_LINK.test(label) || /\/(terms|privacy|policy|conditions|legal|tos)\b/i.test(href))) continue;
+      if (!(POLICY_LINK.test(label) || /\/(terms|privacy|policy|conditions|legal|tos|kfs)\b/i.test(href))) continue;
       let u;
       try { u = new URL(href, location.href); } catch (e) { continue; }
       if (!/^https?:$/.test(u.protocol)) continue;
       u.hash = '';
-      if (u.href === location.href.split('#')[0] || seen.has(u.href) || /\.pdf($|\?)/i.test(u.pathname)) continue;
+      if (u.href === location.href.split('#')[0] || seen.has(u.href)) continue;
       seen.add(u.href);
       out.push({ url: u.href, label: label || u.pathname });
     }
@@ -442,8 +442,8 @@
         const r = await bgFetch(l.url);
         if (run !== policyRun) return;
         if (!r.ok) { sources.push({ id: 'link' + i, label: l.label, url: l.url, error: r.error || 'Could not fetch' }); return; }
-        const text = htmlToText(r.text);
-        if (text.length < 400) { sources.push({ id: 'link' + i, label: l.label, url: l.url, error: 'Page text not readable (it may load dynamically). Open it and use the popup’s paste box.' }); return; }
+        const text = r.pdf ? r.text : htmlToText(r.text);
+        if (!r.pdf && text.length < 400) { sources.push({ id: 'link' + i, label: l.label, url: l.url, error: 'Page text not readable (it may load dynamically). Open it and use the popup’s paste box.' }); return; }
         results.push({ id: 'link' + i, label: l.label, url: l.url, res: Policy.analyze(text), chars: text.length });
       }));
     }

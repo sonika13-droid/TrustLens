@@ -30,6 +30,11 @@
   // ---- i18n of static markup
   function applyI18n() {
     document.documentElement.lang = L();
+    $('pending').hidden=L()==='en';
+    $('lang').title=t('language');$('lang').setAttribute('aria-label',t('language'));
+    $('siteOn').parentElement.title=t('site');$('siteOn').setAttribute('aria-label',t('site'));
+    $('draftText').setAttribute('aria-label',t('draftComplaint'));
+    $('pasteBox').setAttribute('aria-label',t('tabPaste'));
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   }
 
@@ -51,15 +56,15 @@
   }
   function domItem(f) {
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[SEV[f.severity]] }),
-      h('div', {}, h('strong', {}, I18n.domTitle(L(), f.type, f.title)), h('p', {}, f.detail),
+      h('div', {}, h('strong', {}, I18n.domTitle(L(), f.type, f.title)), h('p', {}, I18n.domText(L(),f.type,f.detail)),
         f.snippet ? h('q', {}, f.snippet) : null,
         h('button', { onclick: () => send({ type: 'tl:focus', id: f.id }) }, t('showOnPage'))));
   }
   function clauseItem(f, canShow) {
     const c = I18n.category(L(), f.category, { label: f.label, plain: f.plain });
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[f.severity] }),
-      h('div', {}, h('strong', {}, c.label + ' '), h('span', { class: 'sub' }, '(' + f.severity + ')'),
-        h('p', {}, c.plain), h('q', {}, f.matched), h('p', {}, f.excerpt), h('div', { class: 'tipline' }, '→ ' + f.tip),
+      h('div', {}, h('strong', {}, c.label + ' '), h('span', { class: 'sub' }, '(' + t(f.severity) + ')'),
+        h('p', {}, c.plain), h('q', {}, f.matched), h('p', {}, f.excerpt), h('div', { class: 'tipline' }, '→ ' + (L()==='en'?f.tip:t('tip'))),
         canShow ? h('button', { onclick: () => send({ type: 'tl:focus', kind: 'clause', id: f.key }) }, t('showInText')) : null));
   }
   function fill(el, nodes, emptyText) {
@@ -72,12 +77,12 @@
     lastState = s;
     if (!s) {
       $('gauge').hidden = true; $('notice').hidden = false;
-      $('notice').textContent = 'TrustLens cannot run on this page (browser pages, the Web Store, or tabs opened before install — try reloading the tab). You can still use "Paste text".';
+      $('notice').textContent = t('unavailable');
       updateShare(); return;
     }
     $('gauge').hidden = false; $('notice').hidden = true;
     if (!s.active) {
-      setGauge(0, 'low', 'TrustLens is switched off for this site.');
+      setGauge(0, 'low', t('disabled'));
       fill($('domList'), [], '—'); fill($('polList'), [], '—');
       $('domCount').textContent = '0'; $('polCount').textContent = '0'; $('polSources').textContent = '';
       updateShare(); return;
@@ -89,14 +94,15 @@
     $('polCount').textContent = s.policy.findings.length;
     const src = $('polSources'); src.textContent = '';
     if (s.policy.status === 'loading') src.append(h('div', {}, t('reading')));
-    else src.append(h('div', {}, ({ unchecked: 'Policy unchecked', failed: 'Policy unavailable', partial: 'Policy unavailable in part', completed: 'Policy check completed' })[s.policy.status]));
+    else src.append(h('div', {}, t(s.policy.status))); // failed maps to Policy unavailable
     for (const x of s.policy.sources) {
-      src.append(h('div', {}, x.error ? '⚠ ' + x.label + ': ' + x.error
-        : '✓ ' + x.label + ' — ' + x.stats.words.toLocaleString() + ' words (~' + x.stats.readingMinutes + ' min), ' + x.score + '/100'));
+      const label=x.id==='page'?t('pageSource'):x.id==='consent'?t('consentSource'):x.label;
+      src.append(h('div',{},x.error?'⚠ '+label+' · '+t('failed'):
+        '✓ '+label+' · '+x.stats.words+' '+t('words')+' (~'+x.stats.readingMinutes+' '+t('minutes')+'), '+x.score+'/100'));
     }
     if (s.policy.sources.some((x) => !x.error)) src.append(h('div', { class: 'notice' }, t('caveat')));
     fill($('polList'), s.policy.findings.map((f) => clauseItem(f, f.sourceId === 'page')),
-      s.policy.status === 'completed' ? t('noPol') : s.policy.status !== 'unchecked' ? '' : 'On sign-up/checkout pages policies are read automatically; otherwise press "' + t('readPolicy') + '".');
+      s.policy.status === 'completed' ? t('noPol') : s.policy.status !== 'unchecked' ? '' : t('readPolicy'));
     updateShare();
   }
   async function refresh() { render(await send({ type: 'tl:getState' })); }
@@ -117,25 +123,16 @@
 
   // ---- complaint drafting (local only) ---------------------------------------------------------
   function buildComplaint(s) {
-    const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-    const lines = ['To,', 'The Officer, National Consumer Helpline / Concerned Authority', '',
-      'Subject: Complaint about deceptive design and unfair terms on ' + (s ? s.host : '[website/app]'), '',
-      'Respectfully,', '',
-      'On ' + date + ' I visited ' + (s ? s.url : '[link]') + ' and observed the following. They were detected with an automated tool (TrustLens) and I have checked them on the page myself.', ''];
-    if (s && s.domFindings.length) {
-      lines.push('A. Deceptive interface practices:');
-      const seen = new Set();
-      for (const f of s.domFindings) { const k = f.type + f.snippet; if (seen.has(k)) continue; seen.add(k); lines.push('  - ' + f.title + (f.snippet ? ': "' + f.snippet + '"' : '')); }
-      lines.push('');
+    function section(lang){
+      const tr=k=>I18n.t(lang,k);
+      const lines=[I18n.LANGS[lang],tr('request')+' — '+(s?.host||'…')];
+      if(s?.domFindings.length) lines.push(tr('domHeading'),...new Set(s.domFindings.map(f=>
+        '• '+I18n.domTitle(lang,f.type,f.title)+(f.snippet?' — '+f.snippet:''))));
+      if(s?.policy.findings.length) lines.push(tr('polHeading'),...s.policy.findings.slice(0,8).map(f=>
+        '• '+I18n.category(lang,f.category,f).label+' — '+f.excerpt));
+      return [...lines,tr('reply')].join('\n');
     }
-    if (s && s.policy.findings.length) {
-      lines.push('B. Terms / privacy clauses that appear unfair or risky:');
-      for (const f of s.policy.findings.slice(0, 8)) lines.push('  - ' + f.label + ': "' + f.excerpt + '"');
-      lines.push('');
-    }
-    lines.push('I request you to examine these practices under the applicable consumer-protection and data-protection rules (including the Guidelines for Prevention and Regulation of Dark Patterns, 2023) and take appropriate action.', '',
-      'Name: [your name]', 'Contact: [your phone / email]', 'Date: ' + date);
-    return lines.join('\n');
+    return L()==='en'?section('en'):section('en')+'\n\n'+section(L());
   }
   $('draft').addEventListener('click', () => { $('draftText').value = buildComplaint(lastState); $('draftBox').hidden = false; });
   $('copyDraft').addEventListener('click', async () => {
@@ -152,7 +149,7 @@
     out.append(h('div', { class: 'gauge', style: 'margin-top:10px' },
       h('div', { class: 'ring', style: '--p:' + r.score + ';--c:' + GRADE[r.grade.key] }, h('b', {}, r.score)),
       h('div', {}, h('div', { class: 'grade', style: 'color:' + GRADE[r.grade.key] }, I18n.grade(L(), r.grade.key)),
-        h('div', { class: 'sub' }, r.stats.words.toLocaleString() + ' words • ' + r.findings.length))));
+        h('div', { class: 'sub' }, r.stats.words.toLocaleString() + ' '+t('words')+' • ' + r.findings.length))));
     const list = h('div');
     r.findings.forEach((f) => list.append(clauseItem(f, false)));
     out.append(h('div', { class: 'notice' }, t('caveat')), h('h3', {}, t('polHeading')), r.findings.length ? list : h('div', { class: 'empty' }, t('noPol')));
@@ -191,7 +188,7 @@
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     tabId = tab ? tab.id : null;
     try { host = new URL(tab.url).hostname; } catch (e) { host = ''; }
-    $('host').textContent = host || 'this tab';
+    $('host').textContent = host || t('tabPage');
     $('siteOn').checked = !(settings.disabledHosts || []).includes(host);
 
     bindSetting('optEnabled', 'enabled'); bindSetting('optHighlights', 'highlights');

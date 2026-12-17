@@ -14,22 +14,64 @@ function isPrivateHost(h) {
   return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
 }
 
+let pdfQueue=Promise.resolve();
+function parsePdf(data){
+  const run=async()=>{
+    let timer;
+    try{
+      if(!await chrome.offscreen.hasDocument())await chrome.offscreen.createDocument({
+        url:'src/pdf/reader.html',reasons:['WORKERS'],justification:'Read policy text with a local PDF worker'
+      });
+      let raw='';
+      for(let i=0;i<data.length;i+=16384)raw+=String.fromCharCode(...data.subarray(i,i+16384));
+      const result=await Promise.race([chrome.runtime.sendMessage({type:'tl:pdf',bytes:btoa(raw)}),
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error()),15000);})]);
+      if(result?.ok)return result;
+    }catch{}finally{
+      clearTimeout(timer);
+      if(chrome.offscreen)await chrome.offscreen.closeDocument().catch(()=>{});
+    }
+    return {ok:false,error:'Policy unavailable'};
+  };
+  pdfQueue=pdfQueue.then(run,run);
+  return pdfQueue;
+}
+
 async function fetchText(url, pageUrl) {
   let u, p;
   try { u = new URL(url); p = new URL(pageUrl); } catch (e) { return { ok: false, error: 'Bad URL' }; }
   if (!/^https?:$/.test(u.protocol)) return { ok: false, error: 'Unsupported link type' };
   // Never let a page make us probe someone's private network.
   if (isPrivateHost(u.hostname) && u.hostname !== p.hostname) return { ok: false, error: 'Blocked: private address' };
+  const unavailable = { ok: false, error: 'Policy unavailable' };
+
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 12000);
   try {
     const res = await fetch(u.href, { credentials: 'omit', redirect: 'follow', signal: ctl.signal, referrerPolicy: 'no-referrer', cache: 'no-store' });
     if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
     const type = res.headers.get('content-type') || '';
-    if (!/html|text\/plain|xml/i.test(type)) return { ok: false, error: 'Not an HTML page (' + (type.split(';')[0] || 'unknown') + ')' };
+    const pdf=/application\/pdf/i.test(type)||/\.pdf$/i.test(u.pathname);
+    if (!pdf && !/html|text\/plain|xml/i.test(type)) return { ok: false, error: 'Not an HTML page (' + (type.split(';')[0] || 'unknown') + ')' };
     const len = Number(res.headers.get('content-length') || 0);
-    if (len > MAX_BYTES) return { ok: false, error: 'Document too large' };
-    const text = (await res.text()).slice(0, MAX_BYTES);
+    if (len > MAX_BYTES) return unavailable;
+    const reader = res.body?.getReader();
+    if (!reader) return unavailable;
+    const decoder = new TextDecoder();
+    const chunks=[]; let size = 0;
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BYTES) { await reader.cancel(); return unavailable; }
+      chunks.push(value);
+    }
+    const bytes=new Uint8Array(size);
+    let offset=0;
+    for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+    if(pdf)return parsePdf(bytes);
+    const text=decoder.decode(bytes);
+    if (text.slice(0,1024).includes('%PDF-')) return unavailable;
     return { ok: true, text };
   } catch (e) {
     return { ok: false, error: e.name === 'AbortError' ? 'Timed out' : 'Could not fetch' };

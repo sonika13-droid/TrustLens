@@ -94,3 +94,17 @@ test('low-confidence OCR cannot display a clean result even for long plausible t
  assert.equal($('textarea').value,'');
  assert.equal($('.results').textContent,'');
 });
+
+test('unsupported or unreadable wording cannot produce a clean result',async t=>{
+ const {w,$}=await page(t,'check');
+ for(const s of ['ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತ','आपके खाते से राशि ली जाएगी','xxxxxxxxxxxxxxxxxx','El precio se renueva cada mes']){
+   $('textarea').value=s;
+   $('.summary-only button.btn').click();
+   assert.match($('.results').textContent,/English only/);
+ }
+});
+test('OCR prepares images in a worker and reports progress',()=>{
+ assert.ok(read('web/ocr.js').includes('new OffscreenCanvas'));
+ assert.ok(read('web/ocr.js').includes('new Worker'));
+ assert.ok(read('web/ocr.js').includes('logger'));
+});

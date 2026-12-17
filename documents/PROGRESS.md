@@ -21,3 +21,16 @@ Money and Spot tricks added in web/simulators.js, also bundled offline. Five new
 Verification: 68/68 tests and both Chrome suites passed. Community edition includes the offline file, cards and self-guided instructions only.
 
 Accessible edition · TrustLens web app and standalone HTML now include local pinned English OCR, optional local speech, senior/contrast/text controls, TF-IDF logistic and SVM suggestions, per-topic printable learning plan. Hosted PWA cached offline. Both standalone and PWA passed clear, blank and noise OCR tests, Chrome reported no installability errors. See guides/ACCESSIBLE-EDITION.md and research/ML-NOTES.md. Human voice, phone installation, language and independent evaluation remain pending.
+
+## 17 Dec review
+1. Cache hash generated for npm and Vercel builds. Cleanup already existed. Red 1, green 77/77. Regression P 1 R .63 F1 .77. No deployment.
+2. Localized popup and bilingual complaint drafts. Hindi and Kannada pending native review. 78 passed, 0 failed. Regression P 1.00 R 0.63.
+3. Settings show local voices and installation guidance. Simulated voice refresh passed. 79 passed, 0 failed, P 1.00 R 0.63. Device verification pending.
+4. Worker decoding and progress added. Recognition already ran in a worker. Guard for unsupported scripts and unclear text is heuristic. 81 passed, 0 failed. P 1.00 R 0.63. English OCR only pending language approval. Chrome checks underway.
+4 update. English-only per decision. Localized failures and English-only scope notice. Clear, blank, noise, Hindi, Kannada and mixed lines exercised in Chrome standalone and cached. Heuristics may miss mixed text within a line.
+5. npm bulk advisory lookup returned {} for pdfjs-dist 5.4.624 before install. Bundled parser and worker 1,502,747 bytes plus license. Chrome fee table passed, scanned, mixed pages, 11 pages, oversize and corrupt rejected. 82 tests passed, 0 failed. P 1.00 R 0.63. PDF support requires chrome.offscreen.hasDocument, older browsers fail closed.
+6. Four public dev probes with dates and null annotations. Both continuation misses and one false alarm fixed. 83 passed, 0 failed. Frozen set unchanged P 1.00 R 0.63. See research/POLICY-REGRESSION.md.
+7. Neon PostgreSQL deferred by request. Local file SQLite persists on durable disk, hosted API defaults to temporary storage. Reporting defaults off. No credentials used or added. No code changes.
+8. Checked ignored ZIPs and repository references. All contain older offline builds. Two contain the college diary. See guides/RELEASES.md. No upload, deletion or Git history changes.
+9. Added five intended SDG contributions and optional anonymous skills and access measures in guides/SDG.md with links from the document index and Review II. 84 passed, 0 failed. P 1.00 R 0.63 F1 0.77. No pilot outcomes.
+Final local checks on Node 24.17.0. Chrome extension and web E2E passed. Chrome cache upgrade replaced stale app.js, access.js and i18n.js offline and preserved an unrelated cache. OCR exercised 12 cases across file and cached app. Chrome cleanup printed already-exited process warnings. No deployment. Native review and physical device checks remain.

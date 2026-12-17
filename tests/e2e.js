@@ -9,7 +9,12 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const ROOT = path.join(__dirname, '..');
 const shot = process.argv[2];
 
+const pdfs=new Map();
 const server = http.createServer((req, res) => {
+  if(pdfs.has(req.url)){
+    res.writeHead(200,{'content-type':'application/pdf'});
+    return res.end(pdfs.get(req.url));
+  }
   if (req.url === '/checkout' || req.url === '/practice') {
     res.writeHead(200,{'content-type':'text/html'});
     return res.end(req.url === '/checkout'
@@ -32,6 +37,21 @@ const server = http.createServer((req, res) => {
   });
   const sw = await browser.waitForTarget((t) => t.type() === 'service_worker' && t.url().includes('background.js'), { timeout: 15000 });
   const worker = await sw.worker();
+  const fixture=await browser.newPage();
+  const table='<h1>Key Fact Statement</h1><table><tr><th>Processing fee</th><td>INR 450</td></tr><tr><th>Schedule</th><td>Your plan is billed monthly until you cancel.</td></tr></table>';
+  const scan='<canvas width="550" height="80"></canvas><script>document.querySelector("canvas").getContext("2d").fillText("Fee 450",15,40)</script>';
+  for(const [name,html] of Object.entries({fee:table,scan,partial:table+'<div style="break-before:page">'+scan+'</div>',many:('<div style="break-after:page">'+table+'</div>').repeat(11)})){
+    await fixture.setContent(html);pdfs.set('/'+name+'.pdf',Buffer.from(await fixture.pdf()));
+  }
+  pdfs.set('/large.pdf',Buffer.alloc(3*1024*1024+1));
+  pdfs.set('/broken.pdf',Buffer.from('%PDF-1.7 corrupt'));
+  await fixture.close();
+  for(const key of pdfs.keys()){
+    const answer=await worker.evaluate(url=>fetchText(url,url),base+key);
+    console.log(key,answer.ok,answer.error);
+    if(key==='/fee.pdf')require('node:assert/strict').match(answer.text||'',/Processing fee\s+INR 450/i);
+    else require('node:assert/strict').deepEqual(answer,{ok:false,error:'Policy unavailable'});
+  }
   const page = await browser.newPage();
   await page.goto(base + '/loan-app.html', { waitUntil: 'load' });
   await new Promise((r) => setTimeout(r, 6500)); // let timer checks + policy fetch settle
