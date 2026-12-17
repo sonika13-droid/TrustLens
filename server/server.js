@@ -39,6 +39,10 @@ function createApp(opts = {}) {
     webDir: path.join(__dirname, '..', 'web'),
     srcDir: path.join(__dirname, '..', 'src'),
   };
+  for(const key of ['kAnon','rateLimit']){
+    if(!Number.isSafeInteger(cfg[key])||cfg[key]<1)throw Error(key+' must be a positive integer');
+  }
+  if(opts.kAnon==null&&cfg.kAnon<3)throw Error('K_ANON must be at least 3');
   if (cfg.dbPath !== ':memory:') fs.mkdirSync(path.dirname(cfg.dbPath), { recursive: true });
   const db = new DatabaseSync(cfg.dbPath);
   db.exec(`CREATE TABLE IF NOT EXISTS reports(
@@ -59,15 +63,23 @@ function createApp(opts = {}) {
 
   const salt = crypto.randomBytes(16);
   const buckets = new Map(); // hash(ip) -> {n, reset}
-  function limited(req) {
+  function limited(req,scope='submission') {
     let ip = req.socket.remoteAddress || '';
     if (cfg.trustProxy && req.headers['x-forwarded-for']) ip = String(req.headers['x-forwarded-for']).split(',')[0].trim();
-    const key = crypto.createHash('sha256').update(salt).update(ip).digest('hex');
+    const key = scope+':'+crypto.createHash('sha256').update(salt).update(ip).digest('hex');
     const now = Date.now();
-    let b = buckets.get(key);
-    if (!b || b.reset < now) { b = { n: 0, reset: now + 3600e3 }; buckets.set(key, b); }
-    if (buckets.size > 50000) for (const [k, v] of buckets) if (v.reset < now) buckets.delete(k);
-    return ++b.n > cfg.rateLimit;
+    // Fixed windows expire in insertion order. Keep memory bounded under churn.
+    for(const [id,entry] of buckets){
+      if(entry.reset>now)break;
+      buckets.delete(id);
+    }
+    let b=buckets.get(key);
+    if(!b){
+      if(buckets.size>=50000)return true;
+      b={n:0,reset:now+3600e3};
+      buckets.set(key,b);
+    }
+    return ++b.n>cfg.rateLimit;
   }
 
   // ---------- helpers
@@ -127,8 +139,10 @@ function createApp(opts = {}) {
   }
 
   function isAdmin(req) {
-    const auth = String(req.headers.authorization || '').replace(/^Bearer /, '');
-    return !!cfg.adminToken && auth.length === cfg.adminToken.length && crypto.timingSafeEqual(Buffer.from(auth), Buffer.from(cfg.adminToken));
+    const match=/^Bearer ([^\s]+)$/i.exec(req.headers.authorization||'');
+    if(!match||!cfg.adminToken)return false;
+    const supplied=Buffer.from(match[1]), expected=Buffer.from(cfg.adminToken);
+    return supplied.length===expected.length && crypto.timingSafeEqual(supplied,expected);
   }
   function validateDispute(b) {
     if (!b || typeof b !== 'object' || Array.isArray(b)) return 'body must be an object';
@@ -160,13 +174,15 @@ function createApp(opts = {}) {
   }
   function stats() {
     if (!cfg.reporting) return {totalReports:0,publishedSites:0,patterns:[],policyRisks:[],kAnonymity:cfg.kAnon};
-    const total = db.prepare('SELECT COUNT(*) n FROM reports').get().n;
-    const hosts = db.prepare('SELECT COUNT(*) n FROM (SELECT host FROM reviewed_reports GROUP BY host HAVING COUNT(*) >= ?)').get(cfg.kAnon).n;
-    const pending = db.prepare('SELECT COUNT(DISTINCT host) n FROM reports').get().n - hosts;
-    const pat = db.prepare('SELECT j.key AS k, COUNT(*) AS n FROM reports, json_each(reports.patterns) j GROUP BY j.key ORDER BY n DESC').all();
-    const cat = db.prepare('SELECT j.value AS k, COUNT(*) AS n FROM reports, json_each(reports.categories) j GROUP BY j.value ORDER BY n DESC').all();
-    const days = db.prepare("SELECT day, COUNT(*) AS n FROM reports WHERE day >= date('now','-29 day') GROUP BY day ORDER BY day").all();
-    return { totalReports: total, publishedSites: hosts, sitesAwaitingMoreReports: pending, kAnonymity: cfg.kAnon,
+    const published=`WITH public_rows AS (
+      SELECT * FROM reviewed_reports WHERE host IN
+      (SELECT host FROM reviewed_reports GROUP BY host HAVING COUNT(*) >= ?)
+    ) `;
+    const totals=db.prepare(published+'SELECT COUNT(*) total, COUNT(DISTINCT host) hosts FROM public_rows').get(cfg.kAnon);
+    const pat=db.prepare(published+'SELECT j.key AS k, COUNT(*) AS n FROM public_rows, json_each(public_rows.patterns) j GROUP BY j.key ORDER BY n DESC').all(cfg.kAnon);
+    const cat=db.prepare(published+'SELECT j.value AS k, COUNT(*) AS n FROM public_rows, json_each(public_rows.categories) j GROUP BY j.value ORDER BY n DESC').all(cfg.kAnon);
+    const days=db.prepare(published+"SELECT day, COUNT(*) AS n FROM public_rows WHERE day >= date('now','-29 day') GROUP BY day ORDER BY day").all(cfg.kAnon);
+    return {totalReports:totals.total,publishedSites:totals.hosts,kAnonymity:cfg.kAnon,
       patterns: pat.map((r) => ({ type: r.k, label: DOM_PATTERNS[r.k]?.label || r.k, reports: r.n })),
       policyRisks: cat.map((r) => ({ category: r.k, label: POLICY_CATEGORIES[r.k] || r.k, reports: r.n })),
       last30Days: days };
@@ -195,6 +211,10 @@ function createApp(opts = {}) {
       const p = url.pathname;
       if (req.method === 'OPTIONS') { res.writeHead(204, baseHeaders()); return res.end(); }
 
+      if(p.startsWith('/api/admin/')&&!isAdmin(req)){
+        if(limited(req,'admin'))return json(res,429,{error:'Too many attempts'},{'retry-after':'3600'});
+        return json(res,401,{error:'unauthorized'});
+      }
       if (p === '/api/health') return json(res, 200, { ok: true });
       if (p === '/api/patterns' && req.method === 'GET')
         return json(res, 200, { domPatterns: DOM_PATTERNS, policyCategories: POLICY_CATEGORIES, disclaimer: 'Guideline mappings are approximate and informational, not legal advice.' });
@@ -207,7 +227,6 @@ function createApp(opts = {}) {
       if (!cfg.reporting && ['/api/reports','/api/disputes'].includes(p))
         return json(res, 403, {error:'Reporting disabled for the pilot'});
       if ((m = /^\/api\/admin\/sites\/([^/]+)\/approve$/.exec(p)) && req.method === 'POST') {
-        if (!isAdmin(req)) return json(res,401,{error:'unauthorized'});
         if (!cfg.reporting) return json(res,403,{error:'Pilot'});
         const host = normHost(m[1]);
         let reason;
@@ -250,16 +269,13 @@ function createApp(opts = {}) {
         return json(res, 201, { ok: true, message: 'Your review request has been recorded. A maintainer will look at it.' });
       }
       if (p === '/api/admin/disputes' && req.method === 'GET') {
-        if (!isAdmin(req)) return json(res, 401, { error: 'unauthorized' });
         return json(res, 200, { disputes: db.prepare("SELECT id, host, day, message, contact, status FROM disputes ORDER BY status = 'open' DESC, id DESC LIMIT 200").all() });
       }
       if ((m = /^\/api\/admin\/disputes\/(\d+)\/resolve$/.exec(p)) && req.method === 'POST') {
-        if (!isAdmin(req)) return json(res, 401, { error: 'unauthorized' });
         const r = db.prepare("UPDATE disputes SET status='resolved' WHERE id=?").run(Number(m[1]));
         return json(res, Number(r.changes) ? 200 : 404, { updated: Number(r.changes) });
       }
       if ((m = /^\/api\/admin\/sites\/([^/]+)$/.exec(p)) && req.method === 'DELETE') {
-        if (!isAdmin(req)) return json(res, 401, { error: 'unauthorized' });
         const host = normHost(decodeURIComponent(m[1]));
         if (!host) return json(res, 400, { error: 'invalid host' });
         const r = db.prepare('DELETE FROM reports WHERE host=?').run(host);

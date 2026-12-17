@@ -64,3 +64,5 @@ Offline reliability. API outage blocked installation before the fix. Static less
 Detection. Two public Shopify billing excerpts and negation checks failed before implementation and now pass. Added publisher exclusion. 103 tests passed. Regression P 1.00 R 0.63 unchanged. No new human labels or accuracy claim.
 
 Multilingual guidance. Added 15 category-specific actions in Hindi and Kannada across web, extension and popup, plus offline status translations. 104 tests passed, P 1.00 R 0.63. Offline DOM check confirmed both languages for recurring payments and installation. Pending native review. English detection and OCR unchanged.
+
+Server. Public aggregates limited to current reviews. Validated thresholds, strict Bearer format and bounded rate buckets. Three failing checks fixed. 108 passed, 0 failed. P 1.00 R 0.63 F1 0.77. Web, extension, cache, share and offline OCR Chrome checks passed. Reporting disabled. Shared rate limiting, independent labels, native review and device tests pending. Production and local APK and ZIPs correspond to main 9c9bf53. Follow-up commits await review.

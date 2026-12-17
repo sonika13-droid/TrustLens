@@ -153,3 +153,45 @@ test('publication requires authenticated dated review of current submissions',as
 function approve(base,host=good().host,reason='Reviewed fictional example',token='secret-token'){
   return fetch(base+'/api/admin/sites/'+host+'/approve',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({reason})});
 }
+
+test('aggregate statistics include only currently reviewed submissions',async()=>{
+ const {app,post,get,base}=await boot();
+ try{
+  const stats=async()=> (await get('/api/stats')).json();
+  for(let i=0;i<3;i++)await post(good());
+  const before=await stats();
+  assert.equal(before.totalReports,0);
+  assert.deepEqual(before.patterns,[]);assert.deepEqual(before.policyRisks,[]);assert.deepEqual(before.last30Days,[]);
+  await approve(base);
+  assert.equal((await stats()).totalReports,3);
+  await post(good());
+  assert.equal((await stats()).totalReports,0);
+ }finally{app.close()}
+});
+test('invalid limits fail closed before opening storage',()=>{
+ for(const options of [{kAnon:0},{kAnon:1.5},{rateLimit:NaN},{rateLimit:-1}]){
+  assert.throws(()=>createApp({dbPath:':memory:',...options}),/positive integer/);
+ }
+});
+test('admin access requires bearer format and limits repeated failures separately',async()=>{
+ const {app,base,post}=await boot({rateLimit:2});
+ try{
+  const auth=authorization=>fetch(base+'/api/admin/disputes',{headers:{authorization}});
+  assert.equal((await auth(app.cfg.adminToken)).status,401);
+  assert.equal((await auth('Bearer invalid')).status,401);
+  assert.equal((await auth('Bearer invalid')).status,429);
+  assert.equal((await post(good())).status,201);
+  assert.equal((await auth('Bearer '+app.cfg.adminToken)).status,200);
+ }finally{app.close()}
+});
+
+test('configured submission minimum cannot be lowered below three through environment',()=>{
+ const previous=process.env.K_ANON;
+ try{
+  process.env.K_ANON='2';
+  assert.throws(()=>createApp({dbPath:':memory:'}),/at least 3/);
+ }finally{
+  if(previous===undefined)delete process.env.K_ANON;
+  else process.env.K_ANON=previous;
+ }
+});

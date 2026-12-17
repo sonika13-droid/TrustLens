@@ -154,3 +154,9 @@ From the repository root on Windows, run node tools/offline.js and then ./androi
 Use a dedicated test device with current Android System WebView. The app is a share destination only. With a test build installed, select fictional English text or one screenshot in another app, then Share → TrustLens. Text is editable and the screenshot reader uses the offline English OCR bundle. Use the web app for regular upload and paste. The local receiver supports up to 50,000 characters or one PNG, JPEG or WebP up to 8 MiB. No Android internet or broad storage permission is requested.
 
 Pending device checks include share-sheet discovery, text and PNG/JPEG/WebP forwarding in airplane mode, missing URI access, oversized input, cropped or mixed-language OCR, TalkBack, low-memory startup and actual time to a decision. A desktop browser test of the input bridge alone cannot certify Android behavior.
+
+### Community server safeguards
+
+Reporting stays disabled by default. The minimum configured submission count is three. This counts submissions only and gives no assurance of anonymity or independent authorship. Raising the threshold alone would not prevent duplicates. Publication still requires a dated human decision with a reason. Public totals, pattern counts and daily history use only currently approved groups. A new submission removes that group from public results until reviewed again.
+
+Rate limits apply per running process, with separate windows for invalid administrator requests and public submissions. Memory is capped at 50,000 active buckets. These controls do not provide a shared quota across serverless instances. Require trusted proxy configuration and a deployment-level shared limiter before enabling public submissions. Keep secrets outside the repository. Administrator routes require a Bearer authorization header.
