@@ -1,11 +1,12 @@
 // Decode the bundled runtime only on demand. Pixels never go to an API.
 window.TrustLensOCR=(()=>{
-  async function prepare({data:{file,assets}}){
+  async function prepare({data:{file,assets,language}}){
     try{
       const bitmap=await createImageBitmap(file);
       const {width:w,height:h}=bitmap;
       if(w*h>16000000||Math.min(w,h)<24)throw Error();
-      const scale=Math.min(2,3000/Math.max(w,h));
+      // Preserve Kannada glyphs at native resolution when the input is already large.
+      const scale=Math.min(language==='kan'&&w>=1000?1:2,3000/Math.max(w,h));
       const canvas=new OffscreenCanvas(Math.round(w*scale),Math.round(h*scale));
       const ctx=canvas.getContext('2d');
       ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -16,7 +17,7 @@ window.TrustLensOCR=(()=>{
       postMessage({image:new Uint8Array(image),main,runtime},[image,main.buffer,runtime.buffer]);
     }catch{postMessage(null);}
   }
-  async function decode(file,assets){
+  async function decode(file,assets,language){
     const src=url(['self.onmessage=',prepare.toString()]);
     let thread,timer;
     try{
@@ -25,7 +26,7 @@ window.TrustLensOCR=(()=>{
         timer=setTimeout(()=>reject(Error('Decode timeout')),20000);
         thread.onerror=reject;
         thread.onmessage=e=>e.data?resolve(e.data):reject(Error('Decode failed'));
-        thread.postMessage({file,assets:{main:assets.main,worker:assets.worker}});
+        thread.postMessage({file,language,assets:{main:assets.main,worker:assets.worker}});
       });
     }finally{clearTimeout(timer);thread?.terminate();URL.revokeObjectURL(src);}
   }
@@ -62,7 +63,7 @@ window.TrustLensOCR=(()=>{
     const model=language==='eng'?assets.lang:assets[language];
     if(!model)throw Error('Missing local OCR data');
     const {image,main,runtime}=typeof Worker==='undefined' && window.Tesseract
-      ? {image:file} : await decode(file,assets);
+      ? {image:file} : await decode(file,assets,language);
     progress(15);
     await (loaded ||= engine(main).catch(e=>{loaded=null;throw e;}));
     // Tesseract expects a language URL. Supply its Response in the isolated worker.
@@ -86,6 +87,7 @@ window.TrustLensOCR=(()=>{
           lines.get(key).push({word:cols[11].trim(),confidence:Number(cols[10])});
         }
         const good=[];
+        const script=language==='hin'?/\p{Script=Devanagari}/gu:/\p{Script=Kannada}/gu;
         for(const line of lines.values()){
           const s=line.map(t=>t.word).join(' ');
           const confidence=line.reduce((n,t)=>n+t.confidence,0)/line.length;
@@ -93,11 +95,11 @@ window.TrustLensOCR=(()=>{
           if(language==='eng'){
             if(/\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) &&
                (s.match(/[a-z]{2,}/gi)||[]).length>=3)good.push(s);
-          }else{
-            const script=language==='hin'?/\p{Script=Devanagari}/gu:/\p{Script=Kannada}/gu;
-            if((s.match(script)||[]).length>=6 && s.split(/\s+/).length>=2)good.push(s);
-          }
+          }else if(s.match(script))good.push(s);
         }
+        // Validate the combined passage so wrapping does not discard a short final word.
+        if(language!=='eng' && ((good.join(' ').match(script)||[]).length<6 ||
+          good.join(' ').split(/\s+/).length<2))throw Error('Unreliable');
         if(!good.length||good.join(' ').length<12)throw Error('Unreliable');
         return good.join('\n');
       };

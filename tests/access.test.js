@@ -133,7 +133,7 @@ test('Indic OCR selects local data, permits review and never claims an English s
  w.Tesseract={createWorker:async code=>{
    language=code;
    return {setParameters:async()=>{},terminate:async()=>{},recognize:async()=>({data:{
-    tsv:words.split(' ').map((s,i)=>[5,1,1,1,1,i,0,0,20,20,confidence,s].join('\t')).join('\n')
+    tsv:words.split(' ').map((s,i)=>[5,1,1,1,s==='ಪಾವತಿ'?2:1,i,0,0,20,20,confidence,s].join('\t')).join('\n')
    }})};
  }};
  Object.assign(w.TrustLensOCRAssets,{hin:'test',kan:'test'});
@@ -149,6 +149,11 @@ test('Indic OCR selects local data, permits review and never claims an English s
    $('.summary-only button.btn').click();
    assert.doesNotMatch($('.results').textContent,/No warning found/);
    assert.ok(!$('.finding'));
+   if(code==='kan'){
+     words='ಪ್ರತಿ ತಿಂಗಳು 249 ರೂಪಾಯಿ ಪಾವತಿ';
+     await $('#photo').onchange();
+     assert.equal($('#policy-text').value,'ಪ್ರತಿ ತಿಂಗಳು 249 ರೂಪಾಯಿ\nಪಾವತಿ');
+   }
    confidence=25;await $('#photo').onchange();
    assert.match($('#ocr-status').textContent,/Could not read screenshot/);
    assert.equal($('#policy-text').value,'');
@@ -159,6 +164,11 @@ test('Indic OCR selects local data, permits review and never claims an English s
 test('OCR choices mirror the installed models on hosted and standalone pages',async t=>{
  const {w,$}=await page(t,'check');
  const bundled=!!(w.TrustLensOCRAssets.hin&&w.TrustLensOCRAssets.kan);
+ assert.ok(bundled,'Both local models must ship');
+ for(const code of ['hin','kan']){
+   assert.equal(require('../package.json').dependencies['@tesseract.js-data/'+code],'1.0.0');
+   assert.ok(w.TrustLensOCRAssets[code].startsWith('H4sI'));
+ }
  assert.equal($('#ocr-language').parentElement.hidden,!bundled);
  assert.equal(read('web/index.html').includes('data-indic-ocr="true"'),bundled);
  assert.match(read('web/styles.css'),/\.capture label\[hidden\]/);

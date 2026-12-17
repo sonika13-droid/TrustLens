@@ -76,9 +76,10 @@ const {pathToFileURL}=require('node:url');
           assert.equal(await page.$eval('textarea',e=>e.value),'');
         }
       }
-      // Additional real model checks run only when the optional data ships.
+      // Exercise the shipped models on offline Chrome screenshots as well as canvas images.
       const indic=await page.evaluate(()=>document.documentElement.dataset.indicOcr==='true');
       assert.equal(await page.$eval('#ocr-language',e=>e.parentElement.hidden),!indic);
+      assert.ok(indic);
       if(indic){
         for(const [code,line,word] of [
           ['hin','आपके खाते से हर महीने पैसे काटे जाएंगे','खाते'],
@@ -100,7 +101,26 @@ const {pathToFileURL}=require('node:url');
           await page.click('.summary-only button.btn');
           assert.match(await page.$eval('.results',el=>el.textContent),/English only/);
           assert.equal((await page.$$('.finding')).length,0);
-          console.log(standalone?'File':'Cached PWA',code,'script and review check passed');
+          const checkout=await browser.newPage();
+          await checkout.setOfflineMode(true);
+          await checkout.setViewport({width:390,height:210,deviceScaleFactor:3});
+          const copy=code==='hin'?'हर महीने 249 रुपये काटे जाएंगे':'ಪ್ರತಿ ತಿಂಗಳು 249 ರೂಪಾಯಿ ಪಾವತಿ';
+          await checkout.setContent('<style>body{background:#edf3fa;padding:12px}article{background:white;color:#172439;border-radius:12px;padding:16px;font:21px/1.8 sans-serif}button{font:18px sans-serif;background:#174d78;color:white;padding:10px 20px;border:none;border-radius:8px}</style><article><div>'+copy+'</div><button>'+(code==='hin'?'आगे बढ़ें':'ಮುಂದುವರಿಸಿ')+'</button></article>');
+          const png=await checkout.screenshot({encoding:'base64'});
+          await checkout.close();
+          await page.evaluate(data=>{
+            const dt=new DataTransfer();
+            dt.items.add(new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'checkout.png',{type:'image/png'}));
+            const input=document.querySelector('#photo');input.files=dt.files;
+            input.dispatchEvent(new Event('change'));
+          },png);
+          await page.waitForFunction(()=>!document.querySelector('textarea').disabled,{timeout:85000});
+          const result=await page.$eval('textarea',el=>el.value);
+          console.log(standalone?'File':'Cached PWA',code,JSON.stringify(result));
+          assert.ok(result.includes(code==='hin'?'हर महीने':'ಪ್ರತಿ ತಿಂಗಳು'));
+          assert.match(result,/\b249\b/);
+          assert.ok(result.replace(/\s+/g,' ').includes(copy));
+          assert.match(await page.$eval('#ocr-status',el=>el.textContent),/No warning check was run/);
         }
       }
       assert.deepEqual(requests,[]);
