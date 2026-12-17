@@ -6,7 +6,7 @@ const file=p=>path.join(__dirname,'..',p);
 const read=p=>fs.readFileSync(file(p),'utf8');
 function build(){
   const data={
-    '/api/patterns':{domPatterns:DOM_PATTERNS,policyCategories:POLICY_CATEGORIES,
+    '/patterns.json':{domPatterns:DOM_PATTERNS,policyCategories:POLICY_CATEGORIES,
       disclaimer:'Pattern names are approximate educational descriptions.'},
     '/ml-results.json':JSON.parse(read('web/ml-results.json')),
     '/results.json':JSON.parse(read('web/results.json'))

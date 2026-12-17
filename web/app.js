@@ -35,7 +35,7 @@
   const api = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const badge = s=>h('span',{},String(s));
   let patternsCache = null;
-  const patterns = () => (patternsCache ||= api('/api/patterns'));
+  const patterns = () => (patternsCache ||= api('/patterns.json'));
 
   // ------------------------------------------------------------------ pages
   async function home(){
