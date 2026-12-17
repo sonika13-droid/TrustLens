@@ -203,6 +203,22 @@ body.contrast .hero .lead{color:white}
   #assessment .topic{break-inside:avoid;padding:4px 12px;margin:8px 0}
   body,body.senior,body.contrast{--bg:white;--card:white;--fg:black;--mut:black;--brand:black;--line:#888;background:white;color:black;font-size:12pt}
 }
+
+/* Decision first, with full wording available on demand. */
+.summary-only .results{scroll-margin-top:6rem;overflow-wrap:anywhere}
+.results .answer{background:var(--card);color:var(--fg);padding:1rem;border:1px solid var(--line);border-radius:18px}
+.results .answer h2,.results .finding h3{margin:0;line-height:1.25}
+.results .answer p{font-size:1rem;color:var(--mut)}
+.results .next-step{display:block;border-inline-start:4px solid var(--brand);padding:.8rem;background:var(--bg);line-height:1.5}
+.results .evidence summary{cursor:pointer;padding:1rem 0;font-weight:700}
+@media(max-width:540px){
+ .summary-only .btn,.welcome .hero .btn{width:100%;min-height:48px;justify-content:center}
+ .summary-only textarea{font-size:1rem;min-height:7rem;height:18vh}
+ .summary-only .capture{padding:12px}
+ .summary-only .capture p{font-size:.94rem}
+ .results .finding{padding:.85rem}
+ .results .finding blockquote{margin-inline:0}
+}
 </style>
 </head>
 <body>
@@ -2041,8 +2057,7 @@ window.TrustLensOCR=(()=>{
   }
   const offline={"/api/patterns":{"domPatterns":{"urgency":{"label":"Pressure / urgency message","guideline":"False Urgency","sdg":[12,16],"text":"Wording that rushes you (\"hurry\", \"ends soon\") so you act before thinking or comparing."},"scarcity":{"label":"Scarcity claim","guideline":"False Urgency","sdg":[12],"text":"\"Only 2 left\" messages. Sometimes true, often a fixed message shown to everyone."},"social_pressure":{"label":"Social-pressure claim","guideline":"False Urgency","sdg":[12],"text":"\"27 people are viewing this\" — numbers that are frequently auto-generated."},"countdown":{"label":"Countdown timer","guideline":"False Urgency","sdg":[12],"text":"A ticking clock that adds pressure. Reload the page: if it resets, it is fake."},"fake_timer":{"label":"Fake timer","guideline":"False Urgency","sdg":[12,16],"text":"A timer that resets on reload or never moves — a deadline that does not exist."},"prechecked":{"label":"Pre-ticked box","guideline":"Basket Sneaking","sdg":[12,16],"text":"Insurance, donations, subscriptions or consent already ticked for you."},"bundled_consent":{"label":"Bundled consent","guideline":"Forced Action (closest)","sdg":[16],"text":"One tick agrees to terms AND marketing/data sharing. Consent should be separate and specific."},"confirmshaming":{"label":"Guilt-trip wording","guideline":"Confirm Shaming","sdg":[12,10],"text":"\"No thanks, I hate saving money\" — the decline option insults you."},"hidden_optout":{"label":"Hidden opt-out","guideline":"Interface Interference","sdg":[12,10],"text":"The \"no\" option is tiny, faint or faded so you miss it."},"lopsided_choice":{"label":"Lopsided choice","guideline":"Interface Interference","sdg":[12],"text":"A giant \"Yes\" button next to a small plain \"no\" link."},"cookie_no_reject":{"label":"Cookie banner without Reject","guideline":"Interface Interference","sdg":[16],"text":"Accepting takes one click; refusing is not offered up-front."},"fine_print":{"label":"Costs in tiny print","guideline":"Interface Interference / Drip Pricing (closest)","sdg":[12,10],"text":"Fees, renewal or cancellation terms shown in text too small or faint to notice."},"auto_debit":{"label":"Auto-debit / recurring charge","guideline":"Subscription Trap (closest)","sdg":[1,8],"text":"Repeated or automatic charges. Check the amount, frequency and how to stop it."},"trial_trap":{"label":"Free trial that turns paid","guideline":"Subscription Trap","sdg":[12,8],"text":"A \"free\" trial that silently becomes a paid plan."},"permission_request":{"label":"Asks for contacts / SMS / device access","guideline":"Not a CCPA pattern — see RBI digital-lending guidelines & DPDP Act 2023","sdg":[16,1,10],"text":"Contact lists, SMS and call logs are not needed for most services; loan apps have abused them to harass borrowers."}},"policyCategories":{"contact_access":"Reads your contacts, SMS or files","harassment_recovery":"Debt recovery through your contacts","data_sale":"Sells your personal data","auto_debit":"Auto-debit / recurring charges","high_cost":"Very high interest or fees","non_refundable":"Non-refundable / no-refund terms","data_sharing":"Shares your data with third parties","sensitive_data":"Sensitive data handling","perpetual_license":"Takes a permanent licence to your content","unilateral_changes":"Can change terms without telling you","cancellation_obstruction":"Hard to cancel or leave","arbitration_waiver":"Gives up your right to sue / class action","tracking_retention":"Tracking and long data retention","liability_waiver":"Company disclaims liability","consent_override":"\"Using this = you agree\""},"disclaimer":"Pattern names are approximate educational descriptions."},"/ml-results.json":{"train":129,"samples":30,"features":1576,"methods":[{"name":"Rule engine","tp":12,"fp":0,"tn":12,"fn":6,"abstentions":0,"f1":0.8},{"name":"TF-IDF logistic","tp":15,"fp":4,"tn":8,"fn":3,"abstentions":0,"f1":0.811},{"name":"Linear SVM","tp":16,"fp":5,"tn":7,"fn":2,"abstentions":0,"f1":0.821},{"name":"Rules or both models","tp":17,"fp":4,"tn":8,"fn":1,"abstentions":0,"f1":0.872}]},"/results.json":{"kind":"Regression only","samples":30,"benign":12,"node":"v24.17.0","platform":"win32","cpu":"13th Gen Intel(R) Core(TM) i5-13420H","datasetSHA256":"1036578176ebbb7aae3ad41cf6b9b6f5c13a2e1af9e9171dc97b64fa8de38c75","engineSHA256":"aec7b7a96b505509eca664fc3ae0166f7ff3fe71c78001265a8bb504e9b92afc","scriptSHA256":"7e02fc7fb2c77ff605300b2489f0dd4faa5e33cb0ca028bcdf87caa135a0b9b5","methods":[{"name":"Keywords","tp":10,"fp":6,"fn":9,"benignAlerts":5,"precision":0.625,"recall":0.5263,"f1":0.5714,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":1,"fp":0,"fn":0},"data_sale":{"tp":0,"fp":1,"fn":1},"auto_debit":{"tp":1,"fp":1,"fn":1},"high_cost":{"tp":1,"fp":1,"fn":0},"non_refundable":{"tp":0,"fp":1,"fn":2},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":1,"fp":0,"fn":0},"perpetual_license":{"tp":0,"fp":0,"fn":1},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":1,"fn":0},"liability_waiver":{"tp":0,"fp":1,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.00687},{"name":"Regex only","tp":11,"fp":1,"fn":8,"benignAlerts":1,"precision":0.9167,"recall":0.5789,"f1":0.7097,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":0,"fp":0,"fn":1},"data_sale":{"tp":0,"fp":1,"fn":1},"auto_debit":{"tp":2,"fp":0,"fn":0},"high_cost":{"tp":1,"fp":0,"fn":0},"non_refundable":{"tp":1,"fp":0,"fn":1},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":0,"fp":0,"fn":1},"perpetual_license":{"tp":1,"fp":0,"fn":0},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":0,"fn":0},"liability_waiver":{"tp":0,"fp":0,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.02129},{"name":"TrustLens","tp":12,"fp":0,"fn":7,"benignAlerts":0,"precision":1,"recall":0.6316,"f1":0.7742,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":1,"fp":0,"fn":0},"data_sale":{"tp":0,"fp":0,"fn":1},"auto_debit":{"tp":2,"fp":0,"fn":0},"high_cost":{"tp":1,"fp":0,"fn":0},"non_refundable":{"tp":1,"fp":0,"fn":1},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":0,"fp":0,"fn":1},"perpetual_license":{"tp":1,"fp":0,"fn":0},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":0,"fn":0},"liability_waiver":{"tp":0,"fp":0,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.0411}]}};
   const api=async p=>offline[p];
-  const gradeKey = (s) => (s >= 75 ? 'severe' : s >= 50 ? 'high' : s >= 25 ? 'moderate' : 'low');
-  const badge = (s) => h('span', { class: 'badge b-' + gradeKey(s), title: I18n.grade(lang, gradeKey(s)) }, String(s));
+  const badge = s=>h('span',{},String(s));
   let patternsCache = null;
   const patterns = () => (patternsCache ||= api('/api/patterns'));
 
@@ -2058,8 +2073,7 @@ window.TrustLensOCR=(()=>{
           h('p',{class:'lead'},t('Try a checkout, spot repeat payments and understand a loan. Learn at your pace, without spending a rupee.',
             'खरीदारी का अभ्यास करें, बार-बार लगने वाले शुल्क पहचानें और ऋण समझें। बिना एक भी रुपया खर्च किए अपनी गति से सीखें।',
             'ಖರೀದಿಯ ಅಭ್ಯಾಸ ಮಾಡಿ, ಮರುಕಳಿಸುವ ಪಾವತಿಗಳನ್ನು ಗುರುತಿಸಿ ಮತ್ತು ಸಾಲದ ವೆಚ್ಚ ತಿಳಿಯಿರಿ. ಒಂದು ರೂಪಾಯಿಯನ್ನೂ ಖರ್ಚು ಮಾಡದೆ ನಿಮ್ಮದೇ ವೇಗದಲ್ಲಿ ಕಲಿಯಿರಿ.')),
-          h('div',{class:'row'},h('a',{class:'btn',href:'#traps'},w('traps')+' →'),
-            h('a',{class:'btn ghost',href:'#check'},t('Check text or image','टेक्स्ट या चित्र जाँचें','ಪಠ್ಯ ಅಥವಾ ಚಿತ್ರ ಪರಿಶೀಲಿಸಿ')))),
+          h('div',{class:'row'},h('a',{class:'btn',href:'#check'},t('Check text or image','टेक्स्ट या चित्र जाँचें','ಪಠ್ಯ ಅಥವಾ ಚಿತ್ರ ಪರಿಶೀಲಿಸಿ')),h('a',{class:'btn ghost',href:'#traps'},w('traps')+' →'))),
         h('div',{class:'ticket'},h('small',{},t('PRACTICE RECEIPT','अभ्यास रसीद','ಅಭ್ಯಾಸದ ರಸೀದಿ')),
           h('p',{},t('Bag','बैग','ಚೀಲ'),h('b',{},'₹600')),
           h('p',{class:'cost'},t('✓ Extra cover','✓ अतिरिक्त कवर','✓ ಹೆಚ್ಚುವರಿ ಕವಚ'),h('b',{},'+ ₹90')),
@@ -2078,28 +2092,38 @@ window.TrustLensOCR=(()=>{
 
   function renderResult(r, into, text) {
     into.textContent = '';
-    into.append(h('div', { class: 'card' }, h('div', { class: 'row' }, badge(r.score), h('b', {}, I18n.grade(lang, r.grade.key)),
-      h('span', { class: 'muted' }, r.stats.words.toLocaleString() + tr(' words · ~', ' शब्द · ~', ' ಪದಗಳು · ~') + r.stats.readingMinutes + tr(' min read · ', ' मिनट पठन · ', ' ನಿಮಿಷ ಓದು · ') + r.findings.length + tr(' flagged', ' चिह्नित', ' ಗುರುತಿಸಲಾಗಿದೆ')))));
-    into.append(h('div', { class: 'note', role: 'note' }, I18n.t(lang, 'caveat')));
-    into.append(h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print a text-free summary','बिना टेक्स्ट वाला सारांश प्रिंट करें','ಪಠ್ಯರಹಿತ ಸಾರಾಂಶವನ್ನು ಮುದ್ರಿಸಿ')));
     const ml=window.TrustLensML?.predict(text);
-    if (!r.findings.length && !ml?.review) into.append(h('p', {}, I18n.t(lang, 'noPol')));
-    if(ml?.review) into.append(h('section',{class:'ml-signal'},
+    const top=r.findings[0];
+    const scope=tr('Only the English text you provided was checked. Other terms, layout and selected options were not checked.',
+      'केवल दिए गए अंग्रेज़ी टेक्स्ट की जाँच हुई। अन्य शर्तें, लेआउट और चुने विकल्प नहीं जाँचे गए।',
+      'ನೀವು ನೀಡಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.');
+    const action=top?(lang==='en'?top.tip:I18n.t(lang,'tip')):I18n.t(lang,'checkOwn');
+    into.append(h('header',{class:'answer'},
+      h('h2',{},top?I18n.t(lang,'hasWarnings'):ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
+      h('p',{},scope),h('strong',{class:'next-step'},action)));
+    const more=h('details',{class:'evidence'},h('summary',{},I18n.t(lang,'viewDetails')));
+    const seen=new Set();
+    for(const f of r.findings){
+      const c=I18n.category(lang,f.category,{label:f.label,plain:f.plain});
+      const reason=h('article',{class:'finding '+f.severity},h('h3',{},c.label),h('p',{},c.plain),
+        h('blockquote',{class:'private-source'},f.matched));
+      if(!seen.has(f.category)&&seen.size<3){into.append(reason);seen.add(f.category);}
+      more.append(h('h4',{class:'finding'},c.label),h('p',{class:'private-source'},f.excerpt),h('p',{},lang==='en'?f.tip:I18n.t(lang,'tip')));
+    }
+    more.append(h('p',{},I18n.t(lang,'caveat')));
+    if(ml?.review) more.append(h('section',{class:'ml-signal'},
       h('strong',{},tr('Experimental second check · Review the wording','प्रयोगात्मक दूसरी जाँच · शब्दों की समीक्षा करें','ಪ್ರಾಯೋಗಿಕ ಎರಡನೇ ಪರಿಶೀಲನೆ · ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ')),
       h('p',{},tr('Two local models found wording similar to flagged examples. This can be a false alarm. Check the full sentence, especially any exceptions or denials.',
         'दो स्थानीय मॉडल को चिह्नित उदाहरणों जैसे शब्द मिले। यह गलत चेतावनी भी हो सकती है। पूरा वाक्य जाँचें, खासकर अपवाद या इनकार।',
         'ಎರಡು ಸ್ಥಳೀಯ ಮಾದರಿಗಳು ಗುರುತಿಸಿದ ಉದಾಹರಣೆಗಳಂತಹ ಪದಗಳನ್ನು ಕಂಡುಕೊಂಡಿವೆ. ಇದು ತಪ್ಪು ಎಚ್ಚರಿಕೆಯೂ ಆಗಿರಬಹುದು. ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು, ವಿಶೇಷವಾಗಿ ವಿನಾಯಿತಿ ಅಥವಾ ನಿರಾಕರಣೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.')),
       h('p',{class:'private-source'},tr('Influential terms · ','प्रमुख शब्द · ','ಪ್ರಮುಖ ಪದಗಳು · ')+ml.terms.join(', ')),
       h('a',{href:'#research'},tr('How the models were tested','मॉडल कैसे जाँचे गए','ಮಾದರಿಗಳನ್ನು ಹೇಗೆ ಪರೀಕ್ಷಿಸಲಾಯಿತು'))));
-    for (const f of r.findings) {
-      const c = I18n.category(lang, f.category, { label: f.label, plain: f.plain });
-      into.append(h('div', { class: 'finding ' + f.severity }, h('b', {}, c.label), ' ', h('span', { class: 'muted' }, '(' + f.severity + ')'),
-        h('p', {}, c.plain), h('blockquote', {class:'private-source'}, f.matched), h('p', {class:'private-source'}, f.excerpt), h('p', { class: 'muted' }, '→ ' + f.tip)));
-    }
+    into.append(more);
+    into.append(h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print a text-free summary','बिना टेक्स्ट वाला सारांश प्रिंट करें','ಪಠ್ಯರಹಿತ ಸಾರಾಂಶವನ್ನು ಮುದ್ರಿಸಿ')));
   }
   async function check() {
     const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…'), 'aria-label': tr('Policy text', 'नीति का टेक्स्ट', 'ನೀತಿ ಪಠ್ಯ') });
-    const out = h('div', { class:'results', 'aria-live': 'polite' });
+    const out = h('div', { class:'results',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo',accept:'image/png,image/jpeg,image/webp'});
     let pending=false, ticket=0, screenshot=false;
@@ -2141,9 +2165,8 @@ window.TrustLensOCR=(()=>{
         return;
       }
       const result=Policy.analyze(text);
-      if(screenshot && !result.findings.length){
-        out.textContent=tr('No match in extracted English. Check fees, renewal and cancellation yourself.','निकाली गई अंग्रेज़ी में मिलान नहीं मिला। शुल्क, नवीनीकरण और रद्द करने की शर्तें जाँचें।','ತೆಗೆದ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ ಇಲ್ಲ. ಶುಲ್ಕ, ನವೀಕರಣ ಮತ್ತು ರದ್ದತಿ ಪರಿಶೀಲಿಸಿ.');
-      }else renderResult(result,out,text);
+      renderResult(result,out,text);
+      out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
       if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';

@@ -193,3 +193,19 @@ body.contrast .hero .lead{color:white}
   #assessment .topic{break-inside:avoid;padding:4px 12px;margin:8px 0}
   body,body.senior,body.contrast{--bg:white;--card:white;--fg:black;--mut:black;--brand:black;--line:#888;background:white;color:black;font-size:12pt}
 }
+
+/* Decision first, with full wording available on demand. */
+.summary-only .results{scroll-margin-top:6rem;overflow-wrap:anywhere}
+.results .answer{background:var(--card);color:var(--fg);padding:1rem;border:1px solid var(--line);border-radius:18px}
+.results .answer h2,.results .finding h3{margin:0;line-height:1.25}
+.results .answer p{font-size:1rem;color:var(--mut)}
+.results .next-step{display:block;border-inline-start:4px solid var(--brand);padding:.8rem;background:var(--bg);line-height:1.5}
+.results .evidence summary{cursor:pointer;padding:1rem 0;font-weight:700}
+@media(max-width:540px){
+ .summary-only .btn,.welcome .hero .btn{width:100%;min-height:48px;justify-content:center}
+ .summary-only textarea{font-size:1rem;min-height:7rem;height:18vh}
+ .summary-only .capture{padding:12px}
+ .summary-only .capture p{font-size:.94rem}
+ .results .finding{padding:.85rem}
+ .results .finding blockquote{margin-inline:0}
+}

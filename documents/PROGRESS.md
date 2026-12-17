@@ -40,3 +40,5 @@ Targeted scanning 2. Six localized popup states, priority warnings, collapsible 
 ## Days 1–2 · Mobile audit of c62fcfc
 Branch audit/mobile-baseline. Added AGENTS.md, DECISIONS.md and [baseline evidence and observation sheet](research/MOBILE-BASELINE.md). No product changes. All README links resolved. npm test 90 passed, 0 failed. Frozen micro P 1.00 R 0.63 F1 0.77. Web, extension, cache and OCR Chrome suites exited 0. A Chrome cleanup warning was observed.
 Open issues include reassuring scores, cross-site policy URLs, missed categories, crowded results, no Android share target and stale guard documentation. Next step is human-led consent and five fictional mobile observations. Physical phone timing, native review, independent model review and merge approval remain pending. Nothing deployed.
+
+Mobile redesign. User deferred observations. Installed app opens the checker. Full evidence remains expandable. No risk grade on pasted results. Tests 91 passed, frozen P 1.00 R 0.63. Device timing and native review pending.

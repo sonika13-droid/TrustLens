@@ -33,8 +33,7 @@
     return el;
   }
   const api = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  const gradeKey = (s) => (s >= 75 ? 'severe' : s >= 50 ? 'high' : s >= 25 ? 'moderate' : 'low');
-  const badge = (s) => h('span', { class: 'badge b-' + gradeKey(s), title: I18n.grade(lang, gradeKey(s)) }, String(s));
+  const badge = s=>h('span',{},String(s));
   let patternsCache = null;
   const patterns = () => (patternsCache ||= api('/api/patterns'));
 
@@ -50,8 +49,7 @@
           h('p',{class:'lead'},t('Try a checkout, spot repeat payments and understand a loan. Learn at your pace, without spending a rupee.',
             'खरीदारी का अभ्यास करें, बार-बार लगने वाले शुल्क पहचानें और ऋण समझें। बिना एक भी रुपया खर्च किए अपनी गति से सीखें।',
             'ಖರೀದಿಯ ಅಭ್ಯಾಸ ಮಾಡಿ, ಮರುಕಳಿಸುವ ಪಾವತಿಗಳನ್ನು ಗುರುತಿಸಿ ಮತ್ತು ಸಾಲದ ವೆಚ್ಚ ತಿಳಿಯಿರಿ. ಒಂದು ರೂಪಾಯಿಯನ್ನೂ ಖರ್ಚು ಮಾಡದೆ ನಿಮ್ಮದೇ ವೇಗದಲ್ಲಿ ಕಲಿಯಿರಿ.')),
-          h('div',{class:'row'},h('a',{class:'btn',href:'#traps'},w('traps')+' →'),
-            h('a',{class:'btn ghost',href:'#check'},t('Check text or image','टेक्स्ट या चित्र जाँचें','ಪಠ್ಯ ಅಥವಾ ಚಿತ್ರ ಪರಿಶೀಲಿಸಿ')))),
+          h('div',{class:'row'},h('a',{class:'btn',href:'#check'},t('Check text or image','टेक्स्ट या चित्र जाँचें','ಪಠ್ಯ ಅಥವಾ ಚಿತ್ರ ಪರಿಶೀಲಿಸಿ')),h('a',{class:'btn ghost',href:'#traps'},w('traps')+' →'))),
         h('div',{class:'ticket'},h('small',{},t('PRACTICE RECEIPT','अभ्यास रसीद','ಅಭ್ಯಾಸದ ರಸೀದಿ')),
           h('p',{},t('Bag','बैग','ಚೀಲ'),h('b',{},'₹600')),
           h('p',{class:'cost'},t('✓ Extra cover','✓ अतिरिक्त कवर','✓ ಹೆಚ್ಚುವರಿ ಕವಚ'),h('b',{},'+ ₹90')),
@@ -130,28 +128,38 @@
 
   function renderResult(r, into, text) {
     into.textContent = '';
-    into.append(h('div', { class: 'card' }, h('div', { class: 'row' }, badge(r.score), h('b', {}, I18n.grade(lang, r.grade.key)),
-      h('span', { class: 'muted' }, r.stats.words.toLocaleString() + tr(' words · ~', ' शब्द · ~', ' ಪದಗಳು · ~') + r.stats.readingMinutes + tr(' min read · ', ' मिनट पठन · ', ' ನಿಮಿಷ ಓದು · ') + r.findings.length + tr(' flagged', ' चिह्नित', ' ಗುರುತಿಸಲಾಗಿದೆ')))));
-    into.append(h('div', { class: 'note', role: 'note' }, I18n.t(lang, 'caveat')));
-    into.append(h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print a text-free summary','बिना टेक्स्ट वाला सारांश प्रिंट करें','ಪಠ್ಯರಹಿತ ಸಾರಾಂಶವನ್ನು ಮುದ್ರಿಸಿ')));
     const ml=window.TrustLensML?.predict(text);
-    if (!r.findings.length && !ml?.review) into.append(h('p', {}, I18n.t(lang, 'noPol')));
-    if(ml?.review) into.append(h('section',{class:'ml-signal'},
+    const top=r.findings[0];
+    const scope=tr('Only the English text you provided was checked. Other terms, layout and selected options were not checked.',
+      'केवल दिए गए अंग्रेज़ी टेक्स्ट की जाँच हुई। अन्य शर्तें, लेआउट और चुने विकल्प नहीं जाँचे गए।',
+      'ನೀವು ನೀಡಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.');
+    const action=top?(lang==='en'?top.tip:I18n.t(lang,'tip')):I18n.t(lang,'checkOwn');
+    into.append(h('header',{class:'answer'},
+      h('h2',{},top?I18n.t(lang,'hasWarnings'):ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
+      h('p',{},scope),h('strong',{class:'next-step'},action)));
+    const more=h('details',{class:'evidence'},h('summary',{},I18n.t(lang,'viewDetails')));
+    const seen=new Set();
+    for(const f of r.findings){
+      const c=I18n.category(lang,f.category,{label:f.label,plain:f.plain});
+      const reason=h('article',{class:'finding '+f.severity},h('h3',{},c.label),h('p',{},c.plain),
+        h('blockquote',{class:'private-source'},f.matched));
+      if(!seen.has(f.category)&&seen.size<3){into.append(reason);seen.add(f.category);}
+      more.append(h('h4',{class:'finding'},c.label),h('p',{class:'private-source'},f.excerpt),h('p',{},lang==='en'?f.tip:I18n.t(lang,'tip')));
+    }
+    more.append(h('p',{},I18n.t(lang,'caveat')));
+    if(ml?.review) more.append(h('section',{class:'ml-signal'},
       h('strong',{},tr('Experimental second check · Review the wording','प्रयोगात्मक दूसरी जाँच · शब्दों की समीक्षा करें','ಪ್ರಾಯೋಗಿಕ ಎರಡನೇ ಪರಿಶೀಲನೆ · ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ')),
       h('p',{},tr('Two local models found wording similar to flagged examples. This can be a false alarm. Check the full sentence, especially any exceptions or denials.',
         'दो स्थानीय मॉडल को चिह्नित उदाहरणों जैसे शब्द मिले। यह गलत चेतावनी भी हो सकती है। पूरा वाक्य जाँचें, खासकर अपवाद या इनकार।',
         'ಎರಡು ಸ್ಥಳೀಯ ಮಾದರಿಗಳು ಗುರುತಿಸಿದ ಉದಾಹರಣೆಗಳಂತಹ ಪದಗಳನ್ನು ಕಂಡುಕೊಂಡಿವೆ. ಇದು ತಪ್ಪು ಎಚ್ಚರಿಕೆಯೂ ಆಗಿರಬಹುದು. ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು, ವಿಶೇಷವಾಗಿ ವಿನಾಯಿತಿ ಅಥವಾ ನಿರಾಕರಣೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.')),
       h('p',{class:'private-source'},tr('Influential terms · ','प्रमुख शब्द · ','ಪ್ರಮುಖ ಪದಗಳು · ')+ml.terms.join(', ')),
       h('a',{href:'#research'},tr('How the models were tested','मॉडल कैसे जाँचे गए','ಮಾದರಿಗಳನ್ನು ಹೇಗೆ ಪರೀಕ್ಷಿಸಲಾಯಿತು'))));
-    for (const f of r.findings) {
-      const c = I18n.category(lang, f.category, { label: f.label, plain: f.plain });
-      into.append(h('div', { class: 'finding ' + f.severity }, h('b', {}, c.label), ' ', h('span', { class: 'muted' }, '(' + f.severity + ')'),
-        h('p', {}, c.plain), h('blockquote', {class:'private-source'}, f.matched), h('p', {class:'private-source'}, f.excerpt), h('p', { class: 'muted' }, '→ ' + f.tip)));
-    }
+    into.append(more);
+    into.append(h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print a text-free summary','बिना टेक्स्ट वाला सारांश प्रिंट करें','ಪಠ್ಯರಹಿತ ಸಾರಾಂಶವನ್ನು ಮುದ್ರಿಸಿ')));
   }
   async function check() {
     const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…'), 'aria-label': tr('Policy text', 'नीति का टेक्स्ट', 'ನೀತಿ ಪಠ್ಯ') });
-    const out = h('div', { class:'results', 'aria-live': 'polite' });
+    const out = h('div', { class:'results',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo',accept:'image/png,image/jpeg,image/webp'});
     let pending=false, ticket=0, screenshot=false;
@@ -193,9 +201,8 @@
         return;
       }
       const result=Policy.analyze(text);
-      if(screenshot && !result.findings.length){
-        out.textContent=tr('No match in extracted English. Check fees, renewal and cancellation yourself.','निकाली गई अंग्रेज़ी में मिलान नहीं मिला। शुल्क, नवीनीकरण और रद्द करने की शर्तें जाँचें।','ತೆಗೆದ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ ಇಲ್ಲ. ಶುಲ್ಕ, ನವೀಕರಣ ಮತ್ತು ರದ್ದತಿ ಪರಿಶೀಲಿಸಿ.');
-      }else renderResult(result,out,text);
+      renderResult(result,out,text);
+      out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
       if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';

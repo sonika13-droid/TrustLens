@@ -149,10 +149,7 @@
     const out = $('pasteResult'); out.textContent = '';
     if (text.trim().length < 40) { out.append(h('div', { class: 'empty' }, '…')); return; }
     const r = window.TrustLensPolicy.analyze(text);
-    out.append(h('div', { class: 'gauge', style: 'margin-top:10px' },
-      h('div', { class: 'ring', style: '--p:' + r.score + ';--c:' + GRADE[r.grade.key] }, h('b', {}, r.score)),
-      h('div', {}, h('div', { class: 'grade', style: 'color:' + GRADE[r.grade.key] }, I18n.grade(L(), r.grade.key)),
-        h('div', { class: 'sub' }, r.stats.words.toLocaleString() + ' '+t('words')+' • ' + r.findings.length))));
+    out.append(h('strong',{},t(r.findings.length?'hasWarnings':'noneFound')),h('p',{},t('pasteHint')));
     const list = h('div');
     r.findings.forEach((f) => list.append(clauseItem(f, false)));
     out.append(h('div', { class: 'notice' }, t('caveat')), h('h3', {}, t('polHeading')), r.findings.length ? list : h('div', { class: 'empty' }, t('noPol')));

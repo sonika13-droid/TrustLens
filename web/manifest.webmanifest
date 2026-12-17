@@ -2,7 +2,7 @@
   "id": "/",
   "name": "TrustLens · Consumer literacy",
   "short_name": "TrustLens",
-  "start_url": "/#home",
+  "start_url": "/#check",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f6f8f5",
