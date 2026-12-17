@@ -46,3 +46,5 @@ Mobile redesign. User deferred observations. Installed app opens the checker. Fu
 Policy privacy. Origin, query, credentials and redirects checked before or during fetch. Setup guide corrected. 93 tests passed including two new network boundary tests. Web, cache and OCR suites passed on mobile results.
 
 Detection. Two sourced recurring-payment development misses fixed with three negative controls. 95 tests passed. Frozen P 1.00 R 0.63 unchanged. No independent accuracy gain claimed. Needs human labels from new providers.
+
+Optional Android share-only app, hosted PWA retains paste and upload. SDK build and v2/v3 verification passed, no permissions declared. Test APK 5202447 bytes local only. Java signing tool emitted native access warnings. 97 tests passed. Frozen P 1.00 R 0.63 F1 0.77. Chrome web, cache, OCR, extension and offline input bridge passed. Manual Android, timing, translation review, independent labels and code review pending. User testing deferred. No production deployment.

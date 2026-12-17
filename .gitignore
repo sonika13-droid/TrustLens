@@ -9,3 +9,5 @@ data/
 *.db-shm
 *.db-wal
 web/shared/
+
+/TrustLens-share.apk

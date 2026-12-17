@@ -1,0 +1,30 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const read=f=>fs.readFileSync(require('path').join(__dirname,'..','android',f),'utf8');
+test('Android share receiver is local and rejects arbitrary file sources',()=>{
+ const manifest=read('AndroidManifest.xml'),src=read('ShareActivity.java');
+ assert.match(manifest,/android.intent.action.SEND/);
+ assert.doesNotMatch(manifest,/uses-permission/);
+ assert.match(src,/setBlockNetworkLoads\(true\)/);
+ assert.match(src,/setAllowFileAccess\(false\)/);
+ assert.match(src,/FLAG_GRANT_READ_URI_PERMISSION/);
+ assert.match(src,/"content".equals/);
+ assert.doesNotMatch(src,/addJavascriptInterface|setAllowUniversalAccessFromFileURLs\(true/);
+});
+test('shared content stays editable and does not trigger analysis or navigation',()=>{
+ const w=new(require('jsdom').JSDOM)('<textarea id="policy-text"></textarea><input type=file id=photo>',{runScripts:'outside-only'}).window;
+ w.eval(read('receive.js'));
+ const text='<script>location.href="https://example.org"</script>';
+ w.receiveShare('text/plain',text);
+ assert.equal(w.document.querySelector('textarea').value,text);
+ assert.equal(w.document.querySelectorAll('script').length,0);
+ assert.equal(w.location.href,'about:blank');
+ assert.throws(()=>w.receiveShare('text/html','any'));
+ assert.throws(()=>w.receiveShare('text/plain','a'.repeat(50001)));
+ let file;
+ w.DataTransfer=class {items={add:f=>file=f};files=[]};
+ const input=w.document.querySelector('input');Object.defineProperty(input,'files',{writable:true});
+ let changes=0;input.onchange=()=>changes++;
+ w.receiveShare('image/png','aGVsbG8=');
+ assert.equal(file.size,5);assert.equal(file.type,'image/png');assert.equal(changes,1);
+ w.close();
+});

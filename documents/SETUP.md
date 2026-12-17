@@ -142,3 +142,15 @@ The extension checks for combinations of English payment, signup, consent and bo
 Chrome site access allows automatic checks and background policy requests. Switching to activeTab alone would require a user gesture. Storage keeps preferences, including only sites you explicitly set to Always or Never. Offscreen supports local PDF parsing. No site risk list is maintained.
 
 Choose Settings and the site mode to override Automatic. Never stops automatic scans. Scan this page requests a check for this page only. Dismiss hides the current warnings. A new risk can bring back the card. Silence is not a safety assessment. The bounded check may miss embedded frames, unusual labels, unsupported languages or late controls on very long pages.
+
+## Quick check on a phone
+
+The installed web app opens the checker. On the website choose Check text or image. Paste English text or select a cropped PNG, JPEG or WebP. Remove private details first. Correct any OCR errors, select Analyse text and check the action. View details contains all supporting excerpts. The suggested next step cannot establish that a product is safe.
+
+### Optional Android share receiver
+
+From the repository root on Windows, run node tools/offline.js and then ./android/build.ps1 in PowerShell with Android SDK platform 35, build tools 36.0.0 and the Android Studio JDK installed. Override -Sdk and -Jdk if needed. This creates TrustLens-share.apk locally with a temporary test signing identity. A fresh signature is generated per build, so it is unsuitable for production updates. The APK and signing key stay outside Git.
+
+Use a dedicated test device with current Android System WebView. The app is a share destination only. With a test build installed, select fictional English text or one screenshot in another app, then Share → TrustLens. Text is editable and the screenshot reader uses the offline English OCR bundle. Use the web app for regular upload and paste. The local receiver supports up to 50,000 characters or one PNG, JPEG or WebP up to 8 MiB. No Android internet or broad storage permission is requested.
+
+Pending device checks include share-sheet discovery, text and PNG/JPEG/WebP forwarding in airplane mode, missing URI access, oversized input, cropped or mixed-language OCR, TalkBack, low-memory startup and actual time to a decision. A desktop browser test of the input bridge alone cannot certify Android behavior.

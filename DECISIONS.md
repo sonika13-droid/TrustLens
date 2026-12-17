@@ -9,3 +9,9 @@
 - Review reporting safeguards before considering enablement. The current threshold of three submissions is not evidence of three independent people. Keep reporting off.
 
 Independent review and merge approval are pending.
+
+## Mobile redesign follow-up
+
+The owner deferred Days 3–4 and authorized incremental GitHub commits. Work stays on feature/mobile-first pending review. No merge or production deployment requested. The five-person session is still pending.
+
+Incoming Android shares use a separate local receiver. A normal website share endpoint could receive content if a service worker is absent. For that reason the hosted PWA has no share_target endpoint. It keeps paste and screenshot upload. The optional Android test app runs the bundled offline page in a WebView with network loads blocked and requests no permissions. No new libraries.
