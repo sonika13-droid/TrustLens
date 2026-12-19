@@ -72,3 +72,5 @@ Production and three local ZIPs plus the test-signed share APK now match main e3
 Approved Hindi and Kannada data 1.0.0 embedded locally (+4,405,354 bytes). Fixed failed model presence, Kannada scaling and wrapped-word tests. Offline Chrome screenshots of two fictional checkouts reproduced the monthly payment sentences including 249 in standalone HTML and cached PWA. 110 passed, 0 failed. P 1.00 R 0.63 F1 0.77. Chrome OCR, startup, share, cache, web and extension suites passed. Warning detection remains English only.
 
 Setup and accessible edition guides updated. A separate Kannada sample misread the first letter. These examples do not establish OCR accuracy. Native review and physical Android tests pending. Production and packaged releases remain at e383013.
+
+OCR release. Merged feature/indic-ocr through 74d7e3e for Vercel and local packaging. Separate review complete. 110 tests passed, 0 failed. Regression P 1.00 R 0.63 F1 0.77. Offline Chrome checked both languages in standalone and cached modes. Check amounts against the image, especially digits on a separate line that OCR can omit. Native review and physical Android checks remain pending.
