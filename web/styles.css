@@ -239,3 +239,22 @@ header.site :is(.lang,.reader,nav),#settings>*,.summary-only .row>*{max-width:10
 #settings select,.reader button,header.site select{max-width:100%}
 .summary-only .results .answer p,.summary-only .capture p{font-size:1em}
 @media(max-width:540px){.summary-only .row .btn{white-space:normal}}
+
+/* Evidence shares the existing checker, learning report and regression downloads. */
+.evidence-page .ev-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;margin-block:1.4rem}
+.evidence-page [data-evidence]{min-width:0;padding:clamp(14px,3vw,28px)}
+.ev-pair section{display:flex;flex-direction:column;align-items:start}
+.ev-pair details{margin-bottom:1rem}
+.ev-pair summary{cursor:pointer;min-height:44px;color:var(--brand);font-weight:700;padding-block:.5rem}
+.ev-pair .btn{margin-top:auto}
+.ev-status{display:block;border-inline-start:4px solid var(--brand);background:var(--bg);padding:.6rem .85rem}
+.evidence-page .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.evidence-page .grid>*{min-width:0}
+.evidence-page .tablewrap{max-width:100%}
+.evidence-page [data-evidence]>h2:first-child{margin-top:0}
+@media(max-width:540px){
+ .evidence-page .metric{grid-template-columns:minmax(0,1fr) auto}
+ .evidence-page meter{grid-column:1/-1;grid-row:2}
+ .evidence-page .btn{width:100%;text-align:center}
+}
+@media print{.evidence-page [data-evidence=engineering]{break-inside:auto}}

@@ -612,12 +612,56 @@
         'ಆರು ಕಾಲ್ಪನಿಕ ಆಯ್ಕೆಗಳು. ಯಾವುದೇ ಸೈನ್-ಇನ್ ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಇಲ್ಲ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಂದು ಉತ್ತರ ಆರಿಸಿ. ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿ ನಿಮ್ಮ ಭಾಷಾ ಆಯ್ಕೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ.')),h('a',{href:'#literacy',class:'btn'},tr('Compare my skills before and after practice','अभ्यास से पहले और बाद के कौशल की तुलना करें (अंग्रेज़ी)','ಅಭ್ಯಾಸದ ಮೊದಲು ಮತ್ತು ನಂತರದ ಕೌಶಲ್ಯ ಹೋಲಿಸಿ (ಇಂಗ್ಲಿಷ್)')),simLinks(),area,checklist());
   }
   async function research(){
-    const wrap=h('div',{lang},h('h1',{},tr('What did the checker miss?','जाँचकर्ता से क्या छूट गया?','ಪರಿಶೀಲಕದಿಂದ ಏನು ತಪ್ಪಿಹೋಗಿದೆ?')),
-      h('p',{class:'note'},tr('Regression only. These examples informed development. The results cannot establish performance on unseen providers or benefits to people.',
+    const section=(key,name,...body)=>h('section',{'data-evidence':key,'aria-labelledby':'ev-'+key,class:'card'},
+      h('h2',{id:'ev-'+key},name),...body);
+    const learning=section('learning',tr('Educational evidence','सीखने के प्रमाण','ಕಲಿಕೆಯ ಪುರಾವೆ'),
+      h('strong',{class:'ev-status'},tr('Awaiting participant evaluation.','प्रतिभागियों के मूल्यांकन की प्रतीक्षा है।','ಭಾಗವಹಿಸುವವರ ಮೌಲ್ಯಮಾಪನ ಬಾಕಿ ಇದೆ.')),
+      h('p',{},tr('Can a first-time shopper recognise a repeat payment without help after practising? No participant scores or savings have been measured.',
+        'क्या अभ्यास के बाद नया खरीदार बिना मदद के बार-बार होने वाला भुगतान पहचान सकता है? अभी प्रतिभागियों के अंक या बचत नहीं मापी गई है।',
+        'ಅಭ್ಯಾಸದ ನಂತರ ಹೊಸ ಖರೀದಿದಾರರು ಸಹಾಯವಿಲ್ಲದೆ ಮರುಕಳಿಸುವ ಪಾವತಿಯನ್ನು ಗುರುತಿಸಬಹುದೇ? ಭಾಗವಹಿಸುವವರ ಅಂಕ ಅಥವಾ ಉಳಿತಾಯವನ್ನು ಇನ್ನೂ ಅಳೆಯಲಾಗಿಲ್ಲ.')),
+      h('p',{},tr('Try 6 fictional decisions, practise with feedback, then try 6 different decisions. Both scored rounds are in English.',
+        '6 काल्पनिक फैसले लें, सुझावों के साथ अभ्यास करें और फिर 6 नए फैसले लें। दोनों परीक्षाएँ अंग्रेज़ी में हैं।',
+        '6 ಕಾಲ್ಪನಿಕ ನಿರ್ಧಾರಗಳನ್ನು ಮಾಡಿ, ಸಲಹೆಗಳೊಂದಿಗೆ ಅಭ್ಯಾಸ ಮಾಡಿ, ನಂತರ 6 ಹೊಸ ನಿರ್ಧಾರಗಳನ್ನು ಮಾಡಿ. ಎರಡೂ ಪರೀಕ್ಷೆಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿವೆ.')),
+      h('details',{},h('summary',{},tr('How learning is measured','सीखने का आकलन','ಕಲಿಕೆಯನ್ನು ಅಳೆಯುವ ವಿಧಾನ')),
+        h('p',{},tr('Use A then B or B then A. A correct action and reason together earn one point. Compare the change out of six and count false alarms separately. Each round has one harmless purchase.',
+          'पहले A फिर B या पहले B फिर A लें। सही कदम और कारण साथ होने पर एक अंक मिलता है। छह में से अंकों का अंतर देखें। हर बार एक सामान्य खरीद को गलती से रोकने की गिनती अलग करें।',
+          'ಮೊದಲು A ನಂತರ B ಅಥವಾ ಮೊದಲು B ನಂತರ A ಆಯ್ಕೆಮಾಡಿ. ಸರಿಯಾದ ಕ್ರಮ ಮತ್ತು ಕಾರಣಕ್ಕೆ ಒಟ್ಟು ಒಂದು ಅಂಕ. ಆರು ಅಂಕಗಳಲ್ಲಿ ಬದಲಾವಣೆ ಹೋಲಿಸಿ. ಪ್ರತಿ ಸುತ್ತಿನ ಒಂದು ಸಾಮಾನ್ಯ ಖರೀದಿಯನ್ನು ತಪ್ಪಾಗಿ ತಡೆದರೆ ಪ್ರತ್ಯೇಕವಾಗಿ ಎಣಿಸಿ.')),
+        h('p',{},tr('The report includes elapsed time and optional help responses. Download it locally if you choose. TrustLens never collects it. The sets may differ in difficulty.',
+          'रिपोर्ट में समय और मदद का वैकल्पिक उत्तर है। चाहें तो अपने उपकरण पर डाउनलोड करें। TrustLens इसे एकत्र नहीं करता। दोनों सेट की कठिनाई अलग हो सकती है।',
+          'ವರದಿಯಲ್ಲಿ ಸಮಯ ಮತ್ತು ಸಹಾಯದ ಐಚ್ಛಿಕ ಉತ್ತರವಿದೆ. ಬೇಕಿದ್ದರೆ ಸಾಧನಕ್ಕೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ. TrustLens ಇದನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ. ಎರಡೂ ಸುತ್ತಿನ ಕಠಿಣತೆ ಬೇರೆ ಇರಬಹುದು.'))),
+      h('a',{href:'#literacy',class:'btn'},tr('Try the learning check','अभ्यास आज़माएँ','ಕಲಿಕೆ ಪರೀಕ್ಷಿಸಿ')));
+    const inclusion=section('inclusion',tr('Inclusion evidence','समावेशन के प्रमाण','ಒಳಗೊಳ್ಳುವಿಕೆಯ ಪುರಾವೆ'),
+      h('strong',{class:'ev-status'},tr('Hindi and Kannada pending native review.','हिन्दी और कन्नड़ की मातृभाषी समीक्षा बाकी है।','ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಮಾತೃಭಾಷಿಕರ ವಿಮರ್ಶೆ ಬಾಕಿ ಇದೆ.')),
+      h('p',{},tr('The web app reads English, Hindi and Kannada screenshots. Full detection is in English. Experimental Hindi and Kannada checks cover repeat payments, processing fees and cancellation limits.',
+        'वेब ऐप अंग्रेज़ी, हिन्दी और कन्नड़ स्क्रीनशॉट पढ़ता है। पूरी जाँच अंग्रेज़ी में है। हिन्दी और कन्नड़ में बार-बार भुगतान, प्रोसेसिंग शुल्क और रद्द करने की शर्तों की प्रयोगात्मक जाँच है।',
+        'ವೆಬ್ ಆ್ಯಪ್ ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡ ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು ಓದುತ್ತದೆ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದಲ್ಲಿ ಮರುಕಳಿಸುವ ಪಾವತಿ, ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಮತ್ತು ರದ್ದತಿ ಷರತ್ತುಗಳ ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆ ಇದೆ.')),
+      h('p',{},tr('Chrome checks covered keyboard use, contrast and four screen widths from 320 to 768 pixels. Physical Android, TalkBack and NVDA checks are pending.',
+        'Chrome में कीबोर्ड, कंट्रास्ट और 320 से 768 पिक्सेल की चार चौड़ाइयाँ जाँची गईं। वास्तविक Android फ़ोन, TalkBack और NVDA की जाँच बाकी है।',
+        'Chrome ನಲ್ಲಿ ಕೀಬೋರ್ಡ್, ಕಾಂಟ್ರಾಸ್ಟ್ ಮತ್ತು 320 ರಿಂದ 768 ಪಿಕ್ಸೆಲ್‌ಗಳ ನಾಲ್ಕು ಅಗಲಗಳನ್ನು ಪರೀಕ್ಷಿಸಲಾಗಿದೆ. ನೈಜ Android ಫೋನ್, TalkBack ಮತ್ತು NVDA ಪರೀಕ್ಷೆ ಬಾಕಿ ಇದೆ.')),
+      h('details',{},h('summary',{},tr('Reading options','पढ़ने के विकल्प','ಓದುವ ಆಯ್ಕೆಗಳು')),
+        h('p',{},tr('Open Accessibility to enlarge text, enable senior mode or increase contrast. Read aloud needs an installed local voice for the selected language.',
+          'टेक्स्ट बड़ा करने, वरिष्ठ मोड या अधिक कंट्रास्ट के लिए सुलभता खोलें। सुनने के लिए चुनी भाषा की आवाज़ उपकरण पर होनी चाहिए।',
+          'ಪಠ್ಯ ದೊಡ್ಡದಾಗಿಸಲು, ಹಿರಿಯರ ಮೋಡ್ ಅಥವಾ ಹೆಚ್ಚಿನ ಕಾಂಟ್ರಾಸ್ಟ್ ಆಯ್ಕೆ ಮಾಡಲು ಪ್ರವೇಶಸೌಲಭ್ಯ ತೆರೆಯಿರಿ. ಓದಿ ಕೇಳಿಸಲು ಆಯ್ದ ಭಾಷೆಯ ಧ್ವನಿ ಸಾಧನದಲ್ಲಿರಬೇಕು.'))),
+      h('a',{href:'#check',class:'btn ghost'},tr('Try the text checker','टेक्स्ट जाँचें','ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ')));
+    const wrap=section('engineering',tr('Engineering evidence','इंजीनियरिंग परीक्षण','ಎಂಜಿನಿಯರಿಂಗ್ ಪುರಾವೆ'),
+      h('p',{},tr('Phase 4 baseline · 130 automated tests passed. The standalone file and cached app worked offline in Chrome.',
+        'चरण 4 में 130 स्वचालित परीक्षण सफल हुए। एकल फ़ाइल और कैश किया ऐप Chrome में ऑफ़लाइन चले।',
+        'ಹಂತ 4 ರಲ್ಲಿ 130 ಸ್ವಯಂಚಾಲಿತ ಪರೀಕ್ಷೆಗಳು ಯಶಸ್ವಿಯಾದವು. ಪ್ರತ್ಯೇಕ ಫೈಲ್ ಮತ್ತು ಕ್ಯಾಶ್ ಮಾಡಿದ ಆ್ಯಪ್ Chrome ನಲ್ಲಿ ಆಫ್‌ಲೈನ್ ಕೆಲಸ ಮಾಡಿದವು.')),
+      h('p',{class:'topic'},tr('Screenshot test · The reader kept 249.50 on a separate line. All three language models misread ₹1,249.50 in another image. The app withheld that amount and warned about missing text. Always compare the original.',
+        'स्क्रीनशॉट परीक्षण में अलग पंक्ति का 249.50 पढ़ा गया। दूसरी तस्वीर में तीनों भाषाओं में ₹1,249.50 गलत पढ़ा गया। ऐप ने रकम हटाकर अधूरे टेक्स्ट की चेतावनी दी। मूल चित्र से मिलाएँ।',
+        'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಪ್ರತ್ಯೇಕ ಸಾಲಿನ 249.50 ಉಳಿಯಿತು. ಮತ್ತೊಂದು ಚಿತ್ರದಲ್ಲಿ ಮೂರೂ ಭಾಷೆಗಳಲ್ಲಿ ₹1,249.50 ತಪ್ಪಾಗಿ ಓದಲಾಯಿತು. ಆ್ಯಪ್ ಆ ಮೊತ್ತ ಬಿಟ್ಟು ಅಪೂರ್ಣ ಪಠ್ಯದ ಎಚ್ಚರಿಕೆ ನೀಡಿತು. ಮೂಲದೊಂದಿಗೆ ಹೋಲಿಸಿ.')));
+    const page=h('div',{lang,class:'evidence-page'},
+      h('p',{class:'kicker'},w('research')),
+      h('h1',{},tr('What have we learned so far?','अब तक हमने क्या जाना?','ಇದುವರೆಗೆ ಏನು ತಿಳಿದಿದೆ?')),
+      h('div',{class:'ev-pair'},learning,inclusion),wrap);
+    wrap.append(h('p',{class:'note'},tr('Regression only. These examples informed development. The results cannot establish performance on unseen providers or benefits to people.',
         'केवल रिग्रेशन परीक्षण। इन उदाहरणों से सिस्टम विकसित किया गया है। ये परिणाम अनदेखे प्रदाताओं पर प्रदर्शन या लोगों को वास्तविक लाभ साबित नहीं करते।',
         'ಇದು ರಿಗ್ರೆಶನ್ ಪರೀಕ್ಷೆ ಮಾತ್ರ. ಈ ಉದಾಹರಣೆಗಳು ಅಭಿವೃದ್ಧಿಗೆ ನೆರವಾಗಿವೆ. ಈ ಫಲಿತಾಂಶಗಳು ಹೊಸ ಸೇವೆಗಳ ಮೇಲಿನ ಕಾರ್ಯಕ್ಷಮತೆ ಅಥವಾ ಜನರಿಗೆ ಆಗುವ ಲಾಭವನ್ನು ದೃಢೀಕರಿಸುವುದಿಲ್ಲ.')));
     const r=await api('/results.json').catch(()=>null);
-    if(!r){wrap.append(tr('No benchmark loaded. Run npm run research.','कोई बेंचमार्क लोड नहीं हुआ। npm run research चलाएँ।','ಯಾವುದೇ ಬೆಂಚ್‌ಮಾರ್ಕ್ ಲೋಡ್ ಆಗಿಲ್ಲ. npm run research ಚಲಾಯಿಸಿ.'));return wrap;}
+    if(!r?.methods?.some(m=>m.name==='TrustLens')){
+      wrap.append(h('p',{role:'status'},tr('Benchmark unavailable. Try reopening the app.','परीक्षण के आँकड़े उपलब्ध नहीं हैं। ऐप दोबारा खोलें।','ಪರೀಕ್ಷೆಯ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಆ್ಯಪ್ ಮತ್ತೆ ತೆರೆಯಿರಿ.')));
+      return page;
+    }
     const comparison=await api('/ml-results.json').catch(()=>null);
     if(comparison)wrap.append(h('h2',{},tr('Should a passage get a second look?','क्या किसी अनुच्छेद को दोबारा देखना चाहिए?','ಒಂದು ಪ್ಯಾರಾಗೆ ಎರಡನೇ ನೋಟ ಬೇಕೇ?')),
       h('p',{},tr('Binary comparison on 30 familiar passages. The models trained on 129 other examples. Eighteen passages have one or more labels. This task does not identify which category applies.',
@@ -653,7 +697,7 @@
       h('div',{class:'row'},h('a',{class:'btn',href:'/results.csv',download:'regression.csv'},tr('Download comparison CSV','तुलना CSV डाउनलोड करें','ಹೋಲಿಕೆ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ')),
         h('a',{class:'btn ghost',href:'/results.json',download:'regression.json'},tr('Full results and hashes','पूर्ण परिणाम और हैश','ಪೂರ್ಣ ಫಲಿತಾಂಶಗಳು ಮತ್ತು ಹ್ಯಾಶ್‌ಗಳು')),
         h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print report','रिपोर्ट प्रिंट करें','ವರದಿ ಮುದ್ರಿಸಿ'))));
-    return wrap;
+    return page;
   }
 
   const money=()=>window.TrustLensSimulators(h,lang,checklist,'money');
