@@ -409,7 +409,110 @@
     return h('div',{class:'sim-grid sim-links'},['money','traps'].map((id,i)=>
       h('a',{class:'card',href:'#'+id},h('strong',{},text[2*i]+' →'),h('span',{},text[2*i+1]))));
   }
-  function practice(){
+  function literacy(){
+    const box=h('section',{class:'literacy',lang:'en'});
+    let session,order;
+    const button=(id,text,onclick,ghost=false)=>h('button',{id,class:ghost?'btn ghost':'btn',onclick},text);
+    const erase=()=>button('erase','Clear this session',intro,true);
+    const option=(value,text)=>h('option',{value},text);
+    function show(title,...children){
+      const heading=h('h1',{tabindex:-1},title);
+      box.replaceChildren(heading,...children);
+      if(box.isConnected){heading.focus();heading.scrollIntoView?.({block:'start'});}
+    }
+    function intro(){
+      session=null;
+      const selector=h('select',{id:'order'},option('AB','A then B'),option('BA','B then A'));
+      show('Can you spot the extra cost?',
+        h('p',{class:'lead'},'Make six decisions on your own. Practise with feedback. Then try six new situations without help.'),
+        h('div',{class:'card'},
+          h('p',{},'All examples are fictional. Choose an action and a reason. Both must be right for one point. Review answers after each round.'),
+          h('p',{},'Each round is timed without a time limit. Help questions are optional. Nothing is sent or saved automatically. Leaving this page, reloading or changing language clears your session.'),
+          h('label',{for:'order'},'Set order · use your assigned order if you have one'),selector,
+          button('begin','Start first round',()=>{
+            order=selector.value;session=Literacy.session(order);question(0,0);
+          })),h('a',{href:'#practice'},'Back to quick practice'));
+    }
+    function question(round,index){
+      const item=session.current();
+      const group=(name,title,items)=>h('fieldset',{},h('legend',{},title),
+        ...items.map((text,i)=>h('label',{},h('input',{type:'radio',name,value:i}),text)));
+      const error=h('p',{role:'alert'});
+      show((round?'After practice':'Before practice')+' · '+(index+1)+' of 6',
+        h('progress',{max:6,value:index+1,'aria-label':'Situation number'}),
+        h('p',{class:'lead'},item.prompt),
+        group('choice','What would you do?',item.actions),group('why','Why?',item.reasons),error,
+        button('record',index===5?'Finish round':'Next situation',()=>{
+          const answers=[];
+          for(const name of ['choice','why']){
+            const selected=box.querySelector('input[name='+name+']:checked');
+            if(!selected){
+              error.textContent=name==='choice'?'Choose one action.':'Choose one reason.';
+              box.querySelector('input[name='+name+']').focus();return;
+            }
+            answers.push(Number(selected.value));
+          }
+          session.answer(...answers);
+          if(index<5)question(round,index+1);
+          else if(round)finish();
+          else plan();
+        }),erase());
+    }
+    function help(key){
+      const id='help-'+key;
+      return h('div',{},h('label',{for:id},'Did you need help in this round? (optional)'),
+        h('select',{id,onchange:e=>session.assistance(key,e.target.value||null)},
+          option('','Prefer not to say'),option('no','No'),option('yes','Yes')));
+    }
+    function review(result){
+      return h('details',{'data-feedback':''},h('summary',{},'Review set '+result.set+' answers'),
+        ...result.items.map((x,i)=>{
+          const q=Literacy.sets[result.set][i];
+          return h('section',{class:'topic'},h('strong',{},(i+1)+'. '+q.topic),
+            h('p',{},q.prompt),h('p',{},'Action '+(x.action?'correct':'missed')+' · Reason '+(x.reason?'correct':'missed')),
+            h('p',{},q.actions[q.action]+'. '+q.reasons[q.reason]+'.'));
+        }));
+    }
+    function tips(result){
+      const misses=result.items.filter(x=>!x.action||!x.reason);
+      return h('div',{id:'recommend'},h('h2',{},misses.length?'What to practise':'Skills to keep using'),
+        ...(misses.length?misses:result.items.slice(0,2)).map(x=>h('p',{},h('strong',{},x.topic+' · '),
+          Literacy.sets[result.set].find(q=>q.topic===x.topic).tip)));
+    }
+    function plan(){
+      const result=session.baseline();
+      show('First round · '+result.score+' of 6 points',help('before'),tips(result),review(result),
+        button('train','Practise with feedback',()=>{
+          show('Guided practice',h('p',{},'These six examples do not count towards either score.'),
+            practice(()=>{
+              show('Ready for six new situations?',h('p',{},'Try these independently. The second timer starts when you begin.'),
+                button('follow','Start second round',()=>{session.followUp();question(1,0);}),erase());
+            }),erase());
+        }),erase());
+    }
+    function finish(){
+      const {before,after,gain}=session.report();
+      function summary(title,r){
+        return h('section',{class:'card'},h('h2',{},title+' · Set '+r.set),
+          h('strong',{},r.score+' of 6 points'),
+          h('p',{},r.actionsCorrect+' correct actions · '+r.actionsIncorrect+' incorrect'),
+          h('p',{},r.reasonsCorrect+' of 6 correct reasons'),
+          h('p',{},r.falseAlarms+' of 1 false alarms'),
+          h('p',{},r.seconds+' seconds'),review(r));
+      }
+      show('Your learning report',h('p',{id:'gain',class:'lead'},'Change in points out of 6 · '+(gain>0?'+':'')+gain),
+        h('p',{},'One point requires a correct action and reason. A false alarm means stopping a harmless purchase.'),
+        help('after'),h('div',{class:'sim-grid'},summary('Before',before),summary('After',after)),
+        tips(after),h('p',{},'These scores describe two short exercises. They cannot predict future decisions or savings.'),
+        h('p',{},'Optional download includes scores, topic outcomes, set order, seconds and help choices. The file stays on your device unless you share it. Clearing this page does not remove downloaded files.'),
+        button('export','Download anonymous JSON',()=>{
+          const a=h('a',{href:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(session.report(),null,2)),download:'trustlens-learning.json'});
+          a.click();
+        }),erase());
+    }
+    intro();return box;
+  }
+  function practice(onDone){
     const cases=getCases();
     const area=h('div',{class:'card practice'});
     const answers=[];
@@ -435,6 +538,7 @@
     function draw(){
       area.replaceChildren();
       if(index===cases.length){
+        if(onDone){onDone();return;}
         area.append(assessment(),
           h('p',{},tr('This is a practice score. It stays on this page and is not collected. Keep the checklist for your next purchase.',
             'यह एक अभ्यास स्कोर है। यह इसी पेज पर रहता है और कहीं भेजा नहीं जाता। अगली खरीदारी के लिए सूची साथ रखें।',
@@ -444,8 +548,8 @@
       }
       const [topic,question,options,correct,why]=cases[index];
       const feedback=h('p',{role:'status','aria-live':'polite'});
-      const next=h('button',{class:'btn',hidden:true,'data-next':'',onclick:()=>{index++;draw();area.querySelector('h2').focus();}},
-        index===5?tr('See my score','मेरा स्कोर देखें','ನನ್ನ ಅಂಕ ನೋಡಿ'):tr('Next situation','अगली स्थिति','ಮುಂದಿನ ಸನ್ನಿವೇಶ'));
+      const next=h('button',{class:'btn',hidden:true,'data-next':'',onclick:()=>{index++;draw();area.querySelector('h2')?.focus();}},
+        index===5?(onDone?tr('Finish practice','अभ्यास पूरा करें','ಅಭ್ಯಾಸ ಮುಗಿಸಿ'):tr('See my score','मेरा स्कोर देखें','ನನ್ನ ಅಂಕ ನೋಡಿ')):tr('Next situation','अगली स्थिति','ಮುಂದಿನ ಸನ್ನಿವೇಶ'));
       const buttons=options.map((option,i)=>h('button',{class:'btn ghost','data-answer':i,onclick:()=>{
         if(!next.hidden) return;
         buttons.forEach((b,j)=>{b.disabled=true;if(j===correct)b.classList.add('correct');});
@@ -460,10 +564,11 @@
         h('h2',{tabindex:-1},qLabel),h('p',{class:'lead'},question),...buttons,feedback,next);
     }
     draw();
+    if(onDone){area.lang=lang;return area;}
     return h('div',{lang},h('h1',{},tr('Would you agree?','क्या आप सहमत होंगे?','ನೀವು ಒಪ್ಪುತ್ತೀರಾ?')),
       h('p',{},tr('Six fictional choices in English. No sign-in or personal information. Choose one answer for each. The printable checklist follows your language setting.',
         'छह काल्पनिक स्थितियाँ। कोई लॉगिन या निजी जानकारी नहीं। हर स्थिति के लिए एक उत्तर चुनें। प्रिंट करने योग्य सूची आपकी चुनी हुई भाषा में रहेगी।',
-        'ಆರು ಕಾಲ್ಪನಿಕ ಆಯ್ಕೆಗಳು. ಯಾವುದೇ ಸೈನ್-ಇನ್ ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಇಲ್ಲ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಂದು ಉತ್ತರ ಆರಿಸಿ. ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿ ನಿಮ್ಮ ಭಾಷಾ ಆಯ್ಕೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ.')),simLinks(),area,checklist());
+        'ಆರು ಕಾಲ್ಪನಿಕ ಆಯ್ಕೆಗಳು. ಯಾವುದೇ ಸೈನ್-ಇನ್ ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಇಲ್ಲ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಂದು ಉತ್ತರ ಆರಿಸಿ. ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿ ನಿಮ್ಮ ಭಾಷಾ ಆಯ್ಕೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ.')),h('a',{href:'#literacy',class:'btn'},tr('Compare my skills before and after practice','अभ्यास से पहले और बाद के कौशल की तुलना करें (अंग्रेज़ी)','ಅಭ್ಯಾಸದ ಮೊದಲು ಮತ್ತು ನಂತರದ ಕೌಶಲ್ಯ ಹೋಲಿಸಿ (ಇಂಗ್ಲಿಷ್)')),simLinks(),area,checklist());
   }
   async function research(){
     const wrap=h('div',{lang},h('h1',{},tr('What did the checker miss?','जाँचकर्ता से क्या छूट गया?','ಪರಿಶೀಲಕದಿಂದ ಏನು ತಪ್ಪಿಹೋಗಿದೆ?')),
@@ -512,7 +617,7 @@
 
   const money=()=>window.TrustLensSimulators(h,lang,checklist,'money');
   const traps=()=>window.TrustLensSimulators(h,lang,checklist,'traps');
-  const routes = { home, money, traps, practice, research, registry, check, learn, about };
+  const routes = { home, money, traps, literacy, practice, research, registry, check, learn, about };
   async function render() {
     const id = (location.hash || '#home').slice(1);
     const route = routes[id] ? id : 'home';
@@ -523,7 +628,7 @@
     const page = await routes[route]();
     if (id !== (location.hash || '#home').slice(1)) return;
     main.replaceChildren(page);
-    document.title='TrustLens · '+w(route);
+    document.title='TrustLens · '+(route==='literacy'?'Learning check':w(route));
     document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.route===route)a.setAttribute('aria-current','page');});
     if (!window.__first) { window.__first = true; } else main.focus({ preventScroll: true });
   }

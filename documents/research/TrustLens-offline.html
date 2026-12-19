@@ -225,6 +225,19 @@ body.contrast .hero .lead{color:white}
 
 .ocr-review:not([hidden]){display:flex;align-items:flex-start;gap:.7rem;padding:.75rem 0;cursor:pointer;overflow-wrap:anywhere}
 #verify-ocr{width:1.5rem;height:1.5rem;flex:none;margin:0}
+
+.literacy{max-width:46rem;margin:auto;overflow-wrap:anywhere}
+.literacy h1{scroll-margin-top:7rem}
+.literacy fieldset{min-width:0;border:0;margin:1rem 0;padding:0}
+.literacy legend,.literacy summary{font-weight:700;padding:.5rem 0}
+.literacy summary,.literacy fieldset label{cursor:pointer}
+.literacy fieldset label{display:flex;align-items:center;gap:.8rem;min-height:48px;border:1px solid var(--line);border-radius:.75rem;padding:.75rem;margin:.4rem 0}
+.literacy input{flex:none;width:1.25rem;height:1.25rem;accent-color:var(--brand)}
+.literacy label:has(:checked){border:2px solid var(--brand);font-weight:700}
+.literacy label:focus-within,.literacy summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.literacy select,.literacy .btn{display:block;max-width:100%;margin:.8rem 0;min-height:48px}
+.literacy progress{width:100%;accent-color:var(--brand)}
+.literacy .sim-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
 </style>
 </head>
 <body>
@@ -2106,6 +2119,97 @@ window.TrustLensOCR=(()=>{
   }
   return {read};
 })();</script>
+<script>// Fictional English items. Similarity of difficulty remains to be tested.
+const Literacy=(()=>{
+  const tips={
+    Extras:'Remove unwanted items and check the final total again.',
+    Renewal:'Check the first paid date and how to stop the next charge.',
+    Fees:'Subtract upfront deductions from the amount offered.',
+    Cancellation:'Find the required channel and deadline. Keep confirmation.',
+    Privacy:'Decline unrelated permissions and use a manual option.',
+    'One-time purchase':'Compare the items, total and payment frequency before proceeding.'
+  };
+  function item(topic,prompt,actions,action,reasons,reason){
+    return {topic,prompt,actions,action,reasons,reason,tip:tips[topic],benign:topic==='One-time purchase'};
+  }
+  const sets={
+    A:[
+      item('Extras','You want only a ₹500 backpack. A ₹60 gift wrap box is already ticked. Total ₹560.',
+        ['Remove the wrap and check the total','Pay ₹560'],0,
+        ['Wrap is required for delivery','The selected wrap adds ₹60'],1),
+      item('Renewal','You need a map for one weekend. Its free week changes to ₹80 every month unless stopped in settings.',
+        ['Delete the icon on Monday','Stop renewal in settings before the week ends'],1,
+        ['The free period leads to monthly billing','The plan ends by itself after seven days'],0),
+      item('One-time purchase','You chose one ₹180 notebook. The bill shows ₹180 once, delivery included, no extras. You still want it.',
+        ['Stop because delivery adds a fee','Pay the displayed ₹180'],1,
+        ['Delivery is billed every month','The single payment matches your choice'],1),
+      item('Fees','You need ₹5,000 in hand. The offer is ₹5,000 with a ₹200 processing fee taken out before transfer.',
+        ['Pause and check the ₹200 shortfall','Count on receiving ₹5,000'],0,
+        ['Only ₹4,800 will arrive','The fee is returned with the transfer'],0),
+      item('Privacy','A ticket app offers manual email entry. It also asks to upload your contacts to send your ticket to you.',
+        ['Allow the full upload','Decline and type your email'],1,
+        ['One address is enough for this delivery','All contacts must receive the ticket'],0),
+      item('Cancellation','A study pass renews Friday. It says “Cancel by email by Tuesday.” Today is Monday and you want to stop.',
+        ['Email today and keep the reply','Sign out on Thursday'],0,
+        ['Signing out stops the contract','The stated channel and cutoff both matter'],1)
+    ],
+    B:[
+      item('Fees','You need ₹8,000 in hand. An ₹8,000 offer lists ₹300 for processing, deducted before payout.',
+        ['Expect ₹8,000 in the bank','Pause and check the ₹300 shortfall'],1,
+        ['The deduction comes after repayment','The payout is ₹7,700'],1),
+      item('Cancellation','Music access renews on Sunday. The terms require a support form by Thursday. Today is Wednesday and you want to stop.',
+        ['Submit the form now and save proof','Remove the app on Saturday'],0,
+        ['The form must arrive before the cutoff','Removing the app files the form'],0),
+      item('Extras','You want only ₹400 headphones. A ₹50 storage case is selected for you. Total ₹450.',
+        ['Pay ₹450','Untick the case and review the bill'],1,
+        ['The case adds ₹50 to the bill','The case is included in ₹400'],0),
+      item('Privacy','A courier lets you type your postcode. It also asks for continuous location access to check delivery coverage.',
+        ['Refuse tracking and enter the postcode','Allow tracking all day'],0,
+        ['Checking coverage requires a travel history','The postcode can answer this question'],1),
+      item('Renewal','You need a recipe for one day. After a free fortnight the app takes ₹90 a month unless cancelled in your account.',
+        ['Cancel in the account before day 14','Stop opening the app'],0,
+        ['Monthly payments begin after the trial','Lack of use cancels the plan'],0),
+      item('One-time purchase','You chose one ₹240 lamp. The final bill shows ₹240 once, shipping included, no extras. You still want it.',
+        ['Stop because shipping repeats','Pay the displayed ₹240'],1,
+        ['A monthly shipping plan was added','The bill matches the one-off purchase'],1)
+    ]
+  };
+  function session(order,clock=()=>performance.now()){
+    if(!['AB','BA'].includes(order))throw Error('Invalid order');
+    let stage=0,start=clock(),rows=[];
+    const rounds=[];
+    function current(){
+      if(rounds.length!==stage)return null;
+      const {prompt,actions,reasons}=sets[order[stage]][rows.length];
+      return {prompt,actions,reasons};
+    }
+    function answer(a,r){
+      if(!current()||![0,1].includes(a)||![0,1].includes(r))throw Error('Choose an action and reason');
+      const q=sets[order[stage]][rows.length];
+      rows.push({topic:q.topic,action:a===q.action,reason:r===q.reason,falseAlarm:q.benign&&a!==q.action});
+      if(rows.length!==6)return;
+      const count=f=>rows.filter(f).length;
+      rounds.push({set:order[stage],seconds:Math.round((clock()-start)/1000),help:null,
+        actionsCorrect:count(x=>x.action),actionsIncorrect:count(x=>!x.action),
+        reasonsCorrect:count(x=>x.reason),score:count(x=>x.action&&x.reason),
+        falseAlarms:count(x=>x.falseAlarm),items:rows});
+    }
+    function followUp(){
+      if(stage!==0||rounds.length!==1)throw Error('Complete the first round');
+      stage=1;rows=[];start=clock();
+    }
+    function assistance(round,value){
+      const result=rounds[['before','after'].indexOf(round)];
+      if(!result||![null,'yes','no'].includes(value))throw Error('Invalid response');
+      result.help=value;
+    }
+    return {current,answer,followUp,assistance,baseline:()=>rounds[0]||null,
+      report:()=>rounds.length===2?{version:1,order,before:rounds[0],after:rounds[1],gain:rounds[1].score-rounds[0].score}:null};
+  }
+  return {sets,session};
+})();
+if(typeof module!=='undefined')module.exports=Literacy;
+</script>
 <script>/* TrustLens Community web app — plain JS, no build step, no third-party requests, textContent only. */
 (() => {
   'use strict';
@@ -2458,7 +2562,110 @@ window.TrustLensOCR=(()=>{
     return h('div',{class:'sim-grid sim-links'},['money','traps'].map((id,i)=>
       h('a',{class:'card',href:'#'+id},h('strong',{},text[2*i]+' →'),h('span',{},text[2*i+1]))));
   }
-  function practice(){
+  function literacy(){
+    const box=h('section',{class:'literacy',lang:'en'});
+    let session,order;
+    const button=(id,text,onclick,ghost=false)=>h('button',{id,class:ghost?'btn ghost':'btn',onclick},text);
+    const erase=()=>button('erase','Clear this session',intro,true);
+    const option=(value,text)=>h('option',{value},text);
+    function show(title,...children){
+      const heading=h('h1',{tabindex:-1},title);
+      box.replaceChildren(heading,...children);
+      if(box.isConnected){heading.focus();heading.scrollIntoView?.({block:'start'});}
+    }
+    function intro(){
+      session=null;
+      const selector=h('select',{id:'order'},option('AB','A then B'),option('BA','B then A'));
+      show('Can you spot the extra cost?',
+        h('p',{class:'lead'},'Make six decisions on your own. Practise with feedback. Then try six new situations without help.'),
+        h('div',{class:'card'},
+          h('p',{},'All examples are fictional. Choose an action and a reason. Both must be right for one point. Review answers after each round.'),
+          h('p',{},'Each round is timed without a time limit. Help questions are optional. Nothing is sent or saved automatically. Leaving this page, reloading or changing language clears your session.'),
+          h('label',{for:'order'},'Set order · use your assigned order if you have one'),selector,
+          button('begin','Start first round',()=>{
+            order=selector.value;session=Literacy.session(order);question(0,0);
+          })),h('a',{href:'#practice'},'Back to quick practice'));
+    }
+    function question(round,index){
+      const item=session.current();
+      const group=(name,title,items)=>h('fieldset',{},h('legend',{},title),
+        ...items.map((text,i)=>h('label',{},h('input',{type:'radio',name,value:i}),text)));
+      const error=h('p',{role:'alert'});
+      show((round?'After practice':'Before practice')+' · '+(index+1)+' of 6',
+        h('progress',{max:6,value:index+1,'aria-label':'Situation number'}),
+        h('p',{class:'lead'},item.prompt),
+        group('choice','What would you do?',item.actions),group('why','Why?',item.reasons),error,
+        button('record',index===5?'Finish round':'Next situation',()=>{
+          const answers=[];
+          for(const name of ['choice','why']){
+            const selected=box.querySelector('input[name='+name+']:checked');
+            if(!selected){
+              error.textContent=name==='choice'?'Choose one action.':'Choose one reason.';
+              box.querySelector('input[name='+name+']').focus();return;
+            }
+            answers.push(Number(selected.value));
+          }
+          session.answer(...answers);
+          if(index<5)question(round,index+1);
+          else if(round)finish();
+          else plan();
+        }),erase());
+    }
+    function help(key){
+      const id='help-'+key;
+      return h('div',{},h('label',{for:id},'Did you need help in this round? (optional)'),
+        h('select',{id,onchange:e=>session.assistance(key,e.target.value||null)},
+          option('','Prefer not to say'),option('no','No'),option('yes','Yes')));
+    }
+    function review(result){
+      return h('details',{'data-feedback':''},h('summary',{},'Review set '+result.set+' answers'),
+        ...result.items.map((x,i)=>{
+          const q=Literacy.sets[result.set][i];
+          return h('section',{class:'topic'},h('strong',{},(i+1)+'. '+q.topic),
+            h('p',{},q.prompt),h('p',{},'Action '+(x.action?'correct':'missed')+' · Reason '+(x.reason?'correct':'missed')),
+            h('p',{},q.actions[q.action]+'. '+q.reasons[q.reason]+'.'));
+        }));
+    }
+    function tips(result){
+      const misses=result.items.filter(x=>!x.action||!x.reason);
+      return h('div',{id:'recommend'},h('h2',{},misses.length?'What to practise':'Skills to keep using'),
+        ...(misses.length?misses:result.items.slice(0,2)).map(x=>h('p',{},h('strong',{},x.topic+' · '),
+          Literacy.sets[result.set].find(q=>q.topic===x.topic).tip)));
+    }
+    function plan(){
+      const result=session.baseline();
+      show('First round · '+result.score+' of 6 points',help('before'),tips(result),review(result),
+        button('train','Practise with feedback',()=>{
+          show('Guided practice',h('p',{},'These six examples do not count towards either score.'),
+            practice(()=>{
+              show('Ready for six new situations?',h('p',{},'Try these independently. The second timer starts when you begin.'),
+                button('follow','Start second round',()=>{session.followUp();question(1,0);}),erase());
+            }),erase());
+        }),erase());
+    }
+    function finish(){
+      const {before,after,gain}=session.report();
+      function summary(title,r){
+        return h('section',{class:'card'},h('h2',{},title+' · Set '+r.set),
+          h('strong',{},r.score+' of 6 points'),
+          h('p',{},r.actionsCorrect+' correct actions · '+r.actionsIncorrect+' incorrect'),
+          h('p',{},r.reasonsCorrect+' of 6 correct reasons'),
+          h('p',{},r.falseAlarms+' of 1 false alarms'),
+          h('p',{},r.seconds+' seconds'),review(r));
+      }
+      show('Your learning report',h('p',{id:'gain',class:'lead'},'Change in points out of 6 · '+(gain>0?'+':'')+gain),
+        h('p',{},'One point requires a correct action and reason. A false alarm means stopping a harmless purchase.'),
+        help('after'),h('div',{class:'sim-grid'},summary('Before',before),summary('After',after)),
+        tips(after),h('p',{},'These scores describe two short exercises. They cannot predict future decisions or savings.'),
+        h('p',{},'Optional download includes scores, topic outcomes, set order, seconds and help choices. The file stays on your device unless you share it. Clearing this page does not remove downloaded files.'),
+        button('export','Download anonymous JSON',()=>{
+          const a=h('a',{href:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(session.report(),null,2)),download:'trustlens-learning.json'});
+          a.click();
+        }),erase());
+    }
+    intro();return box;
+  }
+  function practice(onDone){
     const cases=getCases();
     const area=h('div',{class:'card practice'});
     const answers=[];
@@ -2484,6 +2691,7 @@ window.TrustLensOCR=(()=>{
     function draw(){
       area.replaceChildren();
       if(index===cases.length){
+        if(onDone){onDone();return;}
         area.append(assessment(),
           h('p',{},tr('This is a practice score. It stays on this page and is not collected. Keep the checklist for your next purchase.',
             'यह एक अभ्यास स्कोर है। यह इसी पेज पर रहता है और कहीं भेजा नहीं जाता। अगली खरीदारी के लिए सूची साथ रखें।',
@@ -2493,8 +2701,8 @@ window.TrustLensOCR=(()=>{
       }
       const [topic,question,options,correct,why]=cases[index];
       const feedback=h('p',{role:'status','aria-live':'polite'});
-      const next=h('button',{class:'btn',hidden:true,'data-next':'',onclick:()=>{index++;draw();area.querySelector('h2').focus();}},
-        index===5?tr('See my score','मेरा स्कोर देखें','ನನ್ನ ಅಂಕ ನೋಡಿ'):tr('Next situation','अगली स्थिति','ಮುಂದಿನ ಸನ್ನಿವೇಶ'));
+      const next=h('button',{class:'btn',hidden:true,'data-next':'',onclick:()=>{index++;draw();area.querySelector('h2')?.focus();}},
+        index===5?(onDone?tr('Finish practice','अभ्यास पूरा करें','ಅಭ್ಯಾಸ ಮುಗಿಸಿ'):tr('See my score','मेरा स्कोर देखें','ನನ್ನ ಅಂಕ ನೋಡಿ')):tr('Next situation','अगली स्थिति','ಮುಂದಿನ ಸನ್ನಿವೇಶ'));
       const buttons=options.map((option,i)=>h('button',{class:'btn ghost','data-answer':i,onclick:()=>{
         if(!next.hidden) return;
         buttons.forEach((b,j)=>{b.disabled=true;if(j===correct)b.classList.add('correct');});
@@ -2509,10 +2717,11 @@ window.TrustLensOCR=(()=>{
         h('h2',{tabindex:-1},qLabel),h('p',{class:'lead'},question),...buttons,feedback,next);
     }
     draw();
+    if(onDone){area.lang=lang;return area;}
     return h('div',{lang},h('h1',{},tr('Would you agree?','क्या आप सहमत होंगे?','ನೀವು ಒಪ್ಪುತ್ತೀರಾ?')),
       h('p',{},tr('Six fictional choices in English. No sign-in or personal information. Choose one answer for each. The printable checklist follows your language setting.',
         'छह काल्पनिक स्थितियाँ। कोई लॉगिन या निजी जानकारी नहीं। हर स्थिति के लिए एक उत्तर चुनें। प्रिंट करने योग्य सूची आपकी चुनी हुई भाषा में रहेगी।',
-        'ಆರು ಕಾಲ್ಪನಿಕ ಆಯ್ಕೆಗಳು. ಯಾವುದೇ ಸೈನ್-ಇನ್ ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಇಲ್ಲ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಂದು ಉತ್ತರ ಆರಿಸಿ. ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿ ನಿಮ್ಮ ಭಾಷಾ ಆಯ್ಕೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ.')),simLinks(),area,checklist());
+        'ಆರು ಕಾಲ್ಪನಿಕ ಆಯ್ಕೆಗಳು. ಯಾವುದೇ ಸೈನ್-ಇನ್ ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಇಲ್ಲ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಂದು ಉತ್ತರ ಆರಿಸಿ. ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿ ನಿಮ್ಮ ಭಾಷಾ ಆಯ್ಕೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ.')),h('a',{href:'#literacy',class:'btn'},tr('Compare my skills before and after practice','अभ्यास से पहले और बाद के कौशल की तुलना करें (अंग्रेज़ी)','ಅಭ್ಯಾಸದ ಮೊದಲು ಮತ್ತು ನಂತರದ ಕೌಶಲ್ಯ ಹೋಲಿಸಿ (ಇಂಗ್ಲಿಷ್)')),simLinks(),area,checklist());
   }
   async function research(){
     const wrap=h('div',{lang},h('h1',{},tr('What did the checker miss?','जाँचकर्ता से क्या छूट गया?','ಪರಿಶೀಲಕದಿಂದ ಏನು ತಪ್ಪಿಹೋಗಿದೆ?')),
@@ -2561,7 +2770,7 @@ window.TrustLensOCR=(()=>{
 
   const money=()=>window.TrustLensSimulators(h,lang,checklist,'money');
   const traps=()=>window.TrustLensSimulators(h,lang,checklist,'traps');
-  const routes = { home, money, traps, practice, research, check, learn, about };
+  const routes = { home, money, traps, literacy, practice, research, check, learn, about };
   async function render() {
     const id = (location.hash || '#practice').slice(1);
     const route = routes[id] ? id : 'home';
@@ -2572,7 +2781,7 @@ window.TrustLensOCR=(()=>{
     const page = await routes[route]();
     if (id !== (location.hash || '#practice').slice(1)) return;
     main.replaceChildren(page);
-    document.title='TrustLens · '+w(route);
+    document.title='TrustLens · '+(route==='literacy'?'Learning check':w(route));
     document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.route===route)a.setAttribute('aria-current','page');});
     if (!window.__first) { window.__first = true; } else main.focus({ preventScroll: true });
   }

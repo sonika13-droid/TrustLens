@@ -82,3 +82,5 @@ See [audit and roadmap](research/PHASE-1.md). Baseline 110 passing. New failures
 Phase 1 approved for branch push only. Automatic Vercel deployment disabled for both phase branches. Phase 2 branches from Phase 1. No merge requested.
 
 Phase 2 scoring. Twelve fictional English items, two orders, one benign case per round. Timings exclude practice. Initial missing module reproduced. 115 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77. No participant results or equivalence claims.
+
+Phase 2 workflow. Preserved the quick quiz and added the learning check. Missing entry and confusing practice exit reproduced and fixed. 116 tests passed. Frozen micro P 1.00 R 0.63 F1 0.77. Both assessment orders passed offline keyboard checks at four widths. No assessment requests observed. Existing web test intermittently timed out returning from print. No user testing or deployment.

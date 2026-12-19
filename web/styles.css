@@ -215,3 +215,16 @@ body.contrast .hero .lead{color:white}
 
 .ocr-review:not([hidden]){display:flex;align-items:flex-start;gap:.7rem;padding:.75rem 0;cursor:pointer;overflow-wrap:anywhere}
 #verify-ocr{width:1.5rem;height:1.5rem;flex:none;margin:0}
+
+.literacy{max-width:46rem;margin:auto;overflow-wrap:anywhere}
+.literacy h1{scroll-margin-top:7rem}
+.literacy fieldset{min-width:0;border:0;margin:1rem 0;padding:0}
+.literacy legend,.literacy summary{font-weight:700;padding:.5rem 0}
+.literacy summary,.literacy fieldset label{cursor:pointer}
+.literacy fieldset label{display:flex;align-items:center;gap:.8rem;min-height:48px;border:1px solid var(--line);border-radius:.75rem;padding:.75rem;margin:.4rem 0}
+.literacy input{flex:none;width:1.25rem;height:1.25rem;accent-color:var(--brand)}
+.literacy label:has(:checked){border:2px solid var(--brand);font-weight:700}
+.literacy label:focus-within,.literacy summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.literacy select,.literacy .btn{display:block;max-width:100%;margin:.8rem 0;min-height:48px}
+.literacy progress{width:100%;accent-color:var(--brand)}
+.literacy .sim-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
