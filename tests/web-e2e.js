@@ -61,7 +61,11 @@ const puppeteer=require('puppeteer-core');
     assert.ok(!(await page.$eval('main',e=>e.innerText)).includes('UniqueTestToken'));
     assert.ok(await page.$$eval('textarea,.private-source',els=>els.every(e=>getComputedStyle(e).display==='none')));
     await page.emulateMediaType('screen');
-    await page.click('a[href="#research"]');
+    // Stop the result scroll and restore the screen header after print layout.
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await page.waitForFunction(()=>document.querySelector('nav a[href="#research"]').getBoundingClientRect().height>0);
+    await page.click('nav a[href="#research"]');
+    await page.waitForFunction(()=>location.hash==='#research');
     await page.waitForSelector('meter');
     assert.equal((await page.$$('meter')).length,9);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320);
