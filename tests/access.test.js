@@ -228,3 +228,39 @@ test('loading announces busy, prevents premature analysis and recovers after a f
  assert.ok(!run.disabled);assert.match($('#ocr-status').textContent,/Could not read screenshot/);
  assert.ok($('#verify-ocr').parentElement.hidden);
 });
+
+test('experimental text check is separate, translated, attributable and never reassuring',async t=>{
+ const {w,$}=await page(t,'check');
+ const set=s=>{$('textarea').value=s;$('textarea').dispatchEvent(new w.Event('input'));};
+ for(const [lang,text,notice] of [['en','हर महीने आपके खाते से पैसे काटे जाएंगे।','Experimental'],
+ ['hi','ऋण से ₹500 प्रोसेसिंग फीस काटी जाएगी।','प्रयोग'],['kn','ರದ್ದು ಮಾಡಲು ಶಾಖೆಗೆ ಹೋಗಬೇಕು.','ಪ್ರಾಯೋಗಿಕ']]){
+   $('#lang').value=lang;$('#lang').dispatchEvent(new w.Event('change'));
+   await new Promise(r=>setImmediate(r));
+   assert.ok($('#regional').hidden);
+   set(text);
+   assert.ok(!$('#regional').hidden);
+   $('#regional').click();
+   assert.ok($('.results').textContent.includes(notice));
+   assert.equal($('.finding .private-source').textContent,text.slice(0,-1));
+   assert.ok($('.finding .next-step').textContent.length>10);
+   assert.equal(w.document.activeElement,$('.results'));
+   set('ಪ್ರತಿ ತಿಂಗಳು ನಿಮ್ಮ ವಿವರ ಬರುತ್ತದೆ.');
+   assert.equal($('.results').textContent,'');
+   $('#regional').click();
+   assert.ok(!$('.finding'));assert.ok($('.results').textContent.includes(notice));
+   assert.doesNotMatch($('.results').textContent,/No warning found/i);
+   set('Your plan is billed monthly.');assert.ok($('#regional').hidden);
+ }
+});
+test('regional OCR checks require explicit verification and reset after an edit',async t=>{
+ const {w,$}=await page(t,'check');
+ w.TrustLensOCR.read=async()=> 'ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ.';
+ const photo=$('#photo');$('#ocr-language').value='kan';
+ Object.defineProperty(photo,'files',{value:[new w.File(['a'],'test.png',{type:'image/png'})]});
+ await photo.onchange();
+ assert.equal($('#verify-ocr').parentElement.hidden,false);
+ $('#regional').click();assert.ok(!$('.finding'));assert.equal(w.document.activeElement,$('#verify-ocr'));
+ $('#verify-ocr').click();$('#regional').click();assert.equal($('.finding blockquote').lang,'kn');
+ $('textarea').dispatchEvent(new w.Event('input'));assert.ok(!$('#verify-ocr').checked);
+ $('#regional').click();assert.ok(!$('.finding'));
+});

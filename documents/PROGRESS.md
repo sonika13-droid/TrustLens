@@ -100,3 +100,5 @@ See [Phase 3 handoff](research/PHASE-3.md). Final checks 123 passed, 0 failed. N
 Phase 4 branches from 0a519e4. Automatic deployments excluded after a failed configuration check. Baseline 123 passing. Frozen English P 1.00 R 0.63 F1 0.77. Local, opt-in regional checks and an accessibility audit planned.
 
 Phase 4 experimental rules. Tests failed before module creation. 126 passed, 0 failed. Frozen English P 1.00 R 0.63 F1 0.77. Authored development probes only. No independent language validation.
+
+Phase 4 web and standalone checker. New tests for pasted text and OCR confirmation went from red to green. 128 tests passed, 0 failed. English regression unchanged. Experimental three-topic checks and translations await native review. Chrome web, offline, startup and cache passed.
