@@ -90,3 +90,5 @@ Phase 2 handoff. See [learning protocol](research/PHASE-2.md). Restored screen s
 Phase 3 starts from Phase 2 at 29dbe7a. Baseline 115 passing and one guide link failure fixed on this branch. Deployment exclusion verified. 116 passed. Regression P 1.00 R 0.63 F1 0.77.
 
 Two red development probes fixed using existing YouTube and Netflix excerpts only. Negative controls and mixed provider change remain covered. 117 tests passed. Frozen P 1.00 R 0.63 F1 0.77 unchanged. No independent accuracy claim.
+
+Phase 3 annotation infrastructure. Red missing module followed by 120 passing tests. Five Chrome suites passed for the rule change. Regression P 1.00 R 0.63 F1 0.77. Structural test markers only. Independent source collection and review pending.

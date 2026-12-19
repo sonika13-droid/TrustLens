@@ -74,6 +74,9 @@ function agreement(rows){
 }
 function heldOut(submitted){
   validate(submitted);
+  return checkSources(submitted);
+}
+function checkSources(submitted){
   const test=submitted.filter(r=>r.split==='test');
   if(!test.length) throw Error('Need test providers');
   const sources=fs.readdirSync(path.join(root,'documents/research'))
@@ -128,4 +131,4 @@ if(require.main===module){
   fs.writeFileSync(dest+'.csv',[keys.join(','),...report.methods.map(m=>keys.map(k=>m[k]).join(','))].join('\n')+'\n');
   console.table(report.methods.map(({per,...m})=>m));
 }
-module.exports={validate,metrics,agreement,heldOut};
+module.exports={validate,metrics,agreement,heldOut,checkSources};
