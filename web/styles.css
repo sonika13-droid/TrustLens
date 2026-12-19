@@ -258,3 +258,9 @@ header.site :is(.lang,.reader,nav),#settings>*,.summary-only .row>*{max-width:10
  .evidence-page .btn{width:100%;text-align:center}
 }
 @media print{.evidence-page [data-evidence=engineering]{break-inside:auto}}
+.miss-list{border-block:1px solid var(--line);padding:.4rem 0;margin:1rem 0}
+.miss-list summary{cursor:pointer;padding:.75rem 0;font-weight:700;color:var(--brand)}
+.miss-list p{margin:.3rem 0 1rem}
+.evidence-page h4{font-size:1.1em;margin:0 0 .8rem}
+.evidence-page .tablewrap:focus-visible,.miss-list summary:focus-visible{outline:3px solid var(--brand2);outline-offset:3px}
+@media print{.evidence-page table{font-size:10pt}.evidence-page th,.evidence-page td{padding:4px}}

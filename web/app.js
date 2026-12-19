@@ -663,33 +663,50 @@
       return page;
     }
     const comparison=await api('/ml-results.json').catch(()=>null);
-    if(comparison)wrap.append(h('h2',{},tr('Should a passage get a second look?','क्या किसी अनुच्छेद को दोबारा देखना चाहिए?','ಒಂದು ಪ್ಯಾರಾಗೆ ಎರಡನೇ ನೋಟ ಬೇಕೇ?')),
+    const engine=r.methods.find(m=>m.name==='TrustLens');
+    const missed=Object.entries(engine.per).filter(([,m])=>m.fn>0);
+    if(missed.length)wrap.append(h('details',{class:'miss-list'},
+      h('summary',{},tr('What can I check when the tool misses something?','जाँच में कुछ छूट जाए तो मैं क्या देखूँ?','ಪರಿಶೀಲನೆಯಲ್ಲಿ ಏನಾದರೂ ತಪ್ಪಿದರೆ ನಾನು ಏನು ನೋಡಬೇಕು?')),
+      h('p',{},tr('The English rules missed at least one example in each topic below. A quiet checker cannot guarantee safety.',
+        'नीचे हर विषय का कम से कम एक उदाहरण अंग्रेज़ी नियमों से छूट गया। चेतावनी न मिलना सुरक्षा की गारंटी नहीं है।',
+        'ಕೆಳಗಿನ ಪ್ರತಿ ವಿಷಯದಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ನಿಯಮಗಳು ಕನಿಷ್ಠ ಒಂದು ಉದಾಹರಣೆಯನ್ನು ತಪ್ಪಿಸಿವೆ. ಎಚ್ಚರಿಕೆ ಇಲ್ಲದಿರುವುದು ಸುರಕ್ಷತೆಯ ಭರವಸೆಯಲ್ಲ.')),
+      h('ul',{},missed.map(([id])=>{
+        const topic=Policy.CATEGORIES.find(c=>c.id===id);
+        return h('li',{'data-miss':id},h('strong',{},I18n.category(lang,id,topic).label),
+          h('p',{},I18n.action(lang,id,topic.tip)));
+      }))));
+    if(comparison?.methods?.length)wrap.append(h('h3',{},tr('Should a passage get a second look?','क्या किसी अनुच्छेद को दोबारा देखना चाहिए?','ಒಂದು ಪ್ಯಾರಾಗೆ ಎರಡನೇ ನೋಟ ಬೇಕೇ?')),
       h('p',{},tr('Binary comparison on 30 familiar passages. The models trained on 129 other examples. Eighteen passages have one or more labels. This task does not identify which category applies.',
         '30 परिचित अनुच्छेदों पर तुलना। मॉडल को 129 अन्य उदाहरणों पर प्रशिक्षित किया गया। अठारह अनुच्छेदों में एक या अधिक लेबल हैं। यह कार्य श्रेणी की पहचान नहीं करता।',
         '30 ಪರಿಚಿತ ಪ್ಯಾರಾಗಳ ಮೇಲೆ ಹೋಲಿಕೆ. ಮಾದರಿಗಳನ್ನು 129 ಇತರ ಉದಾಹರಣೆಗಳ ಮೇಲೆ ತರಬೇತಿ ನೀಡಲಾಗಿದೆ. ಹದಿನೆಂಟು ಪ್ಯಾರಾಗಳಲ್ಲಿ ಒಂದು ಅಥವಾ ಹೆಚ್ಚು ಲೇಬಲ್‌ಗಳಿವೆ. ಈ ಕಾರ್ಯವು ವರ್ಗವನ್ನು ಗುರುತಿಸುವುದಿಲ್ಲ.')),
-      h('div',{class:'tablewrap'},h('table',{},h('thead',{},h('tr',{},[
+      h('div',{class:'tablewrap',tabindex:0,role:'region','aria-label':tr('Passage comparison','अनुच्छेद तुलना','ಪ್ಯಾರಾಗಳ ಹೋಲಿಕೆ')},h('table',{},h('thead',{},h('tr',{},[
         tr('Method','तरीका','ವಿಧಾನ'),tr('Found','मिले','ಪತ್ತೆಯಾದವು'),tr('False alarms','गलत चेतावनी','ತಪ್ಪು ಎಚ್ಚರಿಕೆಗಳು'),tr('Missed','छूटे','ತಪ್ಪಿಹೋದವು'),'F1'
       ].map(s=>h('th',{scope:'col'},s)))),
         h('tbody',{},comparison.methods.map(m=>h('tr',{},h('th',{scope:'row'},m.name),[m.tp,m.fp,m.fn,m.f1].map(n=>h('td',{},n))))))),
       h('p',{},tr('The hybrid flags a passage if a rule matches or both text models flag it. A model suggestion may be wrong. No independent accuracy estimate is available.',
         'हाइब्रिड तरीका तब संकेत देता है जब कोई नियम मेल खाए या दोनों टेक्स्ट मॉडल उसे चिह्नित करें। मॉडल का सुझाव गलत भी हो सकता है। कोई स्वतंत्र सटीकता अनुमान उपलब्ध नहीं है।',
-        'ಒಂದು ನಿಯಮ ಹೊಂದಿಕೆಯಾದರೆ ಅಥವಾ ಎರಡೂ ಪಠ್ಯ ಮಾದರಿಗಳು ಗುರುತಿಸಿದರೆ ಹೈಬ್ರಿಡ್ ಸೂಚಿಸುತ್ತದೆ. ಮಾದರಿಯ ಸಲಹೆ ತಪ್ಪಾಗಿರಬಹುದು. ಯಾವುದೇ ಸ್ವತಂತ್ರ ನಿಖರತೆ ಅಂದಾಜು ಲಭ್ಯವಿಲ್ಲ.')),
-      h('h2',{},tr('Which categories were identified?','कौन-सी श्रेणियाँ पहचानी गईं?','ಯಾವ ವರ್ಗಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ?')));
-    const engine=r.methods.find(m=>m.name==='TrustLens');
+        'ಒಂದು ನಿಯಮ ಹೊಂದಿಕೆಯಾದರೆ ಅಥವಾ ಎರಡೂ ಪಠ್ಯ ಮಾದರಿಗಳು ಗುರುತಿಸಿದರೆ ಹೈಬ್ರಿಡ್ ಸೂಚಿಸುತ್ತದೆ. ಮಾದರಿಯ ಸಲಹೆ ತಪ್ಪಾಗಿರಬಹುದು. ಯಾವುದೇ ಸ್ವತಂತ್ರ ನಿಖರತೆ ಅಂದಾಜು ಲಭ್ಯವಿಲ್ಲ.')));
+    else wrap.append(h('p',{role:'status'},tr('Passage comparison unavailable.','अनुच्छेद तुलना उपलब्ध नहीं है।','ಪ್ಯಾರಾಗಳ ಹೋಲಿಕೆ ಲಭ್ಯವಿಲ್ಲ.')));
+    wrap.append(h('h3',{},tr('Which categories were identified?','कौन-सी श्रेणियाँ पहचानी गईं?','ಯಾವ ವರ್ಗಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ?')));
     wrap.append(h('p',{class:'lead'},tr(
       'On '+r.samples+' English examples, TrustLens found '+engine.tp+' of '+(engine.tp+engine.fn)+' expected labels. '+engine.fn+' were missed.',
       r.samples+' अंग्रेज़ी उदाहरणों में TrustLens ने '+(engine.tp+engine.fn)+' में से '+engine.tp+' अपेक्षित लेबल पाए। '+engine.fn+' छूट गए।',
       r.samples+' ಇಂಗ್ಲಿಷ್ ಉದಾಹರಣೆಗಳಲ್ಲಿ TrustLens '+(engine.tp+engine.fn)+' ನಿರೀಕ್ಷಿತ ಲೇಬಲ್‌ಗಳಲ್ಲಿ '+engine.tp+' ಅನ್ನು ಕಂಡುಹಿಡಿದಿದೆ. '+engine.fn+' ತಪ್ಪಿಹೋಗಿವೆ.')),
-      h('div',{class:'grid'},r.methods.map(m=>h('section',{class:'card'},h('h2',{},m.name),
-        ['precision','recall','f1'].map(k=>h('div',{class:'metric'},h('span',{},k==='f1'?'F1':k==='precision'?tr('precision','सटीकता (precision)','ನಿಖರತೆ (precision)'):tr('recall','कवरेज (recall)','ವ್ಯಾಪ್ತಿ (recall)')),h('meter',{min:0,max:1,value:m[k],'aria-label':k}),h('b',{},m[k]?.toFixed(3)??'—'))),
+      h('div',{class:'grid'},r.methods.map(m=>h('section',{class:'card'},h('h4',{},m.name),
+        ['precision','recall','f1'].map(k=>{
+          const label=k==='f1'?'F1':k==='precision'?tr('Precision','सटीकता','ನಿಖರತೆ'):tr('Recall','कवरेज','ವ್ಯಾಪ್ತಿ');
+          return h('div',{class:'metric'},h('span',{},label),
+            m[k]==null?null:h('meter',{min:0,max:1,value:m[k],'aria-label':m.name+' · '+label}),
+            h('b',{},m[k]?.toFixed(3)??'—'));
+        }),
         h('p',{},m.tp+tr(' correct · ',' सही · ',' ಸರಿ · ')+m.fp+tr(' false · ',' गलत · ',' ತಪ್ಪು · ')+m.fn+tr(' missed',' छूटे',' ತಪ್ಪಿಹೋದವು')),
         h('p',{},m.benignAlerts+tr(' of ',' / ',' / ')+r.benign+tr(' benign examples flagged',' सामान्य उदाहरण चिह्नित',' ಸಾಮಾನ್ಯ ಉದಾಹರಣೆಗಳು ಗುರುತಿಸಲ್ಪಟ್ಟವು')),
         h('small',{},m.msPerClause+tr(' ms per clause',' ms प्रति खंड',' ms ಪ್ರತಿ ಷರತ್ತಿಗೆ'))))),
       h('p',{},tr('Precision asks how many flags were correct. Recall asks how many expected labels were found. F1 balances both. A single example can have multiple labels. Timing is the median of 31 local batches after five warm-ups.',
         'सटीकता बताती है कि कितने संकेत सही थे। कवरेज बताता है कि कितने अपेक्षित लेबल मिले। F1 दोनों का संतुलन है। एक उदाहरण में कई लेबल हो सकते हैं।',
         'ನಿಖರತೆ ಎಷ್ಟು ಸೂಚನೆಗಳು ಸರಿಯಾಗಿದ್ದವು ಎಂಬುದನ್ನು ಹೇಳುತ್ತದೆ. ವ್ಯಾಪ್ತಿ ಎಷ್ಟು ನಿರೀಕ್ಷಿತ ಲೇಬಲ್‌ಗಳು ಸಿಕ್ಕವು ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ. F1 ಎರಡನ್ನೂ ಸಮತೋಲನಗೊಳಿಸುತ್ತದೆ.')),
-      h('h2',{},tr('TrustLens by category','श्रेणी के अनुसार TrustLens','ವರ್ಗದ ಪ್ರಕಾರ TrustLens')),
-      h('div',{class:'tablewrap'},h('table',{},h('thead',{},h('tr',{},[
+      h('h3',{},tr('TrustLens by category','श्रेणी के अनुसार TrustLens','ವರ್ಗದ ಪ್ರಕಾರ TrustLens')),
+      h('div',{class:'tablewrap',tabindex:0,role:'region','aria-label':tr('Results by category','श्रेणी के परिणाम','ವರ್ಗವಾರು ಫಲಿತಾಂಶಗಳು')},h('table',{},h('thead',{},h('tr',{},[
         tr('Category','श्रेणी','ವರ್ಗ'),tr('Correct','सही','ಸರಿ'),tr('False alarms','गलत चेतावनी','ತಪ್ಪು ಎಚ್ಚರಿಕೆಗಳು'),tr('Missed','छूटे','ತಪ್ಪಿಹೋದವು')
       ].map(k=>h('th',{scope:'col'},k)))),
         h('tbody',{},Object.entries(engine.per).map(([id,m])=>h('tr',{},h('th',{scope:'row'},I18n.category(lang,id,{label:id.replaceAll('_',' ')}).label),[m.tp,m.fp,m.fn].map(n=>h('td',{},n))))))),

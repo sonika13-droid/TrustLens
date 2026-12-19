@@ -59,3 +59,19 @@ test('missing benchmark leaves learning and inclusion visible without fabricated
  assert.ok(d.querySelector('[data-evidence=inclusion]'));assert.equal(d.querySelectorAll('meter').length,0);
  assert.ok(requests.every(p=>['/results.json','/ml-results.json'].includes(p)));
 });
+
+test('known misses give a manual check for each affected category even without ML results',async t=>{
+ const {window:w}=new JSDOM(read('web/index.html'),{url:'https://fiction.test/#research',runScripts:'outside-only'});
+ t.after(()=>w.close());
+ const r=JSON.parse(read('web/results.json'));
+ w.fetch=async p=>p==='/results.json'?{ok:true,json:async()=>r}:{ok:false};
+ for(const f of ['src/i18n.js','src/policy-engine.js','web/app.js'])w.eval(read(f));
+ await new Promise(r=>setImmediate(r));
+ const d=w.document,expected=Object.entries(r.methods.find(m=>m.name==='TrustLens').per).filter(([,m])=>m.fn>0);
+ const items=[...d.querySelectorAll('[data-miss]')];
+ assert.deepEqual(items.map(e=>e.dataset.miss),expected.map(([id])=>id));
+ for(const el of items)assert.ok(el.querySelector('p').textContent.length>10);
+ assert.match(d.querySelector('main').textContent,/passage comparison unavailable/i);
+ assert.equal(d.querySelectorAll('.tablewrap[tabindex="0"][aria-label]').length,1);
+ assert.equal(d.querySelectorAll('meter').length,9);
+});

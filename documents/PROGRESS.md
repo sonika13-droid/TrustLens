@@ -114,3 +114,5 @@ Phase 5 from 795588c. Deployment guard checked after initial failure. Baseline N
 Phase 5 evidence integrity. Reproduced outdated engine hash and regenerated web and standalone regression summaries. Guard checks method counts, hashes and CSV consistency. Frozen fixture untouched. 131 passing, 0 failures. P 1.00 R 0.63 F1 0.77.
 
 Phase 5 Evidence page. Two red tests fixed. Participant results explicitly pending. Learning and inclusion survive missing benchmark data. Verified 133 tests passing and unchanged English regression. Chrome web, cache and disconnected tests passed. Hindi and Kannada drafts pending native review.
+
+Added manual checks for seven missed categories and distinct meter names. Fixed partial data display when ML comparison is unavailable. New red tests passed. 134 tests passed, 0 failed. English regression unchanged. Chrome evidence suite passed in three languages at four widths on standalone and cached offline apps.
