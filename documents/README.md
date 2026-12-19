@@ -4,6 +4,8 @@
 
 ## Start here for Review II
 
+[Phase 3 independent evaluation and six-method results](research/PHASE-3.md) · [Phase 2 learning check](research/PHASE-2.md)
+
 [Accessible edition guide](guides/ACCESSIBLE-EDITION.md) · [Machine learning and OCR supplement](research/ML-NOTES.md)
 
 [Self-guided money and dark pattern simulators](guides/SIMULATORS.md) · Includes example calculations and a no-workshop demonstration.
