@@ -4,6 +4,8 @@
 
 ## Start here for Review II
 
+[Phase 4 language coverage and targeted WCAG audit](research/PHASE-4.md)
+
 [Phase 3 independent evaluation and six-method results](research/PHASE-3.md) · [Phase 2 learning check](research/PHASE-2.md)
 
 [Accessible edition guide](guides/ACCESSIBLE-EDITION.md) · [Machine learning and OCR supplement](research/ML-NOTES.md)

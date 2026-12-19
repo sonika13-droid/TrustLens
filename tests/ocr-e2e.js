@@ -135,6 +135,15 @@ const {pathToFileURL}=require('node:url');
           assert.match(result,/\b249\b/);
           assert.ok(result.replace(/\s+/g,' ').includes(copy));
           assert.match(await page.$eval('#ocr-status',el=>el.textContent),/No warning check was run/);
+          await page.click('#regional');
+          assert.ok(await page.$eval('#verify-ocr',el=>document.activeElement===el));
+          await page.click('#verify-ocr');
+          await page.click('#regional');
+          assert.match(await page.$eval('.results',el=>el.innerText),/Experimental/);
+          // Only the Hindi checkout states a deduction. The Kannada price alone is ambiguous.
+          assert.equal((await page.$$('.finding')).length,code==='hin'?1:0);
+          if(code==='hin')assert.equal(await page.$eval('.finding blockquote',el=>el.textContent),result.trim());
+          assert.doesNotMatch(await page.$eval('.results',el=>el.textContent),/No warning found/);
         }
       }
       // A rupee glyph can merge into the digits. Reject a confidently wrong amount.

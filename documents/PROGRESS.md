@@ -106,3 +106,5 @@ Phase 4 web and standalone checker. New tests for pasted text and OCR confirmati
 Phase 4 accessibility. Fixed field contrast, mobile senior text size, visible label mismatch, header order and untranslated landmark names after failing checks. 129 passing. Chrome inclusion check passed across three languages and four widths with sampled contrast and 200% root text. No manual conformance claim.
 
 Fixed a failing grouped-amount check in both scripts. Raw evidence unchanged. 130 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77. Rechecked Chrome inclusion and cache upgrade.
+
+Phase 4 handoff. See [inclusion audit](research/PHASE-4.md). Nine Chrome suites passed during this phase. Verified Hindi deduction versus ambiguous Kannada price in offline file and cached app. Earlier rupee OCR omission still present with a warning. Human screen-reader and physical Android checks plus native review pending. No merge or deployment. Await Phase 5 approval.

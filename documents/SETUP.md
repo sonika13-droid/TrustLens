@@ -145,7 +145,7 @@ Choose Settings and the site mode to override Automatic. Never stops automatic s
 
 ## Quick check on a phone
 
-The installed web app opens the checker. On the website choose Check text or image. Paste English text or choose **Screenshot language** before selecting a cropped PNG, JPEG or WebP. Remove private details first. Compare the editable text against the image, including amounts and dates. Hindi and Kannada support transcription and manual review only. For English, correct any OCR errors, tick the comparison box, select Analyse text and check the action. View details contains all supporting excerpts. The suggested next step cannot establish that a product is safe.
+The installed web app opens the checker. On the website choose Check text or image. Paste English text or choose **Screenshot language** before selecting a cropped PNG, JPEG or WebP. Remove private details first. Compare the editable text against the image, including amounts and dates. For Hindi or Kannada text, correct errors, confirm any screenshot text and choose the experimental button. It covers selected recurring payment, processing fee and cancellation phrases. See the [scope and audit](research/PHASE-4.md). For English, correct any OCR errors, tick the comparison box, select Analyse text and check the action. View details contains all supporting excerpts. The suggested next step cannot establish that a product is safe.
 
 ### Optional Android share receiver
 
