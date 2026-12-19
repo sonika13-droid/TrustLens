@@ -2,7 +2,7 @@
 
 ## Try the learning check
 
-Open [the offline app](TrustLens-offline.html#literacy) or choose **Practise → Compare my skills before and after practice**. The quick quiz still works separately. The two scored rounds are in English. The middle practice uses the existing interface language. Select that language before starting. The Hindi and Kannada drafts await native review.
+Open [the offline app](TrustLens-offline.html) and choose **Practise → Compare my skills before and after practice**. The quick quiz still works separately. The two scored rounds are in English. The middle practice uses the existing interface language. Select that language before starting. The Hindi and Kannada drafts await native review.
 
 1. Choose A then B or B then A. For a future approved study, alternate assigned order across consenting adults and balance the groups as closely as possible. The app cannot balance order across devices by itself.
 2. Answer six fictional decisions without the checker. Select one action and one explanation per decision. The final answer closes the round. No answer feedback appears before then.

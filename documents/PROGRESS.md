@@ -86,3 +86,5 @@ Phase 2 scoring. Twelve fictional English items, two orders, one benign case per
 Phase 2 workflow. Preserved the quick quiz and added the learning check. Missing entry and confusing practice exit reproduced and fixed. 116 tests passed. Frozen micro P 1.00 R 0.63 F1 0.77. Both assessment orders passed offline keyboard checks at four widths. No assessment requests observed. Existing web test intermittently timed out returning from print. No user testing or deployment.
 
 Phase 2 handoff. See [learning protocol](research/PHASE-2.md). Restored screen scroll and checked visible navigation after print. Two consecutive web runs passed. Eight Chrome suites passed during Phase 2 including OCR, share bridge, startup, offline, cache, extension, web and literacy. Physical phones, native review, human comprehension and set comparability pending. Awaiting Phase 3 approval.
+
+Phase 3 starts from Phase 2 at 29dbe7a. Baseline 115 passing and one guide link failure fixed on this branch. Deployment exclusion verified. 116 passed. Regression P 1.00 R 0.63 F1 0.77.
