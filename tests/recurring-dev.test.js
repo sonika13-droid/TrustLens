@@ -21,3 +21,15 @@ test('frequency negation applies to the denied charge only',()=>{
  }
  assert.ok(debit('You are not charged monthly but are billed annually.'));
 });
+
+test('development probes distinguish passive recurring billing and a customer choosing to change plans',()=>{
+ const rows=require('../documents/research/public-dev.json');
+ const cycle=rows.find(r=>r.provider==='YouTube').t;
+ const choice=rows.find(r=>r.provider==='Netflix'&&r.t.includes('change your plan')).t;
+ const changes=t=>require('../src/policy-engine').analyze(t).findings.some(f=>f.category==='unilateral_changes');
+ assert.deepEqual([debit(cycle),changes(choice)],[true,false]);
+ assert.ok(!debit(cycle.replace('automatically','not automatically')));
+ assert.ok(!debit(cycle.replace('automatically be charged','automatically be charged only once for')));
+ assert.ok(!debit(cycle.split(' at the start')[0]));
+ assert.ok(changes(choice+' We may change your plan without prior notice.'));
+});

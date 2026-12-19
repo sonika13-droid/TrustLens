@@ -889,6 +889,7 @@ body.contrast .hero .lead{color:white}
       plain: 'Your account, card or wallet can be charged automatically — often again and again — without you approving each payment.',
       tip: 'Check how to cancel, and prefer paying manually. Set a bank alert for debits.',
       anchors: [
+        [/\byou(?:['’]ll| will) automatically be (?:charged|billed) (?:the )?(?:(?:membership|subscription|plan) )?(?:price|fee) at the start of (?:each|every) (?:new )?billing cycle\b/i, 2.5],
         [/\b(?:lender|we|bank)\s+(?:(?:will|may|can)\s+)?(?:withdraw|deduct|debit)\w*\s+(?:each|every|your|the)\s+(?:monthly\s+)?(?:instalments?|installments?|payments?|emis?)\b[^.;]{0,45}\b(?:account|wallet|card)\b/i, 2.6],
         [/\b(?:paid )?(?:subscriptions?|memberships?|plans?)\b[^.;]{0,80}\b(?:will )?automatically continue (?:each|every) (?:month|week|year) until you cancel\b/i, 2.5],
         [/\bpaid (?:subscriptions?|memberships?|plans?) continue indefinitely until cancel(?:led|ed)\b/i, 2.5],
@@ -997,7 +998,7 @@ body.contrast .hero .lead{color:white}
       plain: 'The company can change the rules, fees or your access whenever it likes, sometimes without warning.',
       tip: 'Note the date you agreed and re-check terms before big payments.',
       anchors: [
-        [/\b(modify|change|amend|update|alter|revise|discontinue|terminate|suspend)\w*\b[^.;]{0,60}\b(at any time|at (?:our|its) (?:sole )?discretion|without (?:prior )?(?:notice|intimation|consent|liability))/i, 2.1],
+        [/(?<!\byou (?:can|may) (?:easily )?)\b(modify|change|amend|update|alter|revise|discontinue|terminate|suspend)\w*\b[^.;]{0,60}\b(at any time|at (?:our|its) (?:sole )?discretion|without (?:prior )?(?:notice|intimation|consent|liability))/i, 2.1],
         [/\bsole (?:and absolute )?discretion\b/i, 1.6],
         [/\bwithout (?:any )?(?:prior )?(?:notice|intimation)\b/i, 1.5],
       ],

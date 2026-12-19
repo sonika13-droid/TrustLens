@@ -88,3 +88,5 @@ Phase 2 workflow. Preserved the quick quiz and added the learning check. Missing
 Phase 2 handoff. See [learning protocol](research/PHASE-2.md). Restored screen scroll and checked visible navigation after print. Two consecutive web runs passed. Eight Chrome suites passed during Phase 2 including OCR, share bridge, startup, offline, cache, extension, web and literacy. Physical phones, native review, human comprehension and set comparability pending. Awaiting Phase 3 approval.
 
 Phase 3 starts from Phase 2 at 29dbe7a. Baseline 115 passing and one guide link failure fixed on this branch. Deployment exclusion verified. 116 passed. Regression P 1.00 R 0.63 F1 0.77.
+
+Two red development probes fixed using existing YouTube and Netflix excerpts only. Negative controls and mixed provider change remain covered. 117 tests passed. Frozen P 1.00 R 0.63 F1 0.77 unchanged. No independent accuracy claim.
