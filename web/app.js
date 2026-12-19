@@ -61,8 +61,8 @@
         card('practice','02',w('practice'),t('Answer six questions and print a personal learning plan.','छह सवालों का जवाब दें और अभ्यास योजना पाएँ।','ಆರು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಕಲಿಕೆಯ ಯೋಜನೆ ಪಡೆಯಿರಿ.')),
         card('learn','03',w('learn'),t('Recognise pressure tactics and find consumer support.','दबाव की चालें पहचानें और सहायता पाएँ।','ಒತ್ತಡದ ತಂತ್ರಗಳನ್ನು ಗುರುತಿಸಿ ಸಹಾಯ ಪಡೆಯಿರಿ.'))),
       h('p',{class:'note'},t('No account or facilitator needed. Phone-only users can use the simulators and printable checklist. Full detection works in English only. Experimental Hindi and Kannada checks and drafts are awaiting native review.',
-        'किसी खाते या प्रशिक्षक की आवश्यकता नहीं। फ़ोन उपयोगकर्ता भी सिम्युलेटर और प्रिंट करने योग्य सूची का उपयोग कर सकते हैं। नीति पाठ की जाँच केवल अंग्रेज़ी टेक्स्ट पर काम करती है।',
-        'ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಮಾರ್ಗದರ್ಶಕರ ಅಗತ್ಯವಿಲ್ಲ. ಫೋನ್ ಬಳಕೆದಾರರು ಸಿಮ್ಯುಲೇಟರ್‌ಗಳು ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿಯನ್ನು ಬಳಸಬಹುದು. ನೀತಿ ಪಠ್ಯ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.')),
+        'किसी खाते या प्रशिक्षक की आवश्यकता नहीं। फ़ोन उपयोगकर्ता भी सिम्युलेटर और प्रिंट करने योग्य सूची का उपयोग कर सकते हैं। पूरी जाँच अंग्रेज़ी में है। हिन्दी और कन्नड़ की प्रयोगात्मक जाँच और अनुवाद की मातृभाषी समीक्षा बाकी है।',
+        'ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಮಾರ್ಗದರ್ಶಕರ ಅಗತ್ಯವಿಲ್ಲ. ಫೋನ್ ಬಳಕೆದಾರರು ಸಿಮ್ಯುಲೇಟರ್‌ಗಳು ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿಯನ್ನು ಬಳಸಬಹುದು. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆ ಮತ್ತು ಅನುವಾದಗಳಿಗೆ ಮಾತೃಭಾಷಿಕರ ವಿಮರ್ಶೆ ಬಾಕಿ ಇದೆ.')),
       checklist());
   }
 
@@ -190,7 +190,7 @@
     }
   }
   async function check() {
-    const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…'), 'aria-label': tr('Policy text', 'नीति का टेक्स्ट', 'ನೀತಿ ಪಠ್ಯ') });
+    const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…') });
     const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});

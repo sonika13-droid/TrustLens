@@ -14,6 +14,12 @@
       if(key==='install'&&installer) el.textContent=i.t(l,'installReady');
       else el.textContent=i.t(l,key);
     });
+    const [nav,settings]=({
+      en:['Main','Reading settings'],hi:['मुख्य मेन्यू','पढ़ने की सेटिंग'],kn:['ಮುಖ್ಯ ಮೆನು','ಓದುವ ಸೆಟ್ಟಿಂಗ್‌ಗಳು']
+    })[l]||['Main','Reading settings'];
+    $('nav').setAttribute('aria-label',nav);
+    $('settings').setAttribute('aria-label',settings);
+    $('lang').setAttribute('aria-label',i.t(l,'language'));
     listVoices();
   }
   window.TrustLensAccess={applyLang};

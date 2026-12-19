@@ -213,7 +213,7 @@ body.contrast .hero .lead{color:white}
 .results .evidence summary{cursor:pointer;padding:1rem 0;font-weight:700}
 @media(max-width:540px){
  .summary-only .btn,.welcome .hero .btn{width:100%;min-height:48px;justify-content:center}
- .summary-only textarea{font-size:1rem;min-height:7rem;height:18vh}
+ .summary-only textarea{font-size:1em;min-height:7rem;height:18vh}
  .summary-only .capture{padding:12px}
  .summary-only .capture p{font-size:.94rem}
  .results .finding{padding:.85rem}
@@ -238,12 +238,26 @@ body.contrast .hero .lead{color:white}
 .literacy select,.literacy .btn{display:block;max-width:100%;margin:.8rem 0;min-height:48px}
 .literacy progress{width:100%;accent-color:var(--brand)}
 .literacy .sim-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+
+/* Preserve the visible control boundary and reading order at larger text sizes. */
+textarea,select,.reader button,#settings button,#install,.btn.ghost{border-color:var(--mut)}
+textarea::placeholder{color:var(--mut);opacity:1}
+header.site .lang{margin-left:auto}
+header.site .reader{margin-left:0}
+header.site :is(.lang,.reader,nav),#settings>*,.summary-only .row>*{max-width:100%;min-width:0}
+#settings label{flex-wrap:wrap}
+#settings select,.reader button,header.site select{max-width:100%}
+.summary-only .results .answer p,.summary-only .capture p{font-size:1em}
+@media(max-width:540px){.summary-only .row .btn{white-space:normal}}
 </style>
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skipToContent">Skip to content</a>
   <header class="site">
     <a class="brand" href="#home"><img src="data:image/png;base64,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" alt="" width="32" height="32"><span>TrustLens</span></a>
+    <label class="lang"><span class="sr" data-i18n="language">Language</span>
+      <select id="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select>
+    </label>
     <div class="reader">
       <button id="listen" type="button" data-i18n="listen">Read aloud</button>
       <button id="stop" type="button" hidden data-i18n="stop">Stop</button>
@@ -259,9 +273,6 @@ body.contrast .hero .lead{color:white}
       <a href="#learn" data-route="learn" id="nav-learn">Learn &amp; act</a>
       <a href="#about" data-route="about" id="nav-about">About &amp; SDGs</a>
     </nav>
-    <label class="lang"><span class="sr">Language</span>
-      <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select>
-    </label>
   </header>
 
   <aside id="settings" aria-label="Reading settings" hidden>
@@ -1462,6 +1473,12 @@ if(typeof module==='object')module.exports={predict};else window.TrustLensML={pr
       if(key==='install'&&installer) el.textContent=i.t(l,'installReady');
       else el.textContent=i.t(l,key);
     });
+    const [nav,settings]=({
+      en:['Main','Reading settings'],hi:['मुख्य मेन्यू','पढ़ने की सेटिंग'],kn:['ಮುಖ್ಯ ಮೆನು','ಓದುವ ಸೆಟ್ಟಿಂಗ್‌ಗಳು']
+    })[l]||['Main','Reading settings'];
+    $('nav').setAttribute('aria-label',nav);
+    $('settings').setAttribute('aria-label',settings);
+    $('lang').setAttribute('aria-label',i.t(l,'language'));
     listVoices();
   }
   window.TrustLensAccess={applyLang};
@@ -2320,8 +2337,8 @@ if(typeof module!=='undefined')module.exports=Regional;
         card('practice','02',w('practice'),t('Answer six questions and print a personal learning plan.','छह सवालों का जवाब दें और अभ्यास योजना पाएँ।','ಆರು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಕಲಿಕೆಯ ಯೋಜನೆ ಪಡೆಯಿರಿ.')),
         card('learn','03',w('learn'),t('Recognise pressure tactics and find consumer support.','दबाव की चालें पहचानें और सहायता पाएँ।','ಒತ್ತಡದ ತಂತ್ರಗಳನ್ನು ಗುರುತಿಸಿ ಸಹಾಯ ಪಡೆಯಿರಿ.'))),
       h('p',{class:'note'},t('No account or facilitator needed. Phone-only users can use the simulators and printable checklist. Full detection works in English only. Experimental Hindi and Kannada checks and drafts are awaiting native review.',
-        'किसी खाते या प्रशिक्षक की आवश्यकता नहीं। फ़ोन उपयोगकर्ता भी सिम्युलेटर और प्रिंट करने योग्य सूची का उपयोग कर सकते हैं। नीति पाठ की जाँच केवल अंग्रेज़ी टेक्स्ट पर काम करती है।',
-        'ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಮಾರ್ಗದರ್ಶಕರ ಅಗತ್ಯವಿಲ್ಲ. ಫೋನ್ ಬಳಕೆದಾರರು ಸಿಮ್ಯುಲೇಟರ್‌ಗಳು ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿಯನ್ನು ಬಳಸಬಹುದು. ನೀತಿ ಪಠ್ಯ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.')),
+        'किसी खाते या प्रशिक्षक की आवश्यकता नहीं। फ़ोन उपयोगकर्ता भी सिम्युलेटर और प्रिंट करने योग्य सूची का उपयोग कर सकते हैं। पूरी जाँच अंग्रेज़ी में है। हिन्दी और कन्नड़ की प्रयोगात्मक जाँच और अनुवाद की मातृभाषी समीक्षा बाकी है।',
+        'ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಮಾರ್ಗದರ್ಶಕರ ಅಗತ್ಯವಿಲ್ಲ. ಫೋನ್ ಬಳಕೆದಾರರು ಸಿಮ್ಯುಲೇಟರ್‌ಗಳು ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿಯನ್ನು ಬಳಸಬಹುದು. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆ ಮತ್ತು ಅನುವಾದಗಳಿಗೆ ಮಾತೃಭಾಷಿಕರ ವಿಮರ್ಶೆ ಬಾಕಿ ಇದೆ.')),
       checklist());
   }
 
@@ -2389,7 +2406,7 @@ if(typeof module!=='undefined')module.exports=Regional;
     }
   }
   async function check() {
-    const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…'), 'aria-label': tr('Policy text', 'नीति का टेक्स्ट', 'ನೀತಿ ಪಠ್ಯ') });
+    const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…') });
     const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});

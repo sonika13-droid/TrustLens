@@ -264,3 +264,15 @@ test('regional OCR checks require explicit verification and reset after an edit'
  $('textarea').dispatchEvent(new w.Event('input'));assert.ok(!$('#verify-ocr').checked);
  $('#regional').click();assert.ok(!$('.finding'));
 });
+
+test('landmark names follow interface language and speech omits private regional wording',async t=>{
+ const {w,$}=await page(t,'check');
+ let spoken='';
+ w.SpeechSynthesisUtterance=class {constructor(s){this.text=s}};
+ w.speechSynthesis={getVoices:()=>[{lang:'hi-IN',localService:true}],speak:s=>{spoken+=s.text},cancel(){}};
+ $('#lang').value='hi';$('#lang').dispatchEvent(new w.Event('change'));await new Promise(r=>setImmediate(r));
+ assert.equal($('#lang').getAttribute('aria-label'),'भाषा');
+ for(const selector of ['#settings','#nav'])assert.match($(selector).getAttribute('aria-label'),/\p{Script=Devanagari}/u);
+ $('textarea').value='हर महीने 875 रुपये काटे जाएंगे।';$('textarea').dispatchEvent(new w.Event('input'));
+ $('#regional').click();$('#listen').click();assert.match(spoken,/भुगतान/);assert.doesNotMatch(spoken,/875/);
+});

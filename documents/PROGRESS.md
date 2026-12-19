@@ -102,3 +102,5 @@ Phase 4 branches from 0a519e4. Automatic deployments excluded after a failed con
 Phase 4 experimental rules. Tests failed before module creation. 126 passed, 0 failed. Frozen English P 1.00 R 0.63 F1 0.77. Authored development probes only. No independent language validation.
 
 Phase 4 web and standalone checker. New tests for pasted text and OCR confirmation went from red to green. 128 tests passed, 0 failed. English regression unchanged. Experimental three-topic checks and translations await native review. Chrome web, offline, startup and cache passed.
+
+Phase 4 accessibility. Fixed field contrast, mobile senior text size, visible label mismatch, header order and untranslated landmark names after failing checks. 129 passing. Chrome inclusion check passed across three languages and four widths with sampled contrast and 200% root text. No manual conformance claim.
