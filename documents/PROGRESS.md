@@ -110,3 +110,5 @@ Fixed a failing grouped-amount check in both scripts. Raw evidence unchanged. 13
 Phase 4 handoff. See [inclusion audit](research/PHASE-4.md). Nine Chrome suites passed during this phase. Verified Hindi deduction versus ambiguous Kannada price in offline file and cached app. Earlier rupee OCR omission still present with a warning. Human screen-reader and physical Android checks plus native review pending. No merge or deployment. Await Phase 5 approval.
 
 Phase 5 from 795588c. Deployment guard checked after initial failure. Baseline Node 24.17.0 passed 130 tests. Frozen English P 1.00 R 0.63 F1 0.77. No participant evaluation recorded.
+
+Phase 5 evidence integrity. Reproduced outdated engine hash and regenerated web and standalone regression summaries. Guard checks method counts, hashes and CSV consistency. Frozen fixture untouched. 131 passing, 0 failures. P 1.00 R 0.63 F1 0.77.
