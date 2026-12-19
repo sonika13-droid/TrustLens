@@ -80,3 +80,5 @@ OCR release. Merged feature/indic-ocr through 74d7e3e for Vercel and local packa
 See [audit and roadmap](research/PHASE-1.md). Baseline 110 passing. New failures reproduced for amount retention, confirmation, busy state and missing amount guidance. Final 113 passed, 0 failed. Regression unchanged P 1.00 R 0.63 F1 0.77. Chrome OCR, share, disconnected, startup, cache, web and extension checks passed during this phase. Offline HTML and cached PWA checked at 320, 360, 390 and 768 CSS pixels. 249.50 preserved. All three models failed to transcribe the separate rupee amount 1,249.50 and warned. Physical Android, fluent review, human accessibility and learning checks pending. No merge or deployment. Phase 2 requires approval.
 
 Phase 1 approved for branch push only. Automatic Vercel deployment disabled for both phase branches. Phase 2 branches from Phase 1. No merge requested.
+
+Phase 2 scoring. Twelve fictional English items, two orders, one benign case per round. Timings exclude practice. Initial missing module reproduced. 115 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77. No participant results or equivalence claims.
