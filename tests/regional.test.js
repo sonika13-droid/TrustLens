@@ -1,0 +1,45 @@
+// Authored development probes only. Native review pending.
+const test=require('node:test'),assert=require('node:assert/strict');
+const {check}=require('../web/regional');
+const probes=[
+ ['hi','renewal','आपके खाते से हर महीने 249 रुपये काटे जाएंगे।'],
+ ['hi','renewal','सदस्यता हर साल अपने आप नवीनीकृत होगी।'],
+ ['hi','fee','ऋण से ₹500 प्रोसेसिंग फीस काटी जाएगी।'],
+ ['hi','fee','प्रसंस्करण शुल्क २% देना होगा।'],
+ ['hi','cancel','रद्द करने के लिए केवल शाखा में जाना होगा।'],
+ ['hi','cancel','सदस्यता रद्द करने के लिए 30 दिन पहले सूचना देनी होगी।'],
+ ['kn','renewal','ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ.'],
+ ['kn','renewal','ಪ್ರತಿ ವರ್ಷ ಚಂದಾದಾರಿಕೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಿಸಲಾಗುತ್ತದೆ.'],
+ ['kn','fee','ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ₹೫೦೦ ಪಾವತಿಸಬೇಕು.'],
+ ['kn','fee','ಸಾಲದಿಂದ ಪ್ರೊಸೆಸಿಂಗ್ ಶುಲ್ಕ ಕಡಿತ ಮಾಡಲಾಗುತ್ತದೆ.'],
+ ['kn','cancel','ರದ್ದು ಮಾಡಲು ಶಾಖೆಗೆ ಹೋಗಬೇಕು.'],
+ ['kn','cancel','ರದ್ದುಗೊಳಿಸಲು 30 ದಿನಗಳ ಮುಂಚಿತವಾಗಿ ತಿಳಿಸಬೇಕು.']
+];
+test('three experimental cues per language preserve exact evidence and avoid repeating categories',()=>{
+ for(const [lang,topic,line] of probes){
+   const got=check(line+' '+line);
+   assert.equal(got.length,1,line);
+   assert.equal(got[0].lang,lang);assert.equal(got[0].topic,topic);
+   assert.equal(got[0].evidence,line.slice(0,-1));
+ }
+});
+test('negations, ordinary disclosures, zero fees and free cancellation stay quiet',()=>{
+ for(const s of [
+ 'आपके खाते से हर महीने पैसे नहीं काटे जाएंगे।','हर महीने आप खुद भुगतान कर सकते हैं।',
+ 'हर महीने आपको बिल भेजा जाएगा।','कोई प्रोसेसिंग फीस नहीं काटी जाएगी।','प्रोसेसिंग शुल्क ₹0.00 देना होगा।',
+ 'प्रसंस्करण शुल्क माफ किया जाएगा।','प्रोसेसिंग फीस का विवरण देखें।',
+ 'रद्द करने के लिए शाखा में जाना जरूरी नहीं है।','आप कभी भी ऑनलाइन रद्द कर सकते हैं।',
+ 'ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುವುದಿಲ್ಲ.','ಪ್ರತಿ ತಿಂಗಳು ನೀವೇ ಪಾವತಿ ಮಾಡಬಹುದು.',
+ 'ಪ್ರತಿ ತಿಂಗಳು ವಿವರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.','ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಪಾವತಿಸಬೇಕಿಲ್ಲ.',
+ 'ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ₹೦.೦೦ ಪಾವತಿಸಬೇಕು.','ಪ್ರೊಸೆಸಿಂಗ್ ಶುಲ್ಕ ಮನ್ನಾ ಮಾಡಲಾಗಿದೆ.',
+ 'ಸಂಸ್ಕರಣಾ ಶುಲ್ಕದ ವಿವರ ನೋಡಿ.','ರದ್ದು ಮಾಡಲು ಶಾಖೆಗೆ ಹೋಗಬೇಕಿಲ್ಲ.',
+ 'ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದು ಮಾಡಬಹುದು.','ಪ್ರತಿ ತಿಂಗಳು 249 ರೂಪಾಯಿ ಪಾವತಿ',
+ 'The plan renews monthly.','रद्द करने की जानकारी के लिए शाखा में जाना होगा।'
+ ])assert.deepEqual(check(s),[],s);
+});
+test('negative wording stays local and decimals survive line wrapping',()=>{
+ const got=check('कोई शुल्क नहीं है। लेकिन हर महीने ₹49.50\nकाटे जाएंगे। प्रोसेसिंग फीस नहीं है।');
+ assert.equal(got.length,1);assert.equal(got[0].evidence,'लेकिन हर महीने ₹49.50\nकाटे जाएंगे');
+ assert.equal(check('ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ. ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ₹0.50 ಪಾವತಿಸಬೇಕು.').length,2);
+ assert.equal(check(probes.map(p=>p[2]).join(' ')).length,3);
+});

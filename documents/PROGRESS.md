@@ -98,3 +98,5 @@ Phase 3 local CLI and disagreement review. Missing comparison, workflow and reco
 See [Phase 3 handoff](research/PHASE-3.md). Final checks 123 passed, 0 failed. No independent labels or measured generalisation. Custodian and two readers needed for 80–100 unseen examples. No merge or deployment. Awaiting Phase 4 approval.
 
 Phase 4 branches from 0a519e4. Automatic deployments excluded after a failed configuration check. Baseline 123 passing. Frozen English P 1.00 R 0.63 F1 0.77. Local, opt-in regional checks and an accessibility audit planned.
+
+Phase 4 experimental rules. Tests failed before module creation. 126 passed, 0 failed. Frozen English P 1.00 R 0.63 F1 0.77. Authored development probes only. No independent language validation.
