@@ -131,4 +131,4 @@ if(require.main===module){
   fs.writeFileSync(dest+'.csv',[keys.join(','),...report.methods.map(m=>keys.map(k=>m[k]).join(','))].join('\n')+'\n');
   console.table(report.methods.map(({per,...m})=>m));
 }
-module.exports={validate,metrics,agreement,heldOut,checkSources};
+module.exports={methods,validate,metrics,agreement,heldOut,checkSources};

@@ -44,3 +44,44 @@ test('require separate rationale and adjudication, one positive and one control 
  f.labels=[];assert.throws(()=>I.merge(sources,a,b,final),/pair/i);
  f.labels=['auto_debit'];b.rows.pop();assert.throws(()=>I.merge(sources,a,b,final),/missing/i);
 });
+
+test('six binary screens stay separate from three category scorers on the frozen regression set',()=>{
+ const rows=require('./fixtures/labelled-final.json');
+ const result=I.compare(rows);
+ assert.equal(result.samples,30);assert.equal(result.positive,18);assert.equal(result.benign,12);
+ assert.equal(result.binary.length,6);assert.equal(result.categories.length,3);
+ for(const m of result.binary){
+   assert.equal(m.tp+m.fp+m.fn+m.tn,30);
+   assert.equal(m.support,18);
+   assert.ok('precision' in m&&'recall' in m&&'f1' in m);
+ }
+ const rule=result.categories.find(m=>m.name==='TrustLens');
+ assert.equal(rule.support,19);assert.equal(Object.keys(rule.per).length,15);
+ for(const {support,tp,fn,fp,precision,recall} of Object.values(rule.per)){
+   assert.equal(support,tp+fn);
+   if(!support)assert.equal(recall,null);
+   if(!tp&&!fp)assert.equal(precision,null);
+ }
+ assert.equal(result.binary.find(m=>m.name==='TrustLens').tp+result.binary.find(m=>m.name==='TrustLens').fn,18);
+ assert.ok(!JSON.stringify(result).includes(rows[0].t));
+});
+test('scoring command keeps the private workflow outside the repository and freezes methods',()=>{
+ assert.throws(()=>I.run('prepare',__dirname),/outside/);
+ assert.throws(()=>I.run('score',__dirname),/outside/);
+ const prepared=I.prepare(sources);
+ assert.match(prepared.a.methods,/^[a-f0-9]{64}$/);
+ prepared.a.methods='changed';
+ assert.throws(()=>I.merge(sources,prepared.a,prepared.b,prepared.final),/method/i);
+});
+
+test('custodian sees differences before adjudication without seeing model predictions',()=>{
+ const {a,b}=I.prepare(sources);
+ for(const packet of [a,b])for(const row of packet.rows){
+   row.labels=[];row.reason='structural marker';
+ }
+ b.rows.find(x=>x.id==='1').labels=['auto_debit'];
+ const review=I.reconcile(sources,a,b);
+ assert.equal(review.length,1);
+ assert.deepEqual(review[0],{id:'1',a:[],b:['auto_debit'],reasonA:'structural marker',reasonB:'structural marker'});
+ a.rows[0].labels=null;assert.throws(()=>I.reconcile(sources,a,b),/review/i);
+});

@@ -92,3 +92,5 @@ Phase 3 starts from Phase 2 at 29dbe7a. Baseline 115 passing and one guide link 
 Two red development probes fixed using existing YouTube and Netflix excerpts only. Negative controls and mixed provider change remain covered. 117 tests passed. Frozen P 1.00 R 0.63 F1 0.77 unchanged. No independent accuracy claim.
 
 Phase 3 annotation infrastructure. Red missing module followed by 120 passing tests. Five Chrome suites passed for the rule change. Regression P 1.00 R 0.63 F1 0.77. Structural test markers only. Independent source collection and review pending.
+
+Phase 3 local CLI and disagreement review. Missing comparison, workflow and reconciliation tests reproduced then fixed. Empty 80-row template rejected at preparation as expected. 123 tests passed, 0 failed. Frozen category P 1.00 R 0.6316 F1 0.7742. Binary rules 12 of 18 with zero benign alerts, combined 17 of 18 with four benign alerts. No independent study run.
