@@ -2256,7 +2256,8 @@ const Regional=(()=>{
     for(const span of text.split(/[।!?;。]|\.(?!\p{Nd})|\n\s*\n|,?\s+(?=लेकिन |ಆದರೆ )/u)){
       const evidence=span.trim();
       if(!evidence||evidence.length>360)continue;
-      const s=evidence.replace(/\s+/g,' ');
+      // Ignore digit grouping only while matching. Keep the original punctuation in evidence.
+      const s=evidence.replace(/\s+/g,' ').replace(/(\p{Nd}),(?=\p{Nd})/gu,'$1');
       for(const [lang,rule] of Object.entries(rules)){
         if(rule.negative.test(s))continue;
         for(const topic of ['renewal','fee','cancel']){

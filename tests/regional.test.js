@@ -43,3 +43,9 @@ test('negative wording stays local and decimals survive line wrapping',()=>{
  assert.equal(check('ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ. ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ₹0.50 ಪಾವತಿಸಬೇಕು.').length,2);
  assert.equal(check(probes.map(p=>p[2]).join(' ')).length,3);
 });
+
+test('grouped thousands are not zero fees in either language',()=>{
+ for(const text of ['प्रोसेसिंग शुल्क ₹1,000 देना होगा।','ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ₹೧,೦೦೦ ಪಾವತಿಸಬೇಕು.','प्रोसेसिंग शुल्क ₹10,000.00 देना होगा।']){
+   assert.equal(check(text)[0]?.topic,'fee',text);
+ }
+});
