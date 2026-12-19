@@ -96,3 +96,5 @@ Phase 3 annotation infrastructure. Red missing module followed by 120 passing te
 Phase 3 local CLI and disagreement review. Missing comparison, workflow and reconciliation tests reproduced then fixed. Empty 80-row template rejected at preparation as expected. 123 tests passed, 0 failed. Frozen category P 1.00 R 0.6316 F1 0.7742. Binary rules 12 of 18 with zero benign alerts, combined 17 of 18 with four benign alerts. No independent study run.
 
 See [Phase 3 handoff](research/PHASE-3.md). Final checks 123 passed, 0 failed. No independent labels or measured generalisation. Custodian and two readers needed for 80–100 unseen examples. No merge or deployment. Awaiting Phase 4 approval.
+
+Phase 4 branches from 0a519e4. Automatic deployments excluded after a failed configuration check. Baseline 123 passing. Frozen English P 1.00 R 0.63 F1 0.77. Local, opt-in regional checks and an accessibility audit planned.

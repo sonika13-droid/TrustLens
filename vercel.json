@@ -4,7 +4,8 @@
     "deploymentEnabled": {
       "phase-1/ocr-mobile-reliability": false,
       "phase-2/consumer-literacy": false,
-      "phase-3/independent-evaluation": false
+      "phase-3/independent-evaluation": false,
+      "phase-4/inclusion-accessibility": false
     }
   },
   "buildCommand": "mkdir -p web/shared && cp src/policy-engine.js src/i18n.js web/shared/ && node tools/cache-version.js",
