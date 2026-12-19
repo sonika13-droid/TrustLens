@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "phase-1/ocr-mobile-reliability": false,
+      "phase-2/consumer-literacy": false
+    }
+  },
   "buildCommand": "mkdir -p web/shared && cp src/policy-engine.js src/i18n.js web/shared/ && node tools/cache-version.js",
   "outputDirectory": "web",
   "rewrites": [
