@@ -174,3 +174,57 @@ test('OCR choices mirror the installed models on hosted and standalone pages',as
  assert.match(read('web/styles.css'),/\.capture label\[hidden\]/);
  assert.match(read('tools/bundle-ocr.js'),/hin/);
 });
+
+test('keep separate amounts in context across scripts, flag uncertain lines and reject only numbers',async t=>{
+ const {w}=await page(t,'check');
+ w.URL.createObjectURL=()=>'blob:test';w.URL.revokeObjectURL=()=>{};
+ let rows;
+ w.Tesseract={createWorker:async()=>({setParameters:async()=>{},terminate:async()=>{},
+   recognize:async()=>({data:{tsv:rows.map(([s,c],i)=>[5,1,1,1,i,1,0,0,20,20,c,s].join('\t')).join('\n')}})})};
+ const file=new w.File(['abc'],'example.png',{type:'image/png'});
+ for(const [code,line] of [['eng','Your subscription renews every month'],['hin','आपके खाते से हर महीने पैसे कटेंगे'],['kan','ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ']]){
+   for(const amount of ['₹ 1,249.50','249.00','₹','₹१२९.५०','₹೧೨೯.೫೦']){
+     rows=[[line,90],[amount,92],['99.50',12]];
+     let incomplete=false;
+     const s=await w.TrustLensOCR.read(file,()=>{},code,()=>{incomplete=true});
+     assert.equal(s,line+'\n'+amount);
+     assert.ok(incomplete);
+   }
+   rows=[['₹ 1,249.50',99],['249.00',95]];
+   await assert.rejects(w.TrustLensOCR.read(file,()=>{},code));
+ }
+});
+test('screenshot review requires confirmation, resets on edits, replacement and clear',async t=>{
+ const {w,$}=await page(t,'check');
+ const text='Your plan is billed monthly until you cancel.';
+ w.TrustLensOCR.read=async(f,p,lang,warn)=>{warn?.();return text;};
+ const photo=$('#photo'),ta=$('textarea'),run=$('.summary-only button.btn');
+ Object.defineProperty(photo,'files',{value:[new w.File(['abc'],'demo.png',{type:'image/png'})]});
+ await photo.onchange();
+ assert.match($('#ocr-status').textContent,/incomplete/i);
+ assert.match($('#ocr-status').textContent,/amounts.*decimal/i);
+ const verify=$('#verify-ocr');
+ run.click();assert.ok(!$('.finding'));assert.equal(w.document.activeElement,verify);
+ verify.click();run.click();assert.ok($('.finding'));
+ ta.value+=' More';ta.dispatchEvent(new w.Event('input'));
+ assert.equal(verify.checked,false);run.click();assert.ok(!$('.finding'));
+ verify.click();await photo.onchange();assert.equal(verify.checked,false);
+ $('.summary-only .row button:last-child').click();
+ assert.ok(verify.parentElement.hidden);
+ ta.value=text;ta.dispatchEvent(new w.Event('input'));run.click();assert.ok($('.finding'));
+});
+
+test('loading announces busy, prevents premature analysis and recovers after a failed read',async t=>{
+ const {w,$}=await page(t,'check');
+ let fail;
+ w.TrustLensOCR.read=(file,progress)=>{progress(35);return new Promise((_,reject)=>{fail=reject;});};
+ const photo=$('#photo'),run=$('.summary-only button.btn');
+ Object.defineProperty(photo,'files',{value:[new w.File(['abc'],'example.png',{type:'image/png'})]});
+ const task=photo.onchange();
+ assert.equal($('textarea').getAttribute('aria-busy'),'true');
+ assert.ok(run.disabled);assert.match($('#ocr-status').textContent,/35%/);
+ fail(Error('offline'));await task;
+ assert.equal($('textarea').getAttribute('aria-busy'),'false');
+ assert.ok(!run.disabled);assert.match($('#ocr-status').textContent,/Could not read screenshot/);
+ assert.ok($('#verify-ocr').parentElement.hidden);
+});

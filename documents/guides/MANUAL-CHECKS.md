@@ -23,3 +23,18 @@ Use a fresh profile and fictional pages only. Load the unpacked project root in 
 - Try an incomplete phrase. With TalkBack or NVDA, check that the field and its error are read clearly, and that editing clears the error. Verify the file picker describes the size and format limits.
 - On a low-end phone, time a first launch, a repeat launch and a first image check separately. Record the device class, network condition and elapsed time without personal details. The startup benchmark measures initial scripts, not total data downloaded. Wait for the initial offline installation before disconnecting.
 - After installation, enable airplane mode and reopen the app. Check a fictional sentence, read a lesson and try a fictional screenshot. Test a bookmarked home URL with a harmless query and the /index.html path. A fresh visit still requires connectivity unless using the standalone HTML.
+
+## Phase 1 • Physical Android checklist — untested
+
+Use a test phone and fictional screenshots only. Test a build made from this branch. Record version, Android and WebView versions, approximate screen width, network state, language and pass/fail. Leave unperformed checks marked pending. Keep no user screenshots or device identifiers.
+
+- [ ] Install the PWA from a secure test origin. Wait for offline assets. Reopen in airplane mode. Separately install the test share APK. A changed test signature may prevent an upgrade. Record installation failures.
+- [ ] Share fictional text and a cropped PNG from another app. Confirm the receiver opens, allows edits and does not submit automatically. Test cancellation, an oversized file and unreadable content. Android sharing defaults to English. Use the web picker for other languages.
+- [ ] In each screenshot language compare a monthly charge with the source. Try ₹1,249.50 on its own line, a split symbol, local digits, blurred decimals and mixed scripts. Record exact matches, substitutions, omissions and refusals separately. Never assume the absence of an alert establishes safety.
+- [ ] Before English analysis, try skipping confirmation. Check focus and the explanation. Confirm, edit the amount and verify confirmation resets. Replace the image, then clear during loading. Check for stale text. Hindi and Kannada remain review only.
+- [ ] With TalkBack and enlarged text, follow the reading order from file picker to status, text, confirmation and result. Check rotation, touch targets, contrast, focus and clipping. Ask fluent readers to check the translated prompts.
+- [ ] Time cold launch to usable picker, selection to editable text and start to an explained choice separately. Record elapsed seconds, retries, errors and assistance. Include failed attempts. The 30-second decision goal is unverified.
+
+| Build and device class | Check | Network and language | Seconds | Observed result or error | Status |
+|---|---|---|---|---|---|
+| | | | | | Pending |

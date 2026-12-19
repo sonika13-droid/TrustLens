@@ -74,3 +74,7 @@ Approved Hindi and Kannada data 1.0.0 embedded locally (+4,405,354 bytes). Fixed
 Setup and accessible edition guides updated. A separate Kannada sample misread the first letter. These examples do not establish OCR accuracy. Native review and physical Android tests pending. Production and packaged releases remain at e383013.
 
 OCR release. Merged feature/indic-ocr through 74d7e3e for Vercel and local packaging. Separate review complete. 110 tests passed, 0 failed. Regression P 1.00 R 0.63 F1 0.77. Offline Chrome checked both languages in standalone and cached modes. Check amounts against the image, especially digits on a separate line that OCR can omit. Native review and physical Android checks remain pending.
+
+## Phase 1 • Local reliability branch
+
+See [audit and roadmap](research/PHASE-1.md). Baseline 110 passing. New failures reproduced for amount retention, confirmation, busy state and missing amount guidance. Final 113 passed, 0 failed. Regression unchanged P 1.00 R 0.63 F1 0.77. Chrome OCR, share, disconnected, startup, cache, web and extension checks passed during this phase. Offline HTML and cached PWA checked at 320, 360, 390 and 768 CSS pixels. 249.50 preserved. All three models failed to transcribe the separate rupee amount 1,249.50 and warned. Physical Android, fluent review, human accessibility and learning checks pending. No merge or deployment. Phase 2 requires approval.

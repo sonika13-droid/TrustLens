@@ -36,7 +36,7 @@ Open TrustLens-offline.html in Chrome for the first four steps. The file include
 
 ## Evidence of public benefit without a workshop
 
-The completed output is an educational resource. Its availability and technical accessibility can be demonstrated. Improved comprehension, fewer losses or reduced inequality have not been measured. With guide approval, offer the printable cards to a campus library or digital literacy group. Record only an actual handover, date and material version. A handover shows distribution, not learning. No public deployment or outreach has occurred as part of this work.
+The completed output is an educational resource. Its availability and technical accessibility can be demonstrated. Improved comprehension, fewer losses or reduced inequality have not been measured. With guide approval, offer the printable cards to a campus library or digital literacy group. Record only an actual handover, date and material version. A handover shows distribution, not learning. The web app has been [deployed](https://trustlens-taupe.vercel.app/). Public availability does not establish outreach or learning.
 
 ## Before submission
 

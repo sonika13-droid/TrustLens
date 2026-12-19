@@ -222,6 +222,9 @@ body.contrast .hero .lead{color:white}
 
 .capture label[hidden]{display:none}
 #ocr-language{display:block;min-height:44px;width:100%;margin:6px 0 14px}
+
+.ocr-review:not([hidden]){display:flex;align-items:flex-start;gap:.7rem;padding:.75rem 0;cursor:pointer;overflow-wrap:anywhere}
+#verify-ocr{width:1.5rem;height:1.5rem;flex:none;margin:0}
 </style>
 </head>
 <body>
@@ -2038,7 +2041,7 @@ window.TrustLensOCR=(()=>{
       });
     }finally{URL.revokeObjectURL(src);}
   }
-  async function read(file,progress=()=>{},language='eng'){
+  async function read(file,progress=()=>{},language='eng',onIncomplete=()=>{}){
     if(!['eng','hin','kan'].includes(language))throw Error('Unsupported OCR language');
     if(!file || !['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
     progress(0);
@@ -2069,21 +2072,28 @@ window.TrustLensOCR=(()=>{
           if(!lines.has(key))lines.set(key,[]);
           lines.get(key).push({word:cols[11].trim(),confidence:Number(cols[10])});
         }
-        const good=[];
+        const good=[],context=[];
         const script=language==='hin'?/\p{Script=Devanagari}/gu:/\p{Script=Kannada}/gu;
         for(const line of lines.values()){
           const s=line.map(t=>t.word).join(' ');
           const confidence=line.reduce((n,t)=>n+t.confidence,0)/line.length;
           if(!Number.isFinite(confidence)||confidence<75)continue;
+          // Preserve monetary fragments in reading order, but never count them as readable prose.
+          if(/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\s−-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s)){
+            good.push(s);continue;
+          }
           if(language==='eng'){
-            if(/\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) &&
-               (s.match(/[a-z]{2,}/gi)||[]).length>=3)good.push(s);
-          }else if(s.match(script))good.push(s);
+            if(!/\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) ||
+               (s.match(/[a-z]{2,}/gi)||[]).length<3)continue;
+          }else if(!s.match(script))continue;
+          good.push(s);context.push(s);
         }
         // Validate the combined passage so wrapping does not discard a short final word.
-        if(language!=='eng' && ((good.join(' ').match(script)||[]).length<6 ||
-          good.join(' ').split(/\s+/).length<2))throw Error('Unreliable');
-        if(!good.length||good.join(' ').length<12)throw Error('Unreliable');
+        const prose=context.join(' ');
+        if(language!=='eng' && ((prose.match(script)||[]).length<6 ||
+          prose.split(/\s+/).length<2))throw Error('Unreliable');
+        if(prose.length<12)throw Error('Unreliable');
+        if(good.length<lines.size)onIncomplete();
         return good.join('\n');
       };
       return await Promise.race([run(),new Promise((_,reject)=>{
@@ -2202,6 +2212,14 @@ window.TrustLensOCR=(()=>{
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});
     let pending=false, ticket=0, screenshot=false, sourceLanguage='eng';
+    const verify=h('input',{type:'checkbox',id:'verify-ocr','aria-describedby':'ocr-status'});
+    const review=h('label',{class:'ocr-review',hidden:true},verify,tr(
+      'I compared the text with the image, including amounts, decimal points and dates.',
+      'मैंने रकम, दशमलव और तारीखों सहित टेक्स्ट का चित्र से मिलान किया है।',
+      'ಮೊತ್ತ, ದಶಮಾಂಶ ಮತ್ತು ದಿನಾಂಕಗಳೂ ಸೇರಿದಂತೆ ಪಠ್ಯವನ್ನು ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿದ್ದೇನೆ.'));
+    const uncertain=()=>tr('Text may be incomplete. Some lines were skipped. Check amounts, currency and decimal points against the image.',
+      'टेक्स्ट अधूरा हो सकता है। कुछ पंक्तियाँ छूट गईं। रकम, मुद्रा और दशमलव का मूल चित्र से मिलान करें।',
+      'ಪಠ್ಯ ಅಪೂರ್ಣವಾಗಿರಬಹುದು. ಕೆಲವು ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ. ಮೊತ್ತ, ಕರೆನ್ಸಿ ಮತ್ತು ದಶಮಾಂಶಗಳನ್ನು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ.');
     const picker=h('select',{id:'ocr-language','aria-describedby':'photo-help'},
       h('option',{value:'eng',lang:'en'},'English'),h('option',{value:'hin',lang:'hi'},'हिन्दी'),
       h('option',{value:'kan',lang:'kn'},'ಕನ್ನಡ'));
@@ -2221,42 +2239,62 @@ window.TrustLensOCR=(()=>{
       ta.setAttribute('aria-describedby','check-result');
       ta.focus();
     }
+    function busy(value){
+      pending=value;picker.disabled=value;ta.disabled=value;analyse.disabled=value;
+      ta.setAttribute('aria-busy',String(value));
+    }
     function clear(){
       resetError();
-      ticket++;screenshot=false;pending=false;picker.disabled=false;ta.removeAttribute('lang');photo.value='';ta.value='';ta.disabled=false;
+      review.hidden=true;verify.checked=false;
+      ticket++;screenshot=false;busy(false);ta.removeAttribute('lang');photo.value='';ta.value='';
       out.replaceChildren();status.textContent='';
     }
     photo.onchange=async()=>{
       const file=photo.files[0];if(!file)return;
       resetError();
       const task=++ticket;
+      review.hidden=true;verify.checked=false;
+      let incomplete=false;
       const code=picker.value;
-      sourceLanguage=code;picker.disabled=true;
+      sourceLanguage=code;
       ta.lang={eng:'en',hin:'hi',kan:'kn'}[code];
-      screenshot=true;pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
+      screenshot=true;busy(true);ta.value='';out.replaceChildren();
       status.textContent=tr('Reading on this device…','इस डिवाइस पर पढ़ा जा रहा है…','ಈ ಸಾಧನದಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ…');
       try{
         const label=status.textContent;
-        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code);
+        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code,()=>{incomplete=true;});
         if(ticket!==task || !photo.isConnected)return;
         ta.value=text;
-        if(code!=='eng'){status.textContent=reviewOnly();return;}
-        status.textContent=tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
+        review.hidden=code!=='eng';
+        const notice=incomplete?uncertain()+' ':'';
+        if(code!=='eng'){status.textContent=notice+reviewOnly();return;}
+        status.textContent=notice+tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
           'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch{
+        if(ticket===task){screenshot=false;ta.removeAttribute('lang');}
         if(ticket===task)status.textContent=(code==='eng'?unsupported()+' ':'')+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
           'स्क्रीनशॉट पढ़ा नहीं जा सका। अधिक साफ़ क्रॉप आज़माएँ या नीचे शब्द टाइप करें।',
           'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟವಾದ ಕ್ರಾಪ್ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ.');
       }finally{
-        if(ticket===task){pending=false;picker.disabled=false;ta.disabled=false;photo.value='';}
+        if(ticket===task){busy(false);photo.value='';}
       }
     };
-    ta.oninput=()=>{resetError();out.replaceChildren();if(!pending){if(!ta.value){screenshot=false;ta.removeAttribute('lang');}status.textContent=screenshot&&sourceLanguage!=='eng'?reviewOnly():'';}};
+    ta.oninput=()=>{
+      resetError();out.replaceChildren();verify.checked=false;
+      if(!pending&&!ta.value){screenshot=false;review.hidden=true;ta.removeAttribute('lang');status.textContent='';}
+      else if(!pending&&!screenshot)status.textContent='';
+    };
     const run=()=>{
       if(pending)return;
       resetError();
       if(screenshot&&sourceLanguage!=='eng'){out.textContent=reviewOnly();return;}
+      if(screenshot&&!verify.checked){
+        out.textContent=tr('Check the text against the image and tick the box before analysis.',
+          'जाँच से पहले टेक्स्ट का चित्र से मिलान करके बॉक्स चुनें।',
+          'ವಿಶ್ಲೇಷಣೆಗೆ ಮೊದಲು ಪಠ್ಯವನ್ನು ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ ಗುರುತು ಹಾಕಿ.');
+        verify.focus();return;
+      }
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
       if(!I18n.readableEnglish(text)){
@@ -2268,6 +2306,7 @@ window.TrustLensOCR=(()=>{
       out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
       if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
+    const analyse=h('button',{class:'btn',onclick:run},I18n.t(lang,'analyse'));
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
     return h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
       h('h1', {}, tr('Read the fine print','बारीक शर्तें पढ़ें','ಸೂಕ್ಷ್ಮ ಷರತ್ತುಗಳನ್ನು ಓದಿ')),
@@ -2279,8 +2318,8 @@ window.TrustLensOCR=(()=>{
         h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines in one language. Pictures stay on this device. Layout and checkbox states are not analysed.',
           'PNG, JPEG या WebP · अधिकतम 8 MB। एक भाषा की कुछ पंक्तियाँ क्रॉप करें। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
           'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಒಂದೇ ಭಾಷೆಯ ಕೆಲವು ಸಾಲುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
-        photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste English or review extracted text','अंग्रेज़ी पेस्ट करें या निकाला गया टेक्स्ट जाँचें','ಇಂಗ್ಲಿಷ್ ಅಂಟಿಸಿ ಅಥವಾ ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ')), ta,
-      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: run }, I18n.t(lang, 'analyse')), h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
+        photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste English or review extracted text','अंग्रेज़ी पेस्ट करें या निकाला गया टेक्स्ट जाँचें','ಇಂಗ್ಲಿಷ್ ಅಂಟಿಸಿ ಅಥವಾ ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ')), ta, review,
+      h('div', { class: 'row' }, analyse, h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
         h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
   }
 

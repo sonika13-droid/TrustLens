@@ -212,3 +212,6 @@ body.contrast .hero .lead{color:white}
 
 .capture label[hidden]{display:none}
 #ocr-language{display:block;min-height:44px;width:100%;margin:6px 0 14px}
+
+.ocr-review:not([hidden]){display:flex;align-items:flex-start;gap:.7rem;padding:.75rem 0;cursor:pointer;overflow-wrap:anywhere}
+#verify-ocr{width:1.5rem;height:1.5rem;flex:none;margin:0}
