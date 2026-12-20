@@ -116,3 +116,5 @@ Phase 5 evidence integrity. Reproduced outdated engine hash and regenerated web 
 Phase 5 Evidence page. Two red tests fixed. Participant results explicitly pending. Learning and inclusion survive missing benchmark data. Verified 133 tests passing and unchanged English regression. Chrome web, cache and disconnected tests passed. Hindi and Kannada drafts pending native review.
 
 Added manual checks for seven missed categories and distinct meter names. Fixed partial data display when ML comparison is unavailable. New red tests passed. 134 tests passed, 0 failed. English regression unchanged. Chrome evidence suite passed in three languages at four widths on standalone and cached offline apps.
+
+Phase 5 browser follow-up. Share test intermittently missed the warning while scrolling. Wait for the input and use a stable button locator. Three consecutive reruns passed. OCR offline suite passed, including withheld unreliable amounts. 134 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
