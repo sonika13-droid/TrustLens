@@ -1,4 +1,19 @@
 const test=require('node:test');
+test('switching the reading language retains verified warning and OCR safeguards',async t=>{
+ const {w,$}=await page(t,'check');
+ const photo=$('#photo');
+ w.TrustLensOCR.read=async()=> 'आपके खाते से हर महीने 249 रुपये काटे जाएंगे।';
+ $('#ocr-language').value='hin';
+ Object.defineProperty(photo,'files',{value:[new w.File(['a'],'h.png',{type:'image/png'})]});
+ await photo.onchange();$('#verify-ocr').click();$('.summary-only button.btn').click();
+ $('#lang').value='hi';$('#lang').dispatchEvent(new w.Event('change'));
+ await new Promise(r=>setImmediate(r));
+ assert.match($('textarea').value,/249/);
+ assert.ok($('#verify-ocr').checked);
+ assert.match($('.finding').textContent,/भुगतान/);
+ $('textarea').dispatchEvent(new w.Event('input'));$('.summary-only button.btn').click();
+ assert.ok(!$('.finding'));assert.equal(w.document.activeElement,$('#verify-ocr'));
+});
 test('primary check shows verified Hindi, pasted Kannada and local native speech beside the result',async t=>{
  const {w,$}=await page(t,'check');
  const photo=$('#photo'),run=$('.summary-only button.btn');

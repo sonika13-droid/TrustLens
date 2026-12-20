@@ -190,7 +190,7 @@
         h('p',{},why),h('strong',{class:'next-step'},action)));
     }
   }
-  async function check() {
+  async function check(previous) {
     const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…') });
     const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
@@ -228,6 +228,7 @@
       regional.hidden=!/[\p{Script=Devanagari}\p{Script=Kannada}]/u.test(ta.value);
     }
     function busy(value){
+      if(ta.isConnected)langSel.disabled=value;
       regional.hidden=true;pending=value;picker.disabled=value;ta.disabled=value;analyse.disabled=value;
       ta.setAttribute('aria-busy',String(value));
     }
@@ -314,7 +315,7 @@
     const regional=h('button',{id:'regional',class:'btn',hidden:true,onclick:()=>run(true)},
       tr('Try Hindi / Kannada check · Experimental','हिन्दी / कन्नड़ जाँच · प्रयोगात्मक','ಹಿಂದಿ / ಕನ್ನಡ ಪರಿಶೀಲನೆ · ಪ್ರಾಯೋಗಿಕ'));
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
-    return h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
+    const form=h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
       h('h1', {}, tr('Read the fine print','बारीक शर्तें पढ़ें','ಸೂಕ್ಷ್ಮ ಷರತ್ತುಗಳನ್ನು ಓದಿ')),
       h('p',{class:'lead'},tr('Use a fictional or public example. Remove private details first. Full analysis is English only. Paste Hindi or Kannada to try three experimental checks. Native review pending.',
         'काल्पनिक या सार्वजनिक उदाहरण का उपयोग करें। पहले निजी विवरण हटाएँ। पूरी जाँच केवल अंग्रेज़ी में है। हिन्दी या कन्नड़ पेस्ट करके तीन प्रयोगात्मक जाँच आज़माएँ। मातृभाषी समीक्षा बाकी है।',
@@ -327,6 +328,22 @@
         photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
       h('div', { class: 'row' }, analyse, h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
         regional,h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
+    // Transfer only the current check across a language switch. Never persist the draft.
+    form.snapshot=()=>({text:ta.value,code:picker.value,screenshot,sourceLanguage,partialRead,
+      verified:verify.checked,checked:!!out.querySelector('.result-listen'),retryFile});
+    if(previous){
+      ta.value=previous.text;
+      picker.value=previous.code;
+      ({screenshot,sourceLanguage,partialRead,retryFile}=previous);
+      offerRegional();
+      if(screenshot){
+        review.hidden=false;verify.checked=previous.verified;
+        ta.lang={eng:'en',hin:'hi',kan:'kn'}[sourceLanguage];
+        status.textContent=(partialRead?uncertain()+' ':'')+reviewOnly();
+      }
+      if(previous.checked)run();
+    }
+    return form;
   }
 
   async function learn() {
@@ -741,21 +758,22 @@
   const money=()=>window.TrustLensSimulators(h,lang,checklist,'money');
   const traps=()=>window.TrustLensSimulators(h,lang,checklist,'traps');
   const routes = { home, money, traps, literacy, practice, research, registry, check, learn, about };
-  async function render() {
+  async function render(previous) {
+    langSel.disabled=false;
     const id = (location.hash || '#home').slice(1);
     const route = routes[id] ? id : 'home';
     document.documentElement.lang = lang;
     window.TrustLensAccess?.applyLang?.(lang);
     document.querySelectorAll('nav a').forEach((a) => { a.textContent = w(a.dataset.route); a.classList.toggle('on', a.dataset.route === route); a.toggleAttribute('aria-current', a.dataset.route === route); });
     main.textContent = '';
-    const page = await routes[route]();
+    const page = await routes[route](previous);
     if (id !== (location.hash || '#home').slice(1)) return;
     main.replaceChildren(page);
     document.title='TrustLens · '+(route==='literacy'?'Learning check':w(route));
     document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.route===route)a.setAttribute('aria-current','page');});
     if (!window.__first) { window.__first = true; } else main.focus({ preventScroll: true });
   }
-  langSel.addEventListener('change', () => { lang = langSel.value; try { localStorage.setItem('tl-lang', lang); } catch (e) { /* ignore */ } render(); });
+  langSel.addEventListener('change', () => { lang = langSel.value; try { localStorage.setItem('tl-lang', lang); } catch (e) { /* ignore */ } render(main.querySelector('.summary-only')?.snapshot?.()); });
   addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
   render();
 })();
