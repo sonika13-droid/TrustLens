@@ -148,3 +148,5 @@ Audit Phase 5. Reproduced a missing-category crash and guarded partial compariso
 Audit Phase 6. Fixed superseded paper paths, section references and review workflow. Three academic checks passed after a failing documentation test. Both LaTeX tables and the full frozen comparison match a local rerun.
 
 Audit Phase 7. Worksheet formerly relied on a manually entered status. Added an explicit valid-pair formula and guarded summaries. Three structural checks passed. Spreadsheet execution and guide approval pending. No participant records created.
+
+[Seven-phase audit](research/SEVEN-PHASE-AUDIT.md) on audit/seven-phases. 145 tests passed with zero failures and skips, ten Chrome suites passed, 17 documentation and research tests passed after adding the report. Frozen category micro P 1.00 R 0.63 F1 0.77. Separate model review and human approval remain pending before merge. No deployment.
