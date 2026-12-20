@@ -1,93 +1,158 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=24mm]{geometry}
-\usepackage{booktabs,hyperref}
-\hypersetup{colorlinks=true,urlcolor=blue,citecolor=black}
+\usepackage{booktabs,xcolor,hyperref}
+\definecolor{sea}{RGB}{0,93,92}
+\hypersetup{colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{3pt}
+\setlength{\parskip}{6pt}
 \pagestyle{myheadings}
-\markright{TrustLens \hfill Technical study draft \quad}
+\markright{TrustLens \hfill BMSIT\quad / \quad Societal project research draft \quad}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{sea}#1\par}\nopagebreak}
+\newcommand{\band}[1]{\par{\small\bfseries\color{sea}#1\par}\vspace{3pt}{\color{sea}\hrule}\smallskip}
+\newcommand{\stage}[1]{\fbox{\parbox{.88\linewidth}{\centering #1}}}
 \begin{document}
-\begin{center}
-{\LARGE\bfseries TrustLens: Local explanations of recurring payments and unwanted add-ons for first-time consumers\par}
-\medskip
-BMS Institute of Technology and Management, Bengaluru\\
-Departmental research draft for Review II
-\end{center}
-\begin{abstract}
-Consumers facing preselected extras or recurring charges need to know which words matter and what to check next. TrustLens pairs browser warnings with English policy rules and a self-guided decision exercise. We compare keyword matching, regular expressions and a weighted rule engine on 30 previously examined passages. The full engine detected 12 of 19 expected labels with no false positives on these examples. Its micro F1 was 0.774, compared with 0.571 and 0.710 for the baselines. Seven missed labels motivate a design that teaches users to verify terms even after a quiet scan. This regression comparison cannot estimate accuracy on unseen services or changes in consumer behaviour.
-\end{abstract}
-\textbf{Keywords:} consumer literacy, deceptive design, recurring payments, error analysis
+\thispagestyle{empty}
+\band{BMS Institute of Technology and Management, Bengaluru \hfill Review II}
+{\raggedright\hyphenpenalty=10000\LARGE\bfseries TrustLens: A Privacy-Preserving Digital Consumer Literacy and Dark Pattern Detection System\par}
+{\small Departmental draft \quad / \quad Technical evaluation and proposed learning study}
 
-\section{Problem and research question}
-A shopper intends to pay 600 rupees for a bag. An optional cover costing 90 rupees is already selected. Checking both the choice and the total reveals the difference between 600 and 690. A borrower faces a related comparison between the amount promised and the amount received after an upfront fee. These fictional examples motivate linking an observable cue to an action.
+\topic{Abstract}
+A shopper who notices a selected extra today may still overlook a renewal tomorrow. TrustLens combines local warnings with fictional purchases that ask learners to explain their choices. We separate the accuracy of a warning from the ability to act independently. On 30 previously inspected English passages, contextual rules recovered 12 of 19 annotated labels with no false positives. A broader experimental screen alerted on 17 of 18 positive passages and four of 12 benign ones. These are different units of analysis. A proposed paired exercise measures unaided decisions before and after practice. Learning, inclusion and avoided losses remain unmeasured.
 
-India's Central Consumer Protection Authority identifies basket sneaking and subscription traps among its dark pattern categories \cite{ccpa}. Recurring charges can be clearly disclosed and legitimate. A flag identifies a term worth reading. It does not establish deception or a regulatory violation.
+\topic{1 \quad Introduction and societal relevance}
+Consider a shopper buying a bag for 600 rupees. A selected rain cover raises the total to 690. The immediate task is to remove the extra and verify the total. The transferable skill is to inspect future purchases for charges the shopper did not choose. A first-time borrower faces a related question when a processing fee changes the amount received.
 
-Mathur et al.\ examined shopping interfaces at scale \cite{mathur}. Lippi et al.\ addressed automated identification of potentially unfair contractual clauses \cite{lippi}. TrustLens brings both kinds of evidence into one consumer-facing workflow. We ask whether contextual rules recover more expected labels with fewer false alarms than simpler matching strategies on a fixed set of examples. A second design question concerns how to make errors visible to people who may have no browser extension.
+India's Department of Consumer Affairs discusses basket sneaking and subscription traps in its account of consumer protection measures \cite{india}. This motivates a teaching tool that identifies an observable choice, explains its consequence and leaves the decision to the learner. A warning cannot establish intent or determine legality.
 
-UN target 12.8 motivates accessible consumer information \cite{sdg}. This study does not measure an official SDG indicator. Equitable access by language and device remains an open question.
+\topic{2 \quad Literature and research gap}
+Mathur et al.\ studied shopping interfaces at scale \cite{mathur}. Their work motivates inspecting controls as well as policy text. Lippi et al.\ used machine learning to identify potentially unfair terms \cite{lippi}. This motivates a separate text benchmark. Neither a count of interface patterns nor a clause score measures what a shopper learns.
 
-\section{System design}
-The extension inspects visible controls, nearby wording and timer behaviour. A preselected extra prompts the user to compare totals. An unticked option is a useful negative example. A timer that restarts can trigger a warning even when an offer is legitimate. On a high-scoring page with severe findings, a dialog pauses selected actions. Confirmation applies to one action and its observed risk set.
+Ye et al.\ studied experiential education through simulated interactions in DPTrek \cite{ye}. We build on this approach by asking for both a decision and a reason, including a harmless purchase where refusal is unnecessary. Our unresolved question is local to this prototype. Can an inexperienced consumer recognise an unwanted commitment unaided on a different example after practising with TrustLens?
+
 \newpage
-\textbf{Text analysis.} The extension and web app share a JavaScript engine. It segments English text and considers 15 categories. An anchor is a phrase, proximity rule or numeric test. Given a strongest matching weight $w$, other matching weights $w_i$, boosts $B$, mitigations $M$ and penalties $D$, the rule score is
-\[
- z=-1.2+w+\min(1,0.25\sum_i w_i)+B-M-D .
-\]
-Categories without an anchor are skipped. The engine thresholds the logistic transform of $z$ at 0.55 and retains at most two categories per segment. The hand-set weights have no demonstrated calibration as probabilities of harm. The reader sees matched words, a consequence and a suggested action. Missing or partially available policies are distinguished from completed checks.
-
-\textbf{Independent use.} A person without a desktop extension can practise six fictional choices on a phone and print a four-question card covering selected extras, total costs, repeat payments and permissions. A harmless option tests over-warning. A missed clause illustrates why a quiet result still requires reading. Practice answers are transient. English exercises and detection are distinct from Hindi and Kannada checklist and explanation drafts, which await native review.
-
-\section{Evaluation design}
-The regression file contains 30 English passages, 12 with no expected label, and 19 expected labels across the other 18. It informed development. We count each passage--category pair once. A wrong category can produce both a false positive and a miss. We pool true positives (TP), false positives (FP) and false negatives (FN) before computing precision, recall and F1. We also count benign passages with any flag.
-
-The keyword baseline matches case-folded substrings per category. The regex baseline applies only explicit regular-expression anchors to whole passages. It omits function-based anchors, weighting and mitigation. The full engine uses segmentation and all rules. The comparison does not isolate the effect of weighting alone.
-
-Each method runs five warm-up batches followed by 31 timed passes in fixed order. We divide median batch time by 30. Timing excludes rendering and network delays.
-
-\section{Results}
+\band{01 \quad DESIGN \hfill Local processing and human control}
+\topic{3 \quad System architecture}
 \begin{center}
 \small
-\begin{tabular}{lrrrrrrr}
-\toprule
-Method & TP & FP & FN & Precision & Recall & F1 & ms/clause\\
-\midrule
-Keywords & 10 & 6 & 9 & 0.625 & 0.526 & 0.571 & 0.01487\\
-Regex only & 11 & 1 & 8 & 0.917 & 0.579 & 0.710 & 0.02249\\
-TrustLens & 12 & 0 & 7 & 1.000 & 0.632 & 0.774 & 0.03338\\
-\bottomrule
-\end{tabular}\\[3pt]
-Table 1. Regression run on Node.js 24.17.0, Windows, Intel Core i5-13420H.
+\stage{Chrome extension \(\rightarrow\) combined page signals or explicit scan\\
+Web app \(\rightarrow\) public text or a fictional screenshot}
+\\[2pt]$\downarrow$\\[2pt]
+\stage{Control state and nearby labels \quad / \quad linked terms and PDF text\\
+Local OCR \(\rightarrow\) editable transcription \(\rightarrow\) user confirmation}
+\\[2pt]$\downarrow$\\[2pt]
+\stage{Local interface checks and contextual language rules\\
+Matched words \(\rightarrow\) consequence \(\rightarrow\) suggested action}
+\smallskip
+
+\stage{Separate learning path \quad / \quad unaided choices \(\rightarrow\) practice with feedback\\
+Fresh unaided choices \(\rightarrow\) local score and optional export}
 \end{center}
-The keyword baseline flagged five of 12 benign passages. Regex alone flagged one, and the full engine flagged none. The full engine recovered one additional correct category relative to regex alone. The small difference and prior exposure preclude a claim of superiority on new policies. Timings are indicative measurements on one machine.
-\section{Error analysis and limits}
-Both automatic payment labels were recovered. There was only one high-cost example and one cancellation-obstruction example. Both were found. The engine missed one example each for data sale, non-refund, sharing, sensitive data, unilateral changes, liability waiver and inferred consent. Exchanging information for payment can express a sale without using the verb \emph{sell}. A rule expansion should be tested against benign denials of a sale.
+{\small\textbf{Figure 1.} The learner can practise without exposing any live transaction. The learning path does not use classifier predictions as answer keys.}
 
-\textbf{Controlled checkout audit.} We varied eight fictional paid options across preselected, unticked and manually chosen states in jsdom, with visibility forced on. The original detector flagged seven of eight preselected options and none of the 16 controls. It missed a reusable bag priced in words. Adding a written rupee price rule raised detection to eight of eight on rerun with unchanged controls. This is a repair on known cases, not an independent estimate. Run \texttt{node tools/checkout-audit.js} to reproduce the current audit.
+\topic{4 \quad Algorithms and methodology}
+\textbf{Page selection.} Combined transaction wording, consent controls or payment signals trigger a deeper check. A skipped page remains unchecked. Changes to the page can trigger reassessment. A user can request a scan or exclude a site. A warning card offers details and dismissal. A pause before a risky action applies to that action and its current risks.
 
-The table evaluates policy labels. It cannot establish interface detection accuracy, the meaning of a 0--100 page score, consumer savings or learning. Browser checks exercise fictional checkout behaviour separately. The sample is small and English-only, and the configurations share anchors. Zero false alerts in 12 benign examples cannot establish a zero error rate.
+\textbf{Text extraction.} The extension may request a linked document from its source. The PDF reader limits inputs to 3 MiB and ten pages. An unreadable document cannot supply a clean result. The standalone learning exercise requires no network. Screenshot recognition runs locally and requires review before checking the extracted text.
 
-The default deployment disables reporting. Pasted text is analysed locally. The extension can request linked policies from websites. No participant study was conducted. Provider names are used for source attribution only. Translated text alone cannot demonstrate inclusion.
+\textbf{English rules.} For each segment and matching category let \(w\) denote the strongest trigger weight, \(E\) the sum of additional evidence weights, \(B\) contextual boosts and \(M\) mitigating weights. The score is
+\[
+ z=-1.2+w+\min(1,0.25E)+B-M-D,\qquad s=1/(1+e^{-z}).
+\]
+For eligible categories a preceding negation within the examined 60 characters adds 2.6 to the penalty \(D\). Segments longer than 450 characters add 0.3. The engine keeps at most two leading matches per segment at a threshold of 0.55. This heuristic score has no demonstrated calibration. The interface quotes the matched language.
 
-\section{Independent validation protocol}
-A development inventory records 13 excerpts from nine public providers, including billing help pages and contract fragments. These unlabelled examples are excluded from Table 1. Freeze the engine and sampling criteria before collecting a separate evaluation set. Include new lending and shopping providers, benign lookalikes and enough context to resolve exceptions. Group related providers and duplicated templates together. Record each source, date, region, section and any exclusions.
+\textbf{Comparison models.} The development pipeline uses 129 familiar passages and normalised unigram and bigram TF--IDF features. Class-balanced logistic and linear hinge models abstain with fewer than two recognised features. The combined screen alerts on a rule hit or agreement of both classifiers. A binary alert cannot identify which category was missed.
 
-Two reviewers should separately assign category sets without seeing predictions. An empty set means a reviewed benign passage. Record exact-set agreement and adjudication reasons. Run the frozen comparison once on the held-out providers. Report category support, errors, benign alerts and uncertainty by provider. Evaluate interface detection separately. Subsequent tuning requires another untouched sample.
+\newpage
+\band{02 \quad TECHNICAL EVIDENCE \hfill Previously inspected English examples}
+\topic{5 \quad Evaluation procedure}
+The fixed set contains 18 positive and 12 benign passages. For the binary task, any warning predicts a positive passage. For the category task each passage--label pair is a separate decision. We pool counts over categories. Precision is \(TP/(TP+FP)\), recall is \(TP/(TP+FN)\) and \(F_1=2TP/(2TP+FP+FN)\). These familiar examples support regression testing only. Repeating a run cannot remove prior exposure.
 
-\section{Conclusion}
-Seven misses motivate a practical safeguard. Readers can use four questions to inspect a decision even without a warning or installed extension. The effect on behaviour remains open.
-
-\textbf{Reproduction.} Run \texttt{node tools/research.js}. The archived \texttt{research/results.json} records SHA-256 digests of the parsed data, engine and evaluator, plus per-category counts.
-\enlargethispage{12pt}
-\begin{thebibliography}{9}
+\topic{6 \quad Results and error analysis}
+\textbf{Table 1.} Passage alerts on the same 30 examples. P and R denote precision and recall. The combined method is an experimental comparison.
+\begin{center}
 \small
-\bibitem{ccpa} Department of Consumer Affairs, Government of India.
-\href{https://www.pib.gov.in/PressReleasePage.aspx?PRID=1988681}{Central Consumer Protection Authority issues guidelines for prevention and regulation of dark patterns}, 2023.
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Method & TP & FP & FN & TN & P & R & $F_1$\\
+\midrule
+Keywords & 9 & 5 & 9 & 7 & 0.6429 & 0.5000 & 0.5625\\
+Regular expressions & 11 & 1 & 7 & 11 & 0.9167 & 0.6111 & 0.7333\\
+Contextual rules & 12 & 0 & 6 & 12 & 1.0000 & 0.6667 & 0.8000\\
+TF--IDF logistic & 15 & 4 & 3 & 8 & 0.7895 & 0.8333 & 0.8108\\
+Linear SVM & 16 & 5 & 2 & 7 & 0.7619 & 0.8889 & 0.8205\\
+Combined & 17 & 4 & 1 & 8 & 0.8095 & 0.9444 & 0.8718\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Table 2.} Category matches across 19 annotated positives. Binary classifiers cannot supply category-level explanations.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Method & TP & FP & FN & P & R & $F_1$\\
+\midrule
+Keywords & 10 & 6 & 9 & 0.6250 & 0.5263 & 0.5714\\
+Regular expressions & 11 & 1 & 8 & 0.9167 & 0.5789 & 0.7097\\
+Contextual rules & 12 & 0 & 7 & 1.0000 & 0.6316 & 0.7742\\
+\bottomrule
+\end{tabular}
+\end{center}
+Contextual rules missed one label each for data sale, non-refund, sharing, sensitive data, unilateral changes, liability waiver and inferred consent. Multiple labels can occur together. A user who sees no warning should still inspect refund conditions and permissions.
+
+The combined screen found five more positive passages than the rules but also alerted on four benign passages. Unnecessary refusals matter in a literacy project. With only 12 benign cases, one additional alert shifts the benign alert rate by 8.3 percentage points.
+
+\textbf{Checkout audit.} In a separate simulated DOM audit, detection rose from seven to eight of eight preselected extras. The updated check flagged none of 16 controls. Visibility was assumed. These tests do not estimate prevalence on shopping sites.
+
+\newpage
+\band{03 \quad HUMAN FACTORS \hfill Design and pending evaluation}
+\topic{7 \quad OCR and multilingual limitations}
+A readable sentence can contain a wrong amount. The local Tesseract.js worker uses the selected English, Hindi or Kannada model. The checker asks users to compare digits, decimal points, dates and surrounding conditions with the original. Editing invalidates confirmation. A user who cannot verify a charge should stop and request clearer terms.
+
+Recognition and interpretation have different coverage. The full 15-category checker operates in English. Experimental Hindi and Kannada web checks cover recurring payments, fees and cancellation. Mixed scripts, unfamiliar spellings and low-resolution images can hide risks. Native review is pending. The scored exercise is in English, so it cannot establish comparable learning across languages.
+
+\topic{8 \quad Accessibility considerations}
+The project uses selected WCAG 2.2 criteria as engineering checks \cite{wcag}. In the recorded audit the contrast of the checker field boundary against its background rose from 1.40 to 6.89 in light mode and from 1.75 to 8.64 in dark mode. Reflow checks sampled widths of 320, 360, 390 and 768 CSS pixels and enlarged text.
+
+Speech depends on an installed local voice. A missing voice, a shared phone or inability to read the exercise may prevent independent use. Check keyboard focus, announcements, zoom, touch and offline speech on real devices with TalkBack and a desktop screen reader. The existing checks cannot establish conformance or comprehension.
+
+\topic{9 \quad Proposed learning study}
+Subject to guide approval, invite 10--15 consenting adults to complete a self-guided exercise. Alternate AB and BA orders as evenly as possible. Each set has six fictional decisions covering an optional extra, renewal, fee, cancellation, permission and a harmless one-time purchase. No workshop or live payment is required.
+
+\textbf{Before.} Ask for an action and a reason on each item without the checker. Withhold feedback through the round. \textbf{Practice.} Review the examples and give immediate feedback on six simulated choices. Exclude these scores. \textbf{After.} Use the other set unaided.
+
+Award one point only when both answers are correct. For each complete pair compute after minus before on the six-point scale. Report the median paired change, numbers improving, unchanged and declining, and harmless refusals before and after. Report incomplete rounds separately. Describe order, time and optional help alongside the results.
+
+One harmless item per set gives a coarse measure. Different difficulty, guessing and familiarity with the interface can change the score. The exercise tests immediate transfer. Retention and financial outcomes would require different studies.
+
+\newpage
+\band{04 \quad INTERPRETATION \hfill Evidence boundaries and sources}
+\topic{10 \quad Ethics and intended contribution}
+Use fictional purchases and redacted public clauses. Do not collect browsing histories, phone numbers, account information or financial documents. Community reporting is disabled. Demonstrate the standalone route when page permissions are unnecessary. On shared devices clear the exercise and remove downloaded copies separately.
+
+Before recruitment, explain voluntary participation, withdrawal, export contents, deletion and the limits of withdrawal after anonymous aggregation. Collect only approved measures. Refusal must carry no penalty. No participant results are available.
+
+The primary intended contribution is consumer awareness under SDG 12.8 \cite{un}. A correct explanation is a local proxy for awareness. Independent task completion and assistance requests could inform digital skills (4.4) and inclusion (10.2). Informed borrowing (1.4) and access to understandable terms (16.10) remain aims. None of these project measures establishes progress on official indicators.
+
+\topic{11 \quad Limitations and future work}
+\textbf{Independent reproduction.} Tables 1 and 2 report project regression results. No independently audited run or unseen-provider performance is established here. To repeat the project run, use Node.js 24.17.0 with \texttt{npm run eval} and \texttt{node tools/independent.js regression}. The Phase 3 report records dataset and method hashes.
+
+\textbf{Proposed external test.} Freeze the methods before collecting 80--100 dated public passages, including matched benign lookalikes. Exclude development providers. Use two independent labellers, preserve disagreements and adjudicate before scoring. Report support, misses and false alarms per category, model abstentions and provider coverage. Keep a new evaluation set separate from future rule development.
+
+The prototype demonstrates an offline teaching path and a measurable detection trade-off. Establishing whether consumers learn to act independently requires the paired exercise, language review and follow-up beyond a single session.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{india} Government of India, Department of Consumer Affairs.
+\href{https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2146813}{E-Commerce Platforms Urged to Self-Audit and Eliminate Dark Patterns: Centre}. PIB, 2025.
 \bibitem{mathur} A. Mathur et al.
-\href{https://economics.princeton.edu/working-papers/dark-patterns-at-scale-findings-from-a-crawl-of-11k-shopping-websites/}{Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites}, 2019.
+\href{https://arxiv.org/abs/1907.07032}{Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites}. 2019.
 \bibitem{lippi} M. Lippi et al.
-\href{https://doi.org/10.1007/s10506-019-09243-2}{CLAUDETTE: An automated detector of potentially unfair clauses in online terms of service}. Artificial Intelligence and Law, 2019.
-\bibitem{sdg} United Nations Department of Economic and Social Affairs.
-\href{https://sdgs.un.org/goals/goal12}{Goal 12, target 12.8}.
+\href{https://doi.org/10.1007/s10506-019-09243-2}{CLAUDETTE: An Automated Detector of Potentially Unfair Clauses in Online Terms of Service}. Artificial Intelligence and Law, 2019.
+\bibitem{ye} J. Ye, Y. Li, W. Zou and X. Wang.
+\href{https://doi.org/10.1145/3706598.3713493}{From Awareness to Action: The Effects of Experiential Learning on Educating Users about Dark Patterns}. CHI, 2025.
+\bibitem{wcag} W3C. \href{https://www.w3.org/TR/WCAG22/}{Web Content Accessibility Guidelines (WCAG) 2.2}.
+\bibitem{un} United Nations. \href{https://sdgs.un.org/goals/goal12}{Goal 12, target 12.8 and indicator 12.8.1}.
 \end{thebibliography}
+\endgroup
 \end{document}

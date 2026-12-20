@@ -124,3 +124,5 @@ Phase 5 handoff. See [Evidence demonstration](research/PHASE-5.md). Ten Chrome s
 Phase 6 begins at 5072f9a. Branch deployment excluded. Baseline 134 tests passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77.
 
 Phase 6 README. Captured three real screens offline in Chrome. New evidence-link test failed before documentation and passed afterward. Suite 135 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77.
+
+Phase 6 research draft. New title and evidence check failed on the old paper. Recompiled and visually inspected five pages. Reproduced both tables locally. Suite 136 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77. Review II covers engineering, validation, implementation, ethics, presentation, documentation and societal aims. Confirm authors and contributions, guide approval, similarity, language, device and independent human checks. Await approval before Phase 7.

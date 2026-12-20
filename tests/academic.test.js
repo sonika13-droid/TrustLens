@@ -11,3 +11,17 @@ test('README links to local evidence and actual app captures', () => {
   for (const [, path] of shots) assert.equal(fs.readFileSync(path).toString('hex',0,8), '89504e470d0a1a0a');
   for (const [, path] of md.matchAll(/\]\((documents\/[^)]+)\)/g)) assert.ok(fs.existsSync(path), path);
 });
+
+test('paper reports the frozen counts with separate evidence boundaries', () => {
+  const base = 'documents/research/TrustLens';
+  const tex = read(base + '.tex');
+  assert.ok(tex.includes('TrustLens: A Privacy-Preserving Digital Consumer Literacy and Dark Pattern Detection System'));
+  const report = require('../documents/research/phase-3-regression.json');
+  for (const row of report.binary) {
+    assert.ok(tex.includes([row.tp,row.fp,row.fn,row.tn,...[row.precision,row.recall,row.f1].map(n=>n.toFixed(4))].join(' & ')), row.name);
+  }
+  assert.ok(tex.includes('Independent reproduction'));
+  assert.ok(tex.includes('Proposed learning study'));
+  for (const [,key] of tex.matchAll(/\\cite\{([^}]+)\}/g)) assert.ok(tex.includes('\\bibitem{' + key + '}'), key);
+  assert.equal(fs.readFileSync(base + '.pdf').toString('ascii',0,5), '%PDF-');
+});
