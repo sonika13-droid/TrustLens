@@ -8,7 +8,8 @@
       "phase-4/inclusion-accessibility": false,
       "phase-5/societal-evidence": false,
       "phase-6/academic-readiness": false,
-      "phase-7/human-validation": false
+      "phase-7/human-validation": false,
+      "audit/seven-phases": false
     }
   },
   "buildCommand": "mkdir -p web/shared && cp src/policy-engine.js src/i18n.js web/shared/ && node tools/cache-version.js",

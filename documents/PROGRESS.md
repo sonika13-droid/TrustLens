@@ -132,3 +132,5 @@ Phase 7 branched from 25c125e. Verified missing deployment exclusion before addi
 Phase 7 participant and consent materials plus protocol in documents/research/study. Missing-handout test failed first, then passed against app controls. Closed-box return is proposed only. Guide approval, accessible formats, contacts and disposal schedule pending.
 
 Phase 7 kit at [study guide](research/study/README.md). Empty-template check failed first and now passes. Suite 138 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77. No participant data or simulations. Formula instructions have not been exercised in a spreadsheet. Verify institutional requirements, contact details, return accessibility and disposal before invitations. No merge or deployment.
+
+Seven-phase audit based on 4af7582. Deployment exclusion failed before configuration and passed before push.
