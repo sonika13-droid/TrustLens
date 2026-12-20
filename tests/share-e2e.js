@@ -13,7 +13,13 @@ const {pathToFileURL}=require('node:url'),fs=require('fs'),path=require('path');
   await p.evaluate(()=>receiveShare('text/plain','As a member, you are charged once a month on the date you signed up.'));
   assert.match(await p.$eval('textarea',e=>e.value),/charged once/);
   assert.equal(await p.$eval('.results',e=>e.textContent),'');
-  await p.click('.summary-only .btn');
+  // receiveShare scrolls the field into view. Do not click a moving target.
+  await p.waitForFunction(()=>{
+    const field=document.querySelector('textarea').getBoundingClientRect();
+    return field.top>=0&&field.bottom<=innerHeight;
+  });
+  const analyse=p.locator('.summary-only .btn');
+  await analyse.click();
   await p.waitForSelector('.finding',{timeout:5000});
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=320));
   await p.evaluate(()=>{

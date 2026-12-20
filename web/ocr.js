@@ -55,7 +55,7 @@ window.TrustLensOCR=(()=>{
       });
     }finally{URL.revokeObjectURL(src);}
   }
-  async function read(file,progress=()=>{},language='eng'){
+  async function read(file,progress=()=>{},language='eng',onIncomplete=()=>{}){
     if(!['eng','hin','kan'].includes(language))throw Error('Unsupported OCR language');
     if(!file || !['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
     progress(0);
@@ -86,21 +86,28 @@ window.TrustLensOCR=(()=>{
           if(!lines.has(key))lines.set(key,[]);
           lines.get(key).push({word:cols[11].trim(),confidence:Number(cols[10])});
         }
-        const good=[];
+        const good=[],context=[];
         const script=language==='hin'?/\p{Script=Devanagari}/gu:/\p{Script=Kannada}/gu;
         for(const line of lines.values()){
           const s=line.map(t=>t.word).join(' ');
           const confidence=line.reduce((n,t)=>n+t.confidence,0)/line.length;
           if(!Number.isFinite(confidence)||confidence<75)continue;
+          // Preserve monetary fragments in reading order, but never count them as readable prose.
+          if(/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\s−-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s)){
+            good.push(s);continue;
+          }
           if(language==='eng'){
-            if(/\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) &&
-               (s.match(/[a-z]{2,}/gi)||[]).length>=3)good.push(s);
-          }else if(s.match(script))good.push(s);
+            if(!/\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) ||
+               (s.match(/[a-z]{2,}/gi)||[]).length<3)continue;
+          }else if(!s.match(script))continue;
+          good.push(s);context.push(s);
         }
         // Validate the combined passage so wrapping does not discard a short final word.
-        if(language!=='eng' && ((good.join(' ').match(script)||[]).length<6 ||
-          good.join(' ').split(/\s+/).length<2))throw Error('Unreliable');
-        if(!good.length||good.join(' ').length<12)throw Error('Unreliable');
+        const prose=context.join(' ');
+        if(language!=='eng' && ((prose.match(script)||[]).length<6 ||
+          prose.split(/\s+/).length<2))throw Error('Unreliable');
+        if(prose.length<12)throw Error('Unreliable');
+        if(good.length<lines.size)onIncomplete();
         return good.join('\n');
       };
       return await Promise.race([run(),new Promise((_,reject)=>{

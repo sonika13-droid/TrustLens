@@ -1,4 +1,30 @@
 const test=require('node:test');
+test('literacy reader uses the question language and separates answer choices',async t=>{
+ const {w,$}=await page(t,'literacy');
+ $('#lang').value='kn';$('#lang').dispatchEvent(new w.Event('change'));
+ await new Promise(resolve=>setImmediate(resolve));
+ $('#begin').click();
+ const heard=[];
+ w.SpeechSynthesisUtterance=class {constructor(s){this.text=s;}};
+ w.speechSynthesis={getVoices:()=>['kn-IN','en-IN'].map(lang=>({lang,localService:true})),
+   cancel(){},speak:u=>{heard.push(u);u.onend();}};
+ $('#listen').click();
+ assert.equal(heard[0].lang,'en-IN');
+ assert.match(heard.map(u=>u.text).join(' '),/total\s+Pay/);
+});
+test('partial screenshots never announce a clean result and fresh text resets that state',async t=>{
+ const {w,$}=await page(t,'check');
+ const photo=$('#photo'),run=$('.summary-only button.btn');
+ const prose='Your order is ready for collection at the store.';
+ Object.defineProperty(photo,'files',{value:[new w.File(['abc'],'demo.png',{type:'image/png'})]});
+ w.TrustLensOCR.read=async(f,p,lang,skip)=>{skip();return prose;};
+ await photo.onchange(); $('#verify-ocr').click();run.click();
+ assert.doesNotMatch($('.results').textContent,/No warning found/i);
+ assert.match($('.results h2').textContent,/incomplete/i);
+ $('.summary-only .row button:last-child').click();
+ $('textarea').value=prose;$('textarea').dispatchEvent(new w.Event('input'));run.click();
+ assert.match($('.results h2').textContent,/No warning found/i);
+});
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {JSDOM}=require('jsdom');
@@ -173,4 +199,106 @@ test('OCR choices mirror the installed models on hosted and standalone pages',as
  assert.equal(read('web/index.html').includes('data-indic-ocr="true"'),bundled);
  assert.match(read('web/styles.css'),/\.capture label\[hidden\]/);
  assert.match(read('tools/bundle-ocr.js'),/hin/);
+});
+
+test('keep separate amounts in context across scripts, flag uncertain lines and reject only numbers',async t=>{
+ const {w}=await page(t,'check');
+ w.URL.createObjectURL=()=>'blob:test';w.URL.revokeObjectURL=()=>{};
+ let rows;
+ w.Tesseract={createWorker:async()=>({setParameters:async()=>{},terminate:async()=>{},
+   recognize:async()=>({data:{tsv:rows.map(([s,c],i)=>[5,1,1,1,i,1,0,0,20,20,c,s].join('\t')).join('\n')}})})};
+ const file=new w.File(['abc'],'example.png',{type:'image/png'});
+ for(const [code,line] of [['eng','Your subscription renews every month'],['hin','आपके खाते से हर महीने पैसे कटेंगे'],['kan','ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ']]){
+   for(const amount of ['₹ 1,249.50','249.00','₹','₹१२९.५०','₹೧೨೯.೫೦']){
+     rows=[[line,90],[amount,92],['99.50',12]];
+     let incomplete=false;
+     const s=await w.TrustLensOCR.read(file,()=>{},code,()=>{incomplete=true});
+     assert.equal(s,line+'\n'+amount);
+     assert.ok(incomplete);
+   }
+   rows=[['₹ 1,249.50',99],['249.00',95]];
+   await assert.rejects(w.TrustLensOCR.read(file,()=>{},code));
+ }
+});
+test('screenshot review requires confirmation, resets on edits, replacement and clear',async t=>{
+ const {w,$}=await page(t,'check');
+ const text='Your plan is billed monthly until you cancel.';
+ w.TrustLensOCR.read=async(f,p,lang,warn)=>{warn?.();return text;};
+ const photo=$('#photo'),ta=$('textarea'),run=$('.summary-only button.btn');
+ Object.defineProperty(photo,'files',{value:[new w.File(['abc'],'demo.png',{type:'image/png'})]});
+ await photo.onchange();
+ assert.match($('#ocr-status').textContent,/incomplete/i);
+ assert.match($('#ocr-status').textContent,/amounts.*decimal/i);
+ const verify=$('#verify-ocr');
+ run.click();assert.ok(!$('.finding'));assert.equal(w.document.activeElement,verify);
+ verify.click();run.click();assert.ok($('.finding'));
+ ta.value+=' More';ta.dispatchEvent(new w.Event('input'));
+ assert.equal(verify.checked,false);run.click();assert.ok(!$('.finding'));
+ verify.click();await photo.onchange();assert.equal(verify.checked,false);
+ $('.summary-only .row button:last-child').click();
+ assert.ok(verify.parentElement.hidden);
+ ta.value=text;ta.dispatchEvent(new w.Event('input'));run.click();assert.ok($('.finding'));
+});
+
+test('loading announces busy, prevents premature analysis and recovers after a failed read',async t=>{
+ const {w,$}=await page(t,'check');
+ let fail;
+ w.TrustLensOCR.read=(file,progress)=>{progress(35);return new Promise((_,reject)=>{fail=reject;});};
+ const photo=$('#photo'),run=$('.summary-only button.btn');
+ Object.defineProperty(photo,'files',{value:[new w.File(['abc'],'example.png',{type:'image/png'})]});
+ const task=photo.onchange();
+ assert.equal($('textarea').getAttribute('aria-busy'),'true');
+ assert.ok(run.disabled);assert.match($('#ocr-status').textContent,/35%/);
+ fail(Error('offline'));await task;
+ assert.equal($('textarea').getAttribute('aria-busy'),'false');
+ assert.ok(!run.disabled);assert.match($('#ocr-status').textContent,/Could not read screenshot/);
+ assert.ok($('#verify-ocr').parentElement.hidden);
+});
+
+test('experimental text check is separate, translated, attributable and never reassuring',async t=>{
+ const {w,$}=await page(t,'check');
+ const set=s=>{$('textarea').value=s;$('textarea').dispatchEvent(new w.Event('input'));};
+ for(const [lang,text,notice] of [['en','हर महीने आपके खाते से पैसे काटे जाएंगे।','Experimental'],
+ ['hi','ऋण से ₹500 प्रोसेसिंग फीस काटी जाएगी।','प्रयोग'],['kn','ರದ್ದು ಮಾಡಲು ಶಾಖೆಗೆ ಹೋಗಬೇಕು.','ಪ್ರಾಯೋಗಿಕ']]){
+   $('#lang').value=lang;$('#lang').dispatchEvent(new w.Event('change'));
+   await new Promise(r=>setImmediate(r));
+   assert.ok($('#regional').hidden);
+   set(text);
+   assert.ok(!$('#regional').hidden);
+   $('#regional').click();
+   assert.ok($('.results').textContent.includes(notice));
+   assert.equal($('.finding .private-source').textContent,text.slice(0,-1));
+   assert.ok($('.finding .next-step').textContent.length>10);
+   assert.equal(w.document.activeElement,$('.results'));
+   set('ಪ್ರತಿ ತಿಂಗಳು ನಿಮ್ಮ ವಿವರ ಬರುತ್ತದೆ.');
+   assert.equal($('.results').textContent,'');
+   $('#regional').click();
+   assert.ok(!$('.finding'));assert.ok($('.results').textContent.includes(notice));
+   assert.doesNotMatch($('.results').textContent,/No warning found/i);
+   set('Your plan is billed monthly.');assert.ok($('#regional').hidden);
+ }
+});
+test('regional OCR checks require explicit verification and reset after an edit',async t=>{
+ const {w,$}=await page(t,'check');
+ w.TrustLensOCR.read=async()=> 'ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ.';
+ const photo=$('#photo');$('#ocr-language').value='kan';
+ Object.defineProperty(photo,'files',{value:[new w.File(['a'],'test.png',{type:'image/png'})]});
+ await photo.onchange();
+ assert.equal($('#verify-ocr').parentElement.hidden,false);
+ $('#regional').click();assert.ok(!$('.finding'));assert.equal(w.document.activeElement,$('#verify-ocr'));
+ $('#verify-ocr').click();$('#regional').click();assert.equal($('.finding blockquote').lang,'kn');
+ $('textarea').dispatchEvent(new w.Event('input'));assert.ok(!$('#verify-ocr').checked);
+ $('#regional').click();assert.ok(!$('.finding'));
+});
+
+test('landmark names follow interface language and speech omits private regional wording',async t=>{
+ const {w,$}=await page(t,'check');
+ let spoken='';
+ w.SpeechSynthesisUtterance=class {constructor(s){this.text=s}};
+ w.speechSynthesis={getVoices:()=>[{lang:'hi-IN',localService:true}],speak:s=>{spoken+=s.text},cancel(){}};
+ $('#lang').value='hi';$('#lang').dispatchEvent(new w.Event('change'));await new Promise(r=>setImmediate(r));
+ assert.equal($('#lang').getAttribute('aria-label'),'भाषा');
+ for(const selector of ['#settings','#nav'])assert.match($(selector).getAttribute('aria-label'),/\p{Script=Devanagari}/u);
+ $('textarea').value='हर महीने 875 रुपये काटे जाएंगे।';$('textarea').dispatchEvent(new w.Event('input'));
+ $('#regional').click();$('#listen').click();assert.match(spoken,/भुगतान/);assert.doesNotMatch(spoken,/875/);
 });

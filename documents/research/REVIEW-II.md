@@ -12,7 +12,7 @@ Use “we” only for work the team did together.
 
 ## Demonstration in four minutes
 
-For the updated web edition, start with Accessibility and show the larger text. Read a clear fictional screenshot while offline, edit its wording and choose Analyse text. Use a blank image to demonstrate a refused read. Finish the six questions to print the topic-specific learning plan. See [the ML supplement](ML-NOTES.md) for binary results separate from the paper’s original per-category table.
+Show the larger text setting. Read a clear fictional screenshot offline, correct the text, confirm it and select Analyse text. Use a blank image to demonstrate a refused read. Distinguish the quick quiz from **Practise → Compare my skills before and after practice**. The latter uses two different six-decision sets. Show the [blank study kit](study/README.md) without presenting demo choices as human results.
 
 Open TrustLens-offline.html in Chrome for the first four steps. The file includes practice, a local checker, education and a copy of the regression dashboard. Only external references need connectivity. The browser extension is a separate demonstration.
 
@@ -26,9 +26,9 @@ Open TrustLens-offline.html in Chrome for the first four steps. The file include
 
 | Review II criterion | Marks | Evidence and boundary |
 |---|---:|---|
-| Engineering design | 10 | Paper sections 1–2, shared policy engine, DOM analyser and local web UI. Explain the weighted rule and the one-shot agreement guard. |
-| Collection, analysis, validation | 10 | results.json, results.csv, public-dev.json, protocol and labelling template. Show one false alarm from the keyword baseline. Independent validation remains pending. |
-| Working outcome | 15 | Run both Chrome suites. Show self-guided access on mobile width, print preview and the extension. Test a benign choice and a miss. |
+| Engineering design | 10 | Paper sections 3–4, shared policy engine, DOM analyser and local web UI. Explain the weighted rule and the one-shot agreement guard. |
+| Collection, analysis, validation | 10 | [Both manuscript tables](phase-3-regression.json), [private evaluation protocol](PHASE-3.md) and labelling template. Show one false alarm from the keyword baseline. Independent validation remains pending. |
+| Working outcome | 15 | Run the Chrome suites listed in tests/*e2e.js. Show self-guided access on mobile width, print preview and the extension. Test a benign choice and a miss. |
 | Ethics | 5 | No participant logging, reporting disabled, browser-local scoring, text-free printout, voluntary help contact. Linked policies can generate network requests. |
 | Presentation and viva | 5 | Deliver the sequence above. Be ready to explain why the benchmark cannot measure learning. |
 | Documentation | 10 | LaTeX manuscript, source inventory, results and reproduction commands. Keep the departmental report, diary and signed records separately. |
@@ -36,7 +36,7 @@ Open TrustLens-offline.html in Chrome for the first four steps. The file include
 
 ## Evidence of public benefit without a workshop
 
-The completed output is an educational resource. Its availability and technical accessibility can be demonstrated. Improved comprehension, fewer losses or reduced inequality have not been measured. With guide approval, offer the printable cards to a campus library or digital literacy group. Record only an actual handover, date and material version. A handover shows distribution, not learning. No public deployment or outreach has occurred as part of this work.
+The completed output is an educational resource. Its availability and technical accessibility can be demonstrated. Improved comprehension, fewer losses or reduced inequality have not been measured. With guide approval, offer the printable cards to a campus library or digital literacy group. Record only an actual handover, date and material version. A handover shows distribution, not learning. Use the branch offline copy for this review. The hosted version can differ. Public availability does not establish outreach or learning.
 
 ## Before submission
 

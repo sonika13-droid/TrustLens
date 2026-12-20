@@ -74,3 +74,81 @@ Approved Hindi and Kannada data 1.0.0 embedded locally (+4,405,354 bytes). Fixed
 Setup and accessible edition guides updated. A separate Kannada sample misread the first letter. These examples do not establish OCR accuracy. Native review and physical Android tests pending. Production and packaged releases remain at e383013.
 
 OCR release. Merged feature/indic-ocr through 74d7e3e for Vercel and local packaging. Separate review complete. 110 tests passed, 0 failed. Regression P 1.00 R 0.63 F1 0.77. Offline Chrome checked both languages in standalone and cached modes. Check amounts against the image, especially digits on a separate line that OCR can omit. Native review and physical Android checks remain pending.
+
+## Phase 1 • Local reliability branch
+
+See [audit and roadmap](research/PHASE-1.md). Baseline 110 passing. New failures reproduced for amount retention, confirmation, busy state and missing amount guidance. Final 113 passed, 0 failed. Regression unchanged P 1.00 R 0.63 F1 0.77. Chrome OCR, share, disconnected, startup, cache, web and extension checks passed during this phase. Offline HTML and cached PWA checked at 320, 360, 390 and 768 CSS pixels. 249.50 preserved. All three models failed to transcribe the separate rupee amount 1,249.50 and warned. Physical Android, fluent review, human accessibility and learning checks pending. No merge or deployment. Phase 2 requires approval.
+
+Phase 1 approved for branch push only. Automatic Vercel deployment disabled for both phase branches. Phase 2 branches from Phase 1. No merge requested.
+
+Phase 2 scoring. Twelve fictional English items, two orders, one benign case per round. Timings exclude practice. Initial missing module reproduced. 115 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77. No participant results or equivalence claims.
+
+Phase 2 workflow. Preserved the quick quiz and added the learning check. Missing entry and confusing practice exit reproduced and fixed. 116 tests passed. Frozen micro P 1.00 R 0.63 F1 0.77. Both assessment orders passed offline keyboard checks at four widths. No assessment requests observed. Existing web test intermittently timed out returning from print. No user testing or deployment.
+
+Phase 2 handoff. See [learning protocol](research/PHASE-2.md). Restored screen scroll and checked visible navigation after print. Two consecutive web runs passed. Eight Chrome suites passed during Phase 2 including OCR, share bridge, startup, offline, cache, extension, web and literacy. Physical phones, native review, human comprehension and set comparability pending. Awaiting Phase 3 approval.
+
+Phase 3 starts from Phase 2 at 29dbe7a. Baseline 115 passing and one guide link failure fixed on this branch. Deployment exclusion verified. 116 passed. Regression P 1.00 R 0.63 F1 0.77.
+
+Two red development probes fixed using existing YouTube and Netflix excerpts only. Negative controls and mixed provider change remain covered. 117 tests passed. Frozen P 1.00 R 0.63 F1 0.77 unchanged. No independent accuracy claim.
+
+Phase 3 annotation infrastructure. Red missing module followed by 120 passing tests. Five Chrome suites passed for the rule change. Regression P 1.00 R 0.63 F1 0.77. Structural test markers only. Independent source collection and review pending.
+
+Phase 3 local CLI and disagreement review. Missing comparison, workflow and reconciliation tests reproduced then fixed. Empty 80-row template rejected at preparation as expected. 123 tests passed, 0 failed. Frozen category P 1.00 R 0.6316 F1 0.7742. Binary rules 12 of 18 with zero benign alerts, combined 17 of 18 with four benign alerts. No independent study run.
+
+See [Phase 3 handoff](research/PHASE-3.md). Final checks 123 passed, 0 failed. No independent labels or measured generalisation. Custodian and two readers needed for 80–100 unseen examples. No merge or deployment. Awaiting Phase 4 approval.
+
+Phase 4 branches from 0a519e4. Automatic deployments excluded after a failed configuration check. Baseline 123 passing. Frozen English P 1.00 R 0.63 F1 0.77. Local, opt-in regional checks and an accessibility audit planned.
+
+Phase 4 experimental rules. Tests failed before module creation. 126 passed, 0 failed. Frozen English P 1.00 R 0.63 F1 0.77. Authored development probes only. No independent language validation.
+
+Phase 4 web and standalone checker. New tests for pasted text and OCR confirmation went from red to green. 128 tests passed, 0 failed. English regression unchanged. Experimental three-topic checks and translations await native review. Chrome web, offline, startup and cache passed.
+
+Phase 4 accessibility. Fixed field contrast, mobile senior text size, visible label mismatch, header order and untranslated landmark names after failing checks. 129 passing. Chrome inclusion check passed across three languages and four widths with sampled contrast and 200% root text. No manual conformance claim.
+
+Fixed a failing grouped-amount check in both scripts. Raw evidence unchanged. 130 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77. Rechecked Chrome inclusion and cache upgrade.
+
+Phase 4 handoff. See [inclusion audit](research/PHASE-4.md). Nine Chrome suites passed during this phase. Verified Hindi deduction versus ambiguous Kannada price in offline file and cached app. Earlier rupee OCR omission still present with a warning. Human screen-reader and physical Android checks plus native review pending. No merge or deployment. Await Phase 5 approval.
+
+Phase 5 from 795588c. Deployment guard checked after initial failure. Baseline Node 24.17.0 passed 130 tests. Frozen English P 1.00 R 0.63 F1 0.77. No participant evaluation recorded.
+
+Phase 5 evidence integrity. Reproduced outdated engine hash and regenerated web and standalone regression summaries. Guard checks method counts, hashes and CSV consistency. Frozen fixture untouched. 131 passing, 0 failures. P 1.00 R 0.63 F1 0.77.
+
+Phase 5 Evidence page. Two red tests fixed. Participant results explicitly pending. Learning and inclusion survive missing benchmark data. Verified 133 tests passing and unchanged English regression. Chrome web, cache and disconnected tests passed. Hindi and Kannada drafts pending native review.
+
+Added manual checks for seven missed categories and distinct meter names. Fixed partial data display when ML comparison is unavailable. New red tests passed. 134 tests passed, 0 failed. English regression unchanged. Chrome evidence suite passed in three languages at four widths on standalone and cached offline apps.
+
+Phase 5 browser follow-up. Share test intermittently missed the warning while scrolling. Wait for the input and use a stable button locator. Three consecutive reruns passed. OCR offline suite passed, including withheld unreliable amounts. 134 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
+
+Phase 5 handoff. See [Evidence demonstration](research/PHASE-5.md). Ten Chrome suites passed during Phase 5. Awaiting participant evaluation, independent data, fluent review and physical device checks. No merge or deployment. Await Phase 6 approval.
+
+Phase 6 begins at 5072f9a. Branch deployment excluded. Baseline 134 tests passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77.
+
+Phase 6 README. Captured three real screens offline in Chrome. New evidence-link test failed before documentation and passed afterward. Suite 135 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77.
+
+Phase 6 research draft. New title and evidence check failed on the old paper. Recompiled and visually inspected five pages. Reproduced both tables locally. Suite 136 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77. Review II covers engineering, validation, implementation, ethics, presentation, documentation and societal aims. Confirm authors and contributions, guide approval, similarity, language, device and independent human checks. Await approval before Phase 7.
+
+Phase 7 branched from 25c125e. Verified missing deployment exclusion before adding it. The branch guard passed before push. No recruitment or collection.
+
+Phase 7 participant and consent materials plus protocol in documents/research/study. Missing-handout test failed first, then passed against app controls. Closed-box return is proposed only. Guide approval, accessible formats, contacts and disposal schedule pending.
+
+Phase 7 kit at [study guide](research/study/README.md). Empty-template check failed first and now passes. Suite 138 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77. No participant data or simulations. Formula instructions have not been exercised in a spreadsheet. Verify institutional requirements, contact details, return accessibility and disposal before invitations. No merge or deployment.
+
+Seven-phase audit based on 4af7582. Deployment exclusion failed before configuration and passed before push.
+
+Audit Phase 1. Reproduced misleading clean heading after skipped OCR lines. Two focused tests pass after correction and offline regeneration. Hindi and Kannada wording pending native review.
+
+Audit Phase 4. A zero interest rate masked a payable fee. New fictional probes failed first and all five regional tests now pass. These are development checks pending native review.
+
+Audit Phases 2 and 4. Reproduced incorrect voice selection on English questions with Kannada navigation. Now uses the activity language and spaces choices. Four simulated local voice tests passed. Real device listening pending.
+
+Audit Phase 3. Reproduced development publisher overlap under renamed child host. Added boundary-aware matching. All 28 research and evidence tests passed. Regenerated method fingerprints, timing and offline assets. All six comparison results unchanged. Manual ownership checks still needed.
+
+Audit Phase 5. Reproduced a missing-category crash and guarded partial comparisons. All five evidence tests passed after the fix. Updated offline and cached copies.
+
+Audit Phase 6. Fixed superseded paper paths, section references and review workflow. Three academic checks passed after a failing documentation test. Both LaTeX tables and the full frozen comparison match a local rerun.
+
+Audit Phase 7. Worksheet formerly relied on a manually entered status. Added an explicit valid-pair formula and guarded summaries. Three structural checks passed. Spreadsheet execution and guide approval pending. No participant records created.
+
+[Seven-phase audit](research/SEVEN-PHASE-AUDIT.md) on audit/seven-phases. 145 tests passed with zero failures and skips, ten Chrome suites passed, 17 documentation and research tests passed after adding the report. Frozen category micro P 1.00 R 0.63 F1 0.77. Separate model review and human approval remain pending before merge. No deployment.
+
+Release merge through audit 2000c5e. User approved merge and production redeployment. Separate model review found no blockers. Pre-merge rerun passed 145 tests, 0 failed. Frozen category micro P 1.00 R 0.63 F1 0.77. ZIPs and test APK are local only. Human validation, native review and physical Android checks remain pending.

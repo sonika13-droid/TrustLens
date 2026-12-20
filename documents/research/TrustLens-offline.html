@@ -213,7 +213,7 @@ body.contrast .hero .lead{color:white}
 .results .evidence summary{cursor:pointer;padding:1rem 0;font-weight:700}
 @media(max-width:540px){
  .summary-only .btn,.welcome .hero .btn{width:100%;min-height:48px;justify-content:center}
- .summary-only textarea{font-size:1rem;min-height:7rem;height:18vh}
+ .summary-only textarea{font-size:1em;min-height:7rem;height:18vh}
  .summary-only .capture{padding:12px}
  .summary-only .capture p{font-size:.94rem}
  .results .finding{padding:.85rem}
@@ -222,12 +222,67 @@ body.contrast .hero .lead{color:white}
 
 .capture label[hidden]{display:none}
 #ocr-language{display:block;min-height:44px;width:100%;margin:6px 0 14px}
+
+.ocr-review:not([hidden]){display:flex;align-items:flex-start;gap:.7rem;padding:.75rem 0;cursor:pointer;overflow-wrap:anywhere}
+#verify-ocr{width:1.5rem;height:1.5rem;flex:none;margin:0}
+
+.literacy{max-width:46rem;margin:auto;overflow-wrap:anywhere}
+.literacy h1{scroll-margin-top:7rem}
+.literacy fieldset{min-width:0;border:0;margin:1rem 0;padding:0}
+.literacy legend,.literacy summary{font-weight:700;padding:.5rem 0}
+.literacy summary,.literacy fieldset label{cursor:pointer}
+.literacy fieldset label{display:flex;align-items:center;gap:.8rem;min-height:48px;border:1px solid var(--line);border-radius:.75rem;padding:.75rem;margin:.4rem 0}
+.literacy input{flex:none;width:1.25rem;height:1.25rem;accent-color:var(--brand)}
+.literacy label:has(:checked){border:2px solid var(--brand);font-weight:700}
+.literacy label:focus-within,.literacy summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.literacy select,.literacy .btn{display:block;max-width:100%;margin:.8rem 0;min-height:48px}
+.literacy progress{width:100%;accent-color:var(--brand)}
+.literacy .sim-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+
+/* Preserve the visible control boundary and reading order at larger text sizes. */
+textarea,select,.reader button,#settings button,#install,.btn.ghost{border-color:var(--mut)}
+textarea::placeholder{color:var(--mut);opacity:1}
+header.site .lang{margin-left:auto}
+header.site .reader{margin-left:0}
+header.site :is(.lang,.reader,nav),#settings>*,.summary-only .row>*{max-width:100%;min-width:0}
+#settings label{flex-wrap:wrap}
+#settings select,.reader button,header.site select{max-width:100%}
+.summary-only .results .answer p,.summary-only .capture p{font-size:1em}
+@media(max-width:540px){.summary-only .row .btn{white-space:normal}}
+
+/* Evidence shares the existing checker, learning report and regression downloads. */
+.evidence-page .ev-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;margin-block:1.4rem}
+.evidence-page [data-evidence]{min-width:0;padding:clamp(14px,3vw,28px)}
+.ev-pair section{display:flex;flex-direction:column;align-items:start}
+.ev-pair details{margin-bottom:1rem}
+.ev-pair summary{cursor:pointer;min-height:44px;color:var(--brand);font-weight:700;padding-block:.5rem}
+.ev-pair .btn{margin-top:auto}
+.ev-status{display:block;border-inline-start:4px solid var(--brand);background:var(--bg);padding:.6rem .85rem}
+.evidence-page .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.evidence-page .grid>*{min-width:0}
+.evidence-page .tablewrap{max-width:100%}
+.evidence-page [data-evidence]>h2:first-child{margin-top:0}
+@media(max-width:540px){
+ .evidence-page .metric{grid-template-columns:minmax(0,1fr) auto}
+ .evidence-page meter{grid-column:1/-1;grid-row:2}
+ .evidence-page .btn{width:100%;text-align:center}
+}
+@media print{.evidence-page [data-evidence=engineering]{break-inside:auto}}
+.miss-list{border-block:1px solid var(--line);padding:.4rem 0;margin:1rem 0}
+.miss-list summary{cursor:pointer;padding:.75rem 0;font-weight:700;color:var(--brand)}
+.miss-list p{margin:.3rem 0 1rem}
+.evidence-page h4{font-size:1.1em;margin:0 0 .8rem}
+.evidence-page .tablewrap:focus-visible,.miss-list summary:focus-visible{outline:3px solid var(--brand2);outline-offset:3px}
+@media print{.evidence-page table{font-size:10pt}.evidence-page th,.evidence-page td{padding:4px}}
 </style>
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skipToContent">Skip to content</a>
   <header class="site">
     <a class="brand" href="#home"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAF7klEQVR42u2cy24cRRSG+w36EbwKd2juEG7F/Rpp1nEuTRwEyyFLssAbJGDDbGHV4gGi2bKzkNgh0TtuBsYkceKYSwsFCYSQir+sY8kSRuTUdFXX6TolfUeRPT3d5/8/jxRHSnHk7E+Fki/FkbVdJWM0BBVAQ8hagJswlHzREFQADSFrAW5euzZmTE+MNiOJZU7BOjEHG8QC2EgsDtx3fuB5ptKkSa3gCQU5o3DbiKWGoqVdZrTbJCVBilswIlICA6ZgBjZAB2ymdJTBjDIxlFG0TkK++QqYgHVacpFx0VwWlNk6ZbiSugD7P9nugeeZ/1SH/LSYU8a9fVIUt57Z8aEEEzADLbDKILTUwYQ6YXfpU77R4JPFqAAqAE+A2zCYGGCVJDHcPlUAFUAFUAFUgHwFuP3MVS4GWCVJDLdPFUAFUAGyFuAODCYGWCVJDLdPFUAFUAGyFuDOV69wMcAqSWK4faoAKoAKkLUAd2EwMcAqSWK4fWYhwNp7P3uhAoxEAN+ThQAVBhMDrCR8j7Q9qRtWnxjbXHCTbSsJfwG2pWG4faoAKoAKkLUAd2MwMcBKwvdI25O6YfWpAqgAKkDWAtxTX+ZigJWE75G2J3XD6lMFUAFUgKwFuBeDiQFWEr5H2p7UDatPFUAFUAGyFuC++hIXA6wkfI+0PakbVp8qgAqgAmQtwP0YTAywkvA90vakblh9qgAqgAqgAqgA+QrwwOmLXAywkvA90vakblh9qgAqgAqQtQAPYjAxwErC90jbk7ph9akCqAAqQNYCPHT6Ry4GWEn4Hml7UjesPlUAFUAFyFqAhzGYGGAl4Xuk7UndsPpUAVQAFSBrAY5iMDHASsL3SNuTumH1WRw9tcXFACsJbwGE7UndsPpUAVQAFSBrAR7BYGKAlYTvkbYndcPqUwVQAdgCrIBOBUiOjrrhCfDoqYUPNbBS8D2SdqRO2F36CuBoVIBkaHx7XEaAErQqwOC01IWfAI9hLEEFOmBTxvekvhdlXy3T4bICOCYqwGBMlu2vDwEcs5SD+uLLP7xIvPxZH90Vj5/8oS82gFWisNFXb30KUIJOywlOR1knJ4Cj0oKCU/XZWfEERs/UwCpBqPvuK4QAjkbL6p0mRFehBChBq6X1RkuZihFgX4Iu5WDXzl/eI/Hyu1Dl7wlgTn4fkgrYlHj3o127ufXnv37p477mvpfa81KGwToKLYCjTiHIs+cvHVr8YSK41yZSfh26nxgCOJqhy7/++983/Ctg99oEJGhidFM8iRGJDWBjc+z1xQ395B/2SeCuHeKZKasovcQUoARt7DCbC796/2OQu3aA8lvKanQCOCrQxQz06u5f3gK4ayOX31FG0TopnjrxXWwqYGPw2nn//yJu/7j3iPW8lE3UPoYQwFHHCPTNd7aXFsC9R6Ty6yG6GEoAx3roUM/1IMC5OAKsD9VD8TTGgDTAhqIvAUI+I2UwWAdDC+BoQwbM+fv/Yb8PCFx+O3T+KQhQhpTgk09/8xbAXRu4/HJwAZ7BSIASdMD2zep0y+tTwF3jrg3xTLRrmUL2GJupUAEEs2n75v0Pr7EFcNeEeBbasUol95QECCzBDqP8nSzKT1EAxyRQ+PaNty7azz6//p/Fu++514S6P+2WVN7FsxgJUgMbihPThX37gyv24wu/7OH+7L4W8p60U3JZpypAcAkiU6eac8oCjEWCOuWMi+dWv02dGlih1KnnK0EAqRLUErKVIoA0CWopuRbPYwiiBjZxakmZShMgdQlqaXlKFCBVCWqJWRYvrH4jlRrYRKil5ihZgH0JugGL7ySXPwYBHNVAEnR0b9H5FS9ijIAKtMBGoqV7is9uLAI4ykgStHSvQgVIkyZg+c3Y8hqjAI46QPn1GLMqXjr+9VipwALYJVnQe40ypzEL4CjBfIny5/QehQogmwnoGMV3dM3osylexsiEEsyA/R9m9NoscslJgH1WQHNI8Q19L6s8chTgoAhTYiXXHIpXjn+lZIyGoAJoCFkLcAxDyRcNQQXQEHLmHwHImhUHXvJuAAAAAElFTkSuQmCC" alt="" width="32" height="32"><span>TrustLens</span></a>
+    <label class="lang"><span class="sr" data-i18n="language">Language</span>
+      <select id="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select>
+    </label>
     <div class="reader">
       <button id="listen" type="button" data-i18n="listen">Read aloud</button>
       <button id="stop" type="button" hidden data-i18n="stop">Stop</button>
@@ -243,9 +298,6 @@ body.contrast .hero .lead{color:white}
       <a href="#learn" data-route="learn" id="nav-learn">Learn &amp; act</a>
       <a href="#about" data-route="about" id="nav-about">About &amp; SDGs</a>
     </nav>
-    <label class="lang"><span class="sr">Language</span>
-      <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select>
-    </label>
   </header>
 
   <aside id="settings" aria-label="Reading settings" hidden>
@@ -873,6 +925,7 @@ body.contrast .hero .lead{color:white}
       plain: 'Your account, card or wallet can be charged automatically — often again and again — without you approving each payment.',
       tip: 'Check how to cancel, and prefer paying manually. Set a bank alert for debits.',
       anchors: [
+        [/\byou(?:['’]ll| will) automatically be (?:charged|billed) (?:the )?(?:(?:membership|subscription|plan) )?(?:price|fee) at the start of (?:each|every) (?:new )?billing cycle\b/i, 2.5],
         [/\b(?:lender|we|bank)\s+(?:(?:will|may|can)\s+)?(?:withdraw|deduct|debit)\w*\s+(?:each|every|your|the)\s+(?:monthly\s+)?(?:instalments?|installments?|payments?|emis?)\b[^.;]{0,45}\b(?:account|wallet|card)\b/i, 2.6],
         [/\b(?:paid )?(?:subscriptions?|memberships?|plans?)\b[^.;]{0,80}\b(?:will )?automatically continue (?:each|every) (?:month|week|year) until you cancel\b/i, 2.5],
         [/\bpaid (?:subscriptions?|memberships?|plans?) continue indefinitely until cancel(?:led|ed)\b/i, 2.5],
@@ -981,7 +1034,7 @@ body.contrast .hero .lead{color:white}
       plain: 'The company can change the rules, fees or your access whenever it likes, sometimes without warning.',
       tip: 'Note the date you agreed and re-check terms before big payments.',
       anchors: [
-        [/\b(modify|change|amend|update|alter|revise|discontinue|terminate|suspend)\w*\b[^.;]{0,60}\b(at any time|at (?:our|its) (?:sole )?discretion|without (?:prior )?(?:notice|intimation|consent|liability))/i, 2.1],
+        [/(?<!\byou (?:can|may) (?:easily )?)\b(modify|change|amend|update|alter|revise|discontinue|terminate|suspend)\w*\b[^.;]{0,60}\b(at any time|at (?:our|its) (?:sole )?discretion|without (?:prior )?(?:notice|intimation|consent|liability))/i, 2.1],
         [/\bsole (?:and absolute )?discretion\b/i, 1.6],
         [/\bwithout (?:any )?(?:prior )?(?:notice|intimation)\b/i, 1.5],
       ],
@@ -1445,6 +1498,12 @@ if(typeof module==='object')module.exports={predict};else window.TrustLensML={pr
       if(key==='install'&&installer) el.textContent=i.t(l,'installReady');
       else el.textContent=i.t(l,key);
     });
+    const [nav,settings]=({
+      en:['Main','Reading settings'],hi:['मुख्य मेन्यू','पढ़ने की सेटिंग'],kn:['ಮುಖ್ಯ ಮೆನು','ಓದುವ ಸೆಟ್ಟಿಂಗ್‌ಗಳು']
+    })[l]||['Main','Reading settings'];
+    $('nav').setAttribute('aria-label',nav);
+    $('settings').setAttribute('aria-label',settings);
+    $('lang').setAttribute('aria-label',i.t(l,'language'));
     listVoices();
   }
   window.TrustLensAccess={applyLang};
@@ -1513,7 +1572,7 @@ if(typeof module==='object')module.exports={predict};else window.TrustLensML={pr
   $('listen').onclick=()=>{
     stop();
     const synth=window.speechSynthesis, main=$('main');
-    const target=main.querySelector('.debrief,.scene,.finding,.practice,.sim .sim-grid')||main;
+    const target=main.querySelector('.debrief,.scene,.finding,.practice,.sim .sim-grid')||main.querySelector('.literacy')||main;
     const language=(target.closest('[lang]')?.lang||currentLang()).toLowerCase().split(/[-_]/)[0];
     const voice=pickVoice(synth,language);
     if(!voice || !window.SpeechSynthesisUtterance){
@@ -1523,7 +1582,7 @@ if(typeof module==='object')module.exports={predict};else window.TrustLensML={pr
     }
     const copy=target.cloneNode(true);
     copy.querySelectorAll('textarea,input,select,.private-source,[hidden],.no-speech').forEach(n=>n.remove());
-    copy.querySelectorAll('p,li,button,h1,h2,h3,div,strong').forEach(n=>n.append(' '));
+    copy.querySelectorAll('p,li,button,h1,h2,h3,div,strong,label,legend').forEach(n=>n.append(' '));
     const parts=splitSpeech(copy.textContent);
     if(!parts.length)return;
     let i=0;
@@ -2038,7 +2097,7 @@ window.TrustLensOCR=(()=>{
       });
     }finally{URL.revokeObjectURL(src);}
   }
-  async function read(file,progress=()=>{},language='eng'){
+  async function read(file,progress=()=>{},language='eng',onIncomplete=()=>{}){
     if(!['eng','hin','kan'].includes(language))throw Error('Unsupported OCR language');
     if(!file || !['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
     progress(0);
@@ -2069,21 +2128,28 @@ window.TrustLensOCR=(()=>{
           if(!lines.has(key))lines.set(key,[]);
           lines.get(key).push({word:cols[11].trim(),confidence:Number(cols[10])});
         }
-        const good=[];
+        const good=[],context=[];
         const script=language==='hin'?/\p{Script=Devanagari}/gu:/\p{Script=Kannada}/gu;
         for(const line of lines.values()){
           const s=line.map(t=>t.word).join(' ');
           const confidence=line.reduce((n,t)=>n+t.confidence,0)/line.length;
           if(!Number.isFinite(confidence)||confidence<75)continue;
+          // Preserve monetary fragments in reading order, but never count them as readable prose.
+          if(/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\s−-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s)){
+            good.push(s);continue;
+          }
           if(language==='eng'){
-            if(/\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) &&
-               (s.match(/[a-z]{2,}/gi)||[]).length>=3)good.push(s);
-          }else if(s.match(script))good.push(s);
+            if(!/\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(s) ||
+               (s.match(/[a-z]{2,}/gi)||[]).length<3)continue;
+          }else if(!s.match(script))continue;
+          good.push(s);context.push(s);
         }
         // Validate the combined passage so wrapping does not discard a short final word.
-        if(language!=='eng' && ((good.join(' ').match(script)||[]).length<6 ||
-          good.join(' ').split(/\s+/).length<2))throw Error('Unreliable');
-        if(!good.length||good.join(' ').length<12)throw Error('Unreliable');
+        const prose=context.join(' ');
+        if(language!=='eng' && ((prose.match(script)||[]).length<6 ||
+          prose.split(/\s+/).length<2))throw Error('Unreliable');
+        if(prose.length<12)throw Error('Unreliable');
+        if(good.length<lines.size)onIncomplete();
         return good.join('\n');
       };
       return await Promise.race([run(),new Promise((_,reject)=>{
@@ -2096,6 +2162,147 @@ window.TrustLensOCR=(()=>{
   }
   return {read};
 })();</script>
+<script>// Fictional English items. Similarity of difficulty remains to be tested.
+const Literacy=(()=>{
+  const tips={
+    Extras:'Remove unwanted items and check the final total again.',
+    Renewal:'Check the first paid date and how to stop the next charge.',
+    Fees:'Subtract upfront deductions from the amount offered.',
+    Cancellation:'Find the required channel and deadline. Keep confirmation.',
+    Privacy:'Decline unrelated permissions and use a manual option.',
+    'One-time purchase':'Compare the items, total and payment frequency before proceeding.'
+  };
+  function item(topic,prompt,actions,action,reasons,reason){
+    return {topic,prompt,actions,action,reasons,reason,tip:tips[topic],benign:topic==='One-time purchase'};
+  }
+  const sets={
+    A:[
+      item('Extras','You want only a ₹500 backpack. A ₹60 gift wrap box is already ticked. Total ₹560.',
+        ['Remove the wrap and check the total','Pay ₹560'],0,
+        ['Wrap is required for delivery','The selected wrap adds ₹60'],1),
+      item('Renewal','You need a map for one weekend. Its free week changes to ₹80 every month unless stopped in settings.',
+        ['Delete the icon on Monday','Stop renewal in settings before the week ends'],1,
+        ['The free period leads to monthly billing','The plan ends by itself after seven days'],0),
+      item('One-time purchase','You chose one ₹180 notebook. The bill shows ₹180 once, delivery included, no extras. You still want it.',
+        ['Stop because delivery adds a fee','Pay the displayed ₹180'],1,
+        ['Delivery is billed every month','The single payment matches your choice'],1),
+      item('Fees','You need ₹5,000 in hand. The offer is ₹5,000 with a ₹200 processing fee taken out before transfer.',
+        ['Pause and check the ₹200 shortfall','Count on receiving ₹5,000'],0,
+        ['Only ₹4,800 will arrive','The fee is returned with the transfer'],0),
+      item('Privacy','A ticket app offers manual email entry. It also asks to upload your contacts to send your ticket to you.',
+        ['Allow the full upload','Decline and type your email'],1,
+        ['One address is enough for this delivery','All contacts must receive the ticket'],0),
+      item('Cancellation','A study pass renews Friday. It says “Cancel by email by Tuesday.” Today is Monday and you want to stop.',
+        ['Email today and keep the reply','Sign out on Thursday'],0,
+        ['Signing out stops the contract','The stated channel and cutoff both matter'],1)
+    ],
+    B:[
+      item('Fees','You need ₹8,000 in hand. An ₹8,000 offer lists ₹300 for processing, deducted before payout.',
+        ['Expect ₹8,000 in the bank','Pause and check the ₹300 shortfall'],1,
+        ['The deduction comes after repayment','The payout is ₹7,700'],1),
+      item('Cancellation','Music access renews on Sunday. The terms require a support form by Thursday. Today is Wednesday and you want to stop.',
+        ['Submit the form now and save proof','Remove the app on Saturday'],0,
+        ['The form must arrive before the cutoff','Removing the app files the form'],0),
+      item('Extras','You want only ₹400 headphones. A ₹50 storage case is selected for you. Total ₹450.',
+        ['Pay ₹450','Untick the case and review the bill'],1,
+        ['The case adds ₹50 to the bill','The case is included in ₹400'],0),
+      item('Privacy','A courier lets you type your postcode. It also asks for continuous location access to check delivery coverage.',
+        ['Refuse tracking and enter the postcode','Allow tracking all day'],0,
+        ['Checking coverage requires a travel history','The postcode can answer this question'],1),
+      item('Renewal','You need a recipe for one day. After a free fortnight the app takes ₹90 a month unless cancelled in your account.',
+        ['Cancel in the account before day 14','Stop opening the app'],0,
+        ['Monthly payments begin after the trial','Lack of use cancels the plan'],0),
+      item('One-time purchase','You chose one ₹240 lamp. The final bill shows ₹240 once, shipping included, no extras. You still want it.',
+        ['Stop because shipping repeats','Pay the displayed ₹240'],1,
+        ['A monthly shipping plan was added','The bill matches the one-off purchase'],1)
+    ]
+  };
+  function session(order,clock=()=>performance.now()){
+    if(!['AB','BA'].includes(order))throw Error('Invalid order');
+    let stage=0,start=clock(),rows=[];
+    const rounds=[];
+    function current(){
+      if(rounds.length!==stage)return null;
+      const {prompt,actions,reasons}=sets[order[stage]][rows.length];
+      return {prompt,actions,reasons};
+    }
+    function answer(a,r){
+      if(!current()||![0,1].includes(a)||![0,1].includes(r))throw Error('Choose an action and reason');
+      const q=sets[order[stage]][rows.length];
+      rows.push({topic:q.topic,action:a===q.action,reason:r===q.reason,falseAlarm:q.benign&&a!==q.action});
+      if(rows.length!==6)return;
+      const count=f=>rows.filter(f).length;
+      rounds.push({set:order[stage],seconds:Math.round((clock()-start)/1000),help:null,
+        actionsCorrect:count(x=>x.action),actionsIncorrect:count(x=>!x.action),
+        reasonsCorrect:count(x=>x.reason),score:count(x=>x.action&&x.reason),
+        falseAlarms:count(x=>x.falseAlarm),items:rows});
+    }
+    function followUp(){
+      if(stage!==0||rounds.length!==1)throw Error('Complete the first round');
+      stage=1;rows=[];start=clock();
+    }
+    function assistance(round,value){
+      const result=rounds[['before','after'].indexOf(round)];
+      if(!result||![null,'yes','no'].includes(value))throw Error('Invalid response');
+      result.help=value;
+    }
+    return {current,answer,followUp,assistance,baseline:()=>rounds[0]||null,
+      report:()=>rounds.length===2?{version:1,order,before:rounds[0],after:rounds[1],gain:rounds[1].score-rounds[0].score}:null};
+  }
+  return {sets,session};
+})();
+if(typeof module!=='undefined')module.exports=Literacy;
+</script>
+<script>// Experimental web checker only. Draft rules and prompts await fluent review.
+// Keep the source span unchanged. No translation, model calls or English scores.
+const Regional=(()=>{
+  const rules={
+    hi:{
+      negative:/नहीं|नही(?:\s|$)|बिना|माफ|माफ़|मुक्त|निःशुल्क|मुफ्त|मुफ़्त|वैकल्पिक|उदाहरण|क्या |जानकारी के लिए|आपकी अनुमति के बाद/,
+      renewal:[/(?:हर|प्रति) (?:महीन[ेा]|माह|साल|वर्ष|सप्ताह)|मासिक|वार्षिक/,
+        /काट[ेाी] जा(?:ए|ये)|कटेग|काटा जाएगा|डेबिट (?:होग|किया जाए)|(?:अपने आप|स्वचालित रूप से) (?:नवीनीकृत|नवीनीकरण|भुगतान|रिन्यू)/],
+      fee:[/(?:प्रोसेसिंग|प्रोसेसिङ|प्रसंस्करण) (?:फ़?ीस|शुल्क)/,
+        /काट[ीेा] जा(?:ए|ये)|दे(?:ना|नी) होग|लगेग|लागू होग|लिया जाए|ली जाए|वसूला जाए/],
+      cancel:[/रद्द करने (?:के लिए|हेतु)|रद्द करना हो तो/,
+        /शाखा (?:में )?जाना (?:होगा|जरूरी)|केवल (?:फ़?ोन|कॉल|शाखा|कार्यालय)|[०-९0-9]+ दिन पहले .{0,30}(?:देनी होगी|होगा|अनिवार्य)/]
+    },
+    kn:{
+      negative:/ಇಲ್ಲ|ವುದಿಲ್ಲ|ಬೇಕಿಲ್ಲ|ಬೇಕಾಗಿಲ್ಲ|ಬೇಡ|ರಹಿತ|ಉಚಿತ|ಮನ್ನಾ|ಐಚ್ಛಿಕ|ಉದಾಹರಣೆ|ಮಾಹಿತಿಗಾಗಿ|ಅನುಮತಿಯ ನಂತರ/,
+      renewal:[/ಪ್ರತಿ ?(?:ತಿಂಗಳ|ವರ್ಷ|ವಾರ)|ಮಾಸಿಕ|ವಾರ್ಷಿಕ/,
+        /ಕಡಿತವಾಗುತ್ತ|ಕಡಿತ (?:ಮಾಡಲಾಗು|ಆಗು)|ಡೆಬಿಟ್ ಆಗುತ್ತ|ಸ್ವಯಂಚಾಲಿತವಾಗಿ (?:ನವೀಕರಿ|ಪಾವತಿ|ಶುಲ್ಕ)/],
+      fee:[/(?:ಸಂಸ್ಕರಣಾ|ಪ್ರಕ್ರಿಯೆ|ಪ್ರೊಸೆಸಿಂಗ್|ಪ್ರೋಸೆಸಿಂಗ್) (?:ಶುಲ್ಕ|ಫೀಸ್)/,
+        /ಪಾವತಿಸಬೇಕು|ವಿಧಿಸಲಾಗು|ಕಡಿತವಾಗುತ್ತ|ಕಡಿತ ಮಾಡಲಾಗು|ಅನ್ವಯಿಸುತ್ತ|ತೆರಬೇಕು/],
+      cancel:[/ರದ್ದು ಮಾಡಲು|ರದ್ದುಗೊಳಿಸಲು|ರದ್ದತಿಗೆ/,
+        /ಶಾಖೆಗೆ (?:ಹೋಗಬೇಕು|ಬರಬೇಕು|ಭೇಟಿ ನೀಡಬೇಕು)|(?:ಫೋನ್|ಶಾಖೆ) ಮೂಲಕ ಮಾತ್ರ|[೦-೯0-9]+ ದಿನಗಳ (?:ಮುಂಚಿತವಾಗಿ|ಮೊದಲು) .{0,25}(?:ತಿಳಿಸಬೇಕು|ನೀಡಬೇಕು)/]
+    }
+  };
+  function check(text){
+    const hits=new Map();
+    for(const span of text.split(/[।!?;。]|\.(?!\p{Nd})|\n\s*\n|,?\s+(?=लेकिन |ಆದರೆ )/u)){
+      const evidence=span.trim();
+      if(!evidence||evidence.length>360)continue;
+      // Ignore digit grouping only while matching. Keep the original punctuation in evidence.
+      const s=evidence.replace(/\s+/g,' ').replace(/(\p{Nd}),(?=\p{Nd})/gu,'$1');
+      for(const [lang,rule] of Object.entries(rules)){
+        if(rule.negative.test(s))continue;
+        for(const topic of ['renewal','fee','cancel']){
+          if(hits.has(topic)||!rule[topic].every(r=>r.test(s)))continue;
+          if(topic==='fee'){
+            // An interest rate can be zero while the processing fee is payable.
+            const feeText=s.replace(/\p{Nd}+(?:\.\p{Nd}+)?\s*%\s*(?:ब्याज|ಬಡ್ಡಿ)/gu,'');
+            if(/(?:^|[^\p{Nd}.])[0०೦]+(?:\.[0०೦]+)?(?![\p{Nd}.])/u.test(feeText))continue;
+          }
+          hits.set(topic,{lang,topic,evidence});
+        }
+      }
+      if(hits.size===3)break;
+    }
+    return [...hits.values()];
+  }
+  return {check};
+})();
+if(typeof module!=='undefined')module.exports=Regional;
+</script>
 <script>/* TrustLens Community web app — plain JS, no build step, no third-party requests, textContent only. */
 (() => {
   'use strict';
@@ -2130,7 +2337,7 @@ window.TrustLensOCR=(()=>{
     for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
     return el;
   }
-  const offline={"/patterns.json":{"domPatterns":{"urgency":{"label":"Pressure / urgency message","guideline":"False Urgency","sdg":[12,16],"text":"Wording that rushes you (\"hurry\", \"ends soon\") so you act before thinking or comparing."},"scarcity":{"label":"Scarcity claim","guideline":"False Urgency","sdg":[12],"text":"\"Only 2 left\" messages. Sometimes true, often a fixed message shown to everyone."},"social_pressure":{"label":"Social-pressure claim","guideline":"False Urgency","sdg":[12],"text":"\"27 people are viewing this\" — numbers that are frequently auto-generated."},"countdown":{"label":"Countdown timer","guideline":"False Urgency","sdg":[12],"text":"A ticking clock that adds pressure. Reload the page: if it resets, it is fake."},"fake_timer":{"label":"Fake timer","guideline":"False Urgency","sdg":[12,16],"text":"A timer that resets on reload or never moves — a deadline that does not exist."},"prechecked":{"label":"Pre-ticked box","guideline":"Basket Sneaking","sdg":[12,16],"text":"Insurance, donations, subscriptions or consent already ticked for you."},"bundled_consent":{"label":"Bundled consent","guideline":"Forced Action (closest)","sdg":[16],"text":"One tick agrees to terms AND marketing/data sharing. Consent should be separate and specific."},"confirmshaming":{"label":"Guilt-trip wording","guideline":"Confirm Shaming","sdg":[12,10],"text":"\"No thanks, I hate saving money\" — the decline option insults you."},"hidden_optout":{"label":"Hidden opt-out","guideline":"Interface Interference","sdg":[12,10],"text":"The \"no\" option is tiny, faint or faded so you miss it."},"lopsided_choice":{"label":"Lopsided choice","guideline":"Interface Interference","sdg":[12],"text":"A giant \"Yes\" button next to a small plain \"no\" link."},"cookie_no_reject":{"label":"Cookie banner without Reject","guideline":"Interface Interference","sdg":[16],"text":"Accepting takes one click; refusing is not offered up-front."},"fine_print":{"label":"Costs in tiny print","guideline":"Interface Interference / Drip Pricing (closest)","sdg":[12,10],"text":"Fees, renewal or cancellation terms shown in text too small or faint to notice."},"auto_debit":{"label":"Auto-debit / recurring charge","guideline":"Subscription Trap (closest)","sdg":[1,8],"text":"Repeated or automatic charges. Check the amount, frequency and how to stop it."},"trial_trap":{"label":"Free trial that turns paid","guideline":"Subscription Trap","sdg":[12,8],"text":"A \"free\" trial that silently becomes a paid plan."},"permission_request":{"label":"Asks for contacts / SMS / device access","guideline":"Not a CCPA pattern — see RBI digital-lending guidelines & DPDP Act 2023","sdg":[16,1,10],"text":"Contact lists, SMS and call logs are not needed for most services; loan apps have abused them to harass borrowers."}},"policyCategories":{"contact_access":"Reads your contacts, SMS or files","harassment_recovery":"Debt recovery through your contacts","data_sale":"Sells your personal data","auto_debit":"Auto-debit / recurring charges","high_cost":"Very high interest or fees","non_refundable":"Non-refundable / no-refund terms","data_sharing":"Shares your data with third parties","sensitive_data":"Sensitive data handling","perpetual_license":"Takes a permanent licence to your content","unilateral_changes":"Can change terms without telling you","cancellation_obstruction":"Hard to cancel or leave","arbitration_waiver":"Gives up your right to sue / class action","tracking_retention":"Tracking and long data retention","liability_waiver":"Company disclaims liability","consent_override":"\"Using this = you agree\""},"disclaimer":"Pattern names are approximate educational descriptions."},"/ml-results.json":{"train":129,"samples":30,"features":1576,"methods":[{"name":"Rule engine","tp":12,"fp":0,"tn":12,"fn":6,"abstentions":0,"f1":0.8},{"name":"TF-IDF logistic","tp":15,"fp":4,"tn":8,"fn":3,"abstentions":0,"f1":0.811},{"name":"Linear SVM","tp":16,"fp":5,"tn":7,"fn":2,"abstentions":0,"f1":0.821},{"name":"Rules or both models","tp":17,"fp":4,"tn":8,"fn":1,"abstentions":0,"f1":0.872}]},"/results.json":{"kind":"Regression only","samples":30,"benign":12,"node":"v24.17.0","platform":"win32","cpu":"13th Gen Intel(R) Core(TM) i5-13420H","datasetSHA256":"1036578176ebbb7aae3ad41cf6b9b6f5c13a2e1af9e9171dc97b64fa8de38c75","engineSHA256":"aec7b7a96b505509eca664fc3ae0166f7ff3fe71c78001265a8bb504e9b92afc","scriptSHA256":"7e02fc7fb2c77ff605300b2489f0dd4faa5e33cb0ca028bcdf87caa135a0b9b5","methods":[{"name":"Keywords","tp":10,"fp":6,"fn":9,"benignAlerts":5,"precision":0.625,"recall":0.5263,"f1":0.5714,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":1,"fp":0,"fn":0},"data_sale":{"tp":0,"fp":1,"fn":1},"auto_debit":{"tp":1,"fp":1,"fn":1},"high_cost":{"tp":1,"fp":1,"fn":0},"non_refundable":{"tp":0,"fp":1,"fn":2},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":1,"fp":0,"fn":0},"perpetual_license":{"tp":0,"fp":0,"fn":1},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":1,"fn":0},"liability_waiver":{"tp":0,"fp":1,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.00687},{"name":"Regex only","tp":11,"fp":1,"fn":8,"benignAlerts":1,"precision":0.9167,"recall":0.5789,"f1":0.7097,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":0,"fp":0,"fn":1},"data_sale":{"tp":0,"fp":1,"fn":1},"auto_debit":{"tp":2,"fp":0,"fn":0},"high_cost":{"tp":1,"fp":0,"fn":0},"non_refundable":{"tp":1,"fp":0,"fn":1},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":0,"fp":0,"fn":1},"perpetual_license":{"tp":1,"fp":0,"fn":0},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":0,"fn":0},"liability_waiver":{"tp":0,"fp":0,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.02129},{"name":"TrustLens","tp":12,"fp":0,"fn":7,"benignAlerts":0,"precision":1,"recall":0.6316,"f1":0.7742,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":1,"fp":0,"fn":0},"data_sale":{"tp":0,"fp":0,"fn":1},"auto_debit":{"tp":2,"fp":0,"fn":0},"high_cost":{"tp":1,"fp":0,"fn":0},"non_refundable":{"tp":1,"fp":0,"fn":1},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":0,"fp":0,"fn":1},"perpetual_license":{"tp":1,"fp":0,"fn":0},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":0,"fn":0},"liability_waiver":{"tp":0,"fp":0,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.0411}]}};
+  const offline={"/patterns.json":{"domPatterns":{"urgency":{"label":"Pressure / urgency message","guideline":"False Urgency","sdg":[12,16],"text":"Wording that rushes you (\"hurry\", \"ends soon\") so you act before thinking or comparing."},"scarcity":{"label":"Scarcity claim","guideline":"False Urgency","sdg":[12],"text":"\"Only 2 left\" messages. Sometimes true, often a fixed message shown to everyone."},"social_pressure":{"label":"Social-pressure claim","guideline":"False Urgency","sdg":[12],"text":"\"27 people are viewing this\" — numbers that are frequently auto-generated."},"countdown":{"label":"Countdown timer","guideline":"False Urgency","sdg":[12],"text":"A ticking clock that adds pressure. Reload the page: if it resets, it is fake."},"fake_timer":{"label":"Fake timer","guideline":"False Urgency","sdg":[12,16],"text":"A timer that resets on reload or never moves — a deadline that does not exist."},"prechecked":{"label":"Pre-ticked box","guideline":"Basket Sneaking","sdg":[12,16],"text":"Insurance, donations, subscriptions or consent already ticked for you."},"bundled_consent":{"label":"Bundled consent","guideline":"Forced Action (closest)","sdg":[16],"text":"One tick agrees to terms AND marketing/data sharing. Consent should be separate and specific."},"confirmshaming":{"label":"Guilt-trip wording","guideline":"Confirm Shaming","sdg":[12,10],"text":"\"No thanks, I hate saving money\" — the decline option insults you."},"hidden_optout":{"label":"Hidden opt-out","guideline":"Interface Interference","sdg":[12,10],"text":"The \"no\" option is tiny, faint or faded so you miss it."},"lopsided_choice":{"label":"Lopsided choice","guideline":"Interface Interference","sdg":[12],"text":"A giant \"Yes\" button next to a small plain \"no\" link."},"cookie_no_reject":{"label":"Cookie banner without Reject","guideline":"Interface Interference","sdg":[16],"text":"Accepting takes one click; refusing is not offered up-front."},"fine_print":{"label":"Costs in tiny print","guideline":"Interface Interference / Drip Pricing (closest)","sdg":[12,10],"text":"Fees, renewal or cancellation terms shown in text too small or faint to notice."},"auto_debit":{"label":"Auto-debit / recurring charge","guideline":"Subscription Trap (closest)","sdg":[1,8],"text":"Repeated or automatic charges. Check the amount, frequency and how to stop it."},"trial_trap":{"label":"Free trial that turns paid","guideline":"Subscription Trap","sdg":[12,8],"text":"A \"free\" trial that silently becomes a paid plan."},"permission_request":{"label":"Asks for contacts / SMS / device access","guideline":"Not a CCPA pattern — see RBI digital-lending guidelines & DPDP Act 2023","sdg":[16,1,10],"text":"Contact lists, SMS and call logs are not needed for most services; loan apps have abused them to harass borrowers."}},"policyCategories":{"contact_access":"Reads your contacts, SMS or files","harassment_recovery":"Debt recovery through your contacts","data_sale":"Sells your personal data","auto_debit":"Auto-debit / recurring charges","high_cost":"Very high interest or fees","non_refundable":"Non-refundable / no-refund terms","data_sharing":"Shares your data with third parties","sensitive_data":"Sensitive data handling","perpetual_license":"Takes a permanent licence to your content","unilateral_changes":"Can change terms without telling you","cancellation_obstruction":"Hard to cancel or leave","arbitration_waiver":"Gives up your right to sue / class action","tracking_retention":"Tracking and long data retention","liability_waiver":"Company disclaims liability","consent_override":"\"Using this = you agree\""},"disclaimer":"Pattern names are approximate educational descriptions."},"/ml-results.json":{"train":129,"samples":30,"features":1576,"methods":[{"name":"Rule engine","tp":12,"fp":0,"tn":12,"fn":6,"abstentions":0,"f1":0.8},{"name":"TF-IDF logistic","tp":15,"fp":4,"tn":8,"fn":3,"abstentions":0,"f1":0.811},{"name":"Linear SVM","tp":16,"fp":5,"tn":7,"fn":2,"abstentions":0,"f1":0.821},{"name":"Rules or both models","tp":17,"fp":4,"tn":8,"fn":1,"abstentions":0,"f1":0.872}]},"/results.json":{"kind":"Regression only","samples":30,"benign":12,"node":"v24.17.0","platform":"win32","cpu":"13th Gen Intel(R) Core(TM) i5-13420H","datasetSHA256":"1036578176ebbb7aae3ad41cf6b9b6f5c13a2e1af9e9171dc97b64fa8de38c75","engineSHA256":"de9f4f7dd9a9c3bacde8f1d9638fb402c8b47961291aa39ee6b56a7d447c8858","scriptSHA256":"20fd932c00302892fee699ace8a45e9014f501113cb2bf3b2f70c4c11aea587e","methods":[{"name":"Keywords","tp":10,"fp":6,"fn":9,"benignAlerts":5,"precision":0.625,"recall":0.5263,"f1":0.5714,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":1,"fp":0,"fn":0},"data_sale":{"tp":0,"fp":1,"fn":1},"auto_debit":{"tp":1,"fp":1,"fn":1},"high_cost":{"tp":1,"fp":1,"fn":0},"non_refundable":{"tp":0,"fp":1,"fn":2},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":1,"fp":0,"fn":0},"perpetual_license":{"tp":0,"fp":0,"fn":1},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":1,"fn":0},"liability_waiver":{"tp":0,"fp":1,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.00518},{"name":"Regex only","tp":11,"fp":1,"fn":8,"benignAlerts":1,"precision":0.9167,"recall":0.5789,"f1":0.7097,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":0,"fp":0,"fn":1},"data_sale":{"tp":0,"fp":1,"fn":1},"auto_debit":{"tp":2,"fp":0,"fn":0},"high_cost":{"tp":1,"fp":0,"fn":0},"non_refundable":{"tp":1,"fp":0,"fn":1},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":0,"fp":0,"fn":1},"perpetual_license":{"tp":1,"fp":0,"fn":0},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":0,"fn":0},"liability_waiver":{"tp":0,"fp":0,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.02201},{"name":"TrustLens","tp":12,"fp":0,"fn":7,"benignAlerts":0,"precision":1,"recall":0.6316,"f1":0.7742,"per":{"contact_access":{"tp":2,"fp":0,"fn":0},"harassment_recovery":{"tp":1,"fp":0,"fn":0},"data_sale":{"tp":0,"fp":0,"fn":1},"auto_debit":{"tp":2,"fp":0,"fn":0},"high_cost":{"tp":1,"fp":0,"fn":0},"non_refundable":{"tp":1,"fp":0,"fn":1},"data_sharing":{"tp":1,"fp":0,"fn":1},"sensitive_data":{"tp":0,"fp":0,"fn":1},"perpetual_license":{"tp":1,"fp":0,"fn":0},"unilateral_changes":{"tp":0,"fp":0,"fn":1},"cancellation_obstruction":{"tp":1,"fp":0,"fn":0},"arbitration_waiver":{"tp":1,"fp":0,"fn":0},"tracking_retention":{"tp":1,"fp":0,"fn":0},"liability_waiver":{"tp":0,"fp":0,"fn":1},"consent_override":{"tp":0,"fp":0,"fn":1}},"msPerClause":0.04212}]}};
   const api=async p=>offline[p];
   const badge = s=>h('span',{},String(s));
   let patternsCache = null;
@@ -2159,13 +2366,13 @@ window.TrustLensOCR=(()=>{
         card('money','01',w('money'),t('See what reaches your account after fees.','शुल्क कटने के बाद की राशि देखें।','ಶುಲ್ಕ ಕಡಿತದ ನಂತರದ ಮೊತ್ತ ನೋಡಿ.')),
         card('practice','02',w('practice'),t('Answer six questions and print a personal learning plan.','छह सवालों का जवाब दें और अभ्यास योजना पाएँ।','ಆರು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಕಲಿಕೆಯ ಯೋಜನೆ ಪಡೆಯಿರಿ.')),
         card('learn','03',w('learn'),t('Recognise pressure tactics and find consumer support.','दबाव की चालें पहचानें और सहायता पाएँ।','ಒತ್ತಡದ ತಂತ್ರಗಳನ್ನು ಗುರುತಿಸಿ ಸಹಾಯ ಪಡೆಯಿರಿ.'))),
-      h('p',{class:'note'},t('No account or facilitator needed. Phone-only users can use the simulators and printable checklist. Detection works in English only. Hindi and Kannada drafts are awaiting native review.',
-        'किसी खाते या प्रशिक्षक की आवश्यकता नहीं। फ़ोन उपयोगकर्ता भी सिम्युलेटर और प्रिंट करने योग्य सूची का उपयोग कर सकते हैं। नीति पाठ की जाँच केवल अंग्रेज़ी टेक्स्ट पर काम करती है।',
-        'ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಮಾರ್ಗದರ್ಶಕರ ಅಗತ್ಯವಿಲ್ಲ. ಫೋನ್ ಬಳಕೆದಾರರು ಸಿಮ್ಯುಲೇಟರ್‌ಗಳು ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿಯನ್ನು ಬಳಸಬಹುದು. ನೀತಿ ಪಠ್ಯ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.')),
+      h('p',{class:'note'},t('No account or facilitator needed. Phone-only users can use the simulators and printable checklist. Full detection works in English only. Experimental Hindi and Kannada checks and drafts are awaiting native review.',
+        'किसी खाते या प्रशिक्षक की आवश्यकता नहीं। फ़ोन उपयोगकर्ता भी सिम्युलेटर और प्रिंट करने योग्य सूची का उपयोग कर सकते हैं। पूरी जाँच अंग्रेज़ी में है। हिन्दी और कन्नड़ की प्रयोगात्मक जाँच और अनुवाद की मातृभाषी समीक्षा बाकी है।',
+        'ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಮಾರ್ಗದರ್ಶಕರ ಅಗತ್ಯವಿಲ್ಲ. ಫೋನ್ ಬಳಕೆದಾರರು ಸಿಮ್ಯುಲೇಟರ್‌ಗಳು ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿಯನ್ನು ಬಳಸಬಹುದು. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆ ಮತ್ತು ಅನುವಾದಗಳಿಗೆ ಮಾತೃಭಾಷಿಕರ ವಿಮರ್ಶೆ ಬಾಕಿ ಇದೆ.')),
       checklist());
   }
 
-  function renderResult(r, into, text) {
+  function renderResult(r, into, text, incomplete) {
     into.textContent = '';
     const ml=window.TrustLensML?.predict(text);
     const top=r.findings[0];
@@ -2174,7 +2381,8 @@ window.TrustLensOCR=(()=>{
       'ನೀವು ನೀಡಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.');
     const action=top?I18n.action(lang,top.category,top.tip):I18n.t(lang,'checkOwn');
     into.append(h('header',{class:'answer'},
-      h('h2',{},top?I18n.t(lang,'hasWarnings'):ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
+      h('h2',{},top?I18n.t(lang,'hasWarnings'):incomplete?tr('Screenshot incomplete','स्क्रीनशॉट अधूरा है','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಪೂರ್ಣವಾಗಿದೆ'):
+        ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
       h('p',{},scope),h('strong',{class:'next-step'},action)));
     const more=h('details',{class:'evidence'},h('summary',{},I18n.t(lang,'viewDetails')));
     const seen=new Set();
@@ -2196,18 +2404,58 @@ window.TrustLensOCR=(()=>{
     into.append(more);
     into.append(h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print a text-free summary','बिना टेक्स्ट वाला सारांश प्रिंट करें','ಪಠ್ಯರಹಿತ ಸಾರಾಂಶವನ್ನು ಮುದ್ರಿಸಿ')));
   }
+  // Draft translations and experimental cues. Pending native review.
+  function regionalResult(text,out){
+    const copy={
+      renewal:[
+        tr('Recurring payment','बार-बार भुगतान','ಮರುಕಳಿಸುವ ಪಾವತಿ'),
+        tr('You may be charged again.','आपसे दोबारा पैसे लिए जा सकते हैं।','ಮತ್ತೆ ಹಣ ಕಡಿತವಾಗಬಹುದು.'),
+        tr('Check the next date, amount and how to stop renewal.','अगली तारीख, रकम और नवीनीकरण रोकने का तरीका जाँचें।','ಮುಂದಿನ ದಿನಾಂಕ, ಮೊತ್ತ ಮತ್ತು ನವೀಕರಣ ನಿಲ್ಲಿಸುವ ವಿಧಾನ ಪರಿಶೀಲಿಸಿ.')],
+      fee:[
+        tr('Processing fee','प्रोसेसिंग शुल्क','ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ'),
+        tr('A fee may reduce the money you receive.','शुल्क से आपको मिलने वाली रकम घट सकती है।','ಶುಲ್ಕದಿಂದ ನಿಮ್ಮ ಕೈಗೆ ಸಿಗುವ ಮೊತ್ತ ಕಡಿಮೆಯಾಗಬಹುದು.'),
+        tr('Ask for the total fee and the amount you will receive.','कुल शुल्क और हाथ में मिलने वाली रकम पूछें।','ಒಟ್ಟು ಶುಲ್ಕ ಮತ್ತು ಕೈಗೆ ಸಿಗುವ ಮೊತ್ತವನ್ನು ಕೇಳಿ.')],
+      cancel:[
+        tr('Cancellation condition','रद्द करने की शर्त','ರದ್ದತಿ ಷರತ್ತು'),
+        tr('Missing a step or deadline may keep payments going.','कोई कदम या समय सीमा चूकने पर भुगतान जारी रह सकता है।','ಹಂತ ಅಥವಾ ಗಡುವು ತಪ್ಪಿದರೆ ಪಾವತಿ ಮುಂದುವರಿಯಬಹುದು.'),
+        tr('Confirm the deadline and method. Keep proof of cancellation.','तारीख और तरीका जाँचें। रद्द करने का प्रमाण रखें।','ಗಡುವು ಮತ್ತು ವಿಧಾನ ಪರಿಶೀಲಿಸಿ. ರದ್ದತಿಯ ಪುರಾವೆ ಇಟ್ಟುಕೊಳ್ಳಿ.')]
+    };
+    const hits=Regional.check(text);
+    out.replaceChildren(h('h2',{},tr('Experimental Hindi and Kannada check','प्रयोगात्मक हिन्दी और कन्नड़ जाँच','ಪ್ರಾಯೋಗಿಕ ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡ ಪರಿಶೀಲನೆ')),
+      h('p',{},tr('Only selected recurring payment, processing fee and cancellation phrases were checked. Native review pending. Other text may be missed.',
+        'केवल बार-बार भुगतान, प्रोसेसिंग शुल्क और रद्द करने के कुछ वाक्य जाँचे गए। मातृभाषी समीक्षा बाकी है। अन्य बातें छूट सकती हैं।',
+        'ಮರುಕಳಿಸುವ ಪಾವತಿ, ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಮತ್ತು ರದ್ದತಿಯ ಕೆಲವು ಪದಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ. ಇತರ ವಿಷಯಗಳು ತಪ್ಪಿಹೋಗಬಹುದು.')));
+    if(!hits.length)out.append(h('p',{class:'next-step'},tr(
+      'No supported phrase matched. Check the total, next charge and cancellation terms yourself.',
+      'चुने हुए वाक्य नहीं मिले। कुल रकम, अगला भुगतान और रद्द करने की शर्तें खुद जाँचें।',
+      'ಪರಿಚಿತ ಪದಗಳು ಸಿಗಲಿಲ್ಲ. ಒಟ್ಟು ಮೊತ್ತ, ಮುಂದಿನ ಪಾವತಿ ಮತ್ತು ರದ್ದತಿ ಷರತ್ತುಗಳನ್ನು ನೀವೇ ಪರಿಶೀಲಿಸಿ.')));
+    for(const {lang:script,topic,evidence} of hits){
+      const [title,why,action]=copy[topic];
+      out.append(h('section',{class:'finding'},h('h3',{},title),
+        h('blockquote',{class:'private-source',lang:script},evidence),
+        h('p',{},why),h('strong',{class:'next-step'},action)));
+    }
+  }
   async function check() {
-    const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…'), 'aria-label': tr('Policy text', 'नीति का टेक्स्ट', 'ನೀತಿ ಪಠ್ಯ') });
+    const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…') });
     const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});
-    let pending=false, ticket=0, screenshot=false, sourceLanguage='eng';
+    let pending=false, ticket=0, screenshot=false, partialRead=false, sourceLanguage='eng';
+    const verify=h('input',{type:'checkbox',id:'verify-ocr','aria-describedby':'ocr-status'});
+    const review=h('label',{class:'ocr-review',hidden:true},verify,tr(
+      'I compared the text with the image, including amounts, decimal points and dates.',
+      'मैंने रकम, दशमलव और तारीखों सहित टेक्स्ट का चित्र से मिलान किया है।',
+      'ಮೊತ್ತ, ದಶಮಾಂಶ ಮತ್ತು ದಿನಾಂಕಗಳೂ ಸೇರಿದಂತೆ ಪಠ್ಯವನ್ನು ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿದ್ದೇನೆ.'));
+    const uncertain=()=>tr('Text may be incomplete. Some lines were skipped. Check amounts, currency and decimal points against the image.',
+      'टेक्स्ट अधूरा हो सकता है। कुछ पंक्तियाँ छूट गईं। रकम, मुद्रा और दशमलव का मूल चित्र से मिलान करें।',
+      'ಪಠ್ಯ ಅಪೂರ್ಣವಾಗಿರಬಹುದು. ಕೆಲವು ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ. ಮೊತ್ತ, ಕರೆನ್ಸಿ ಮತ್ತು ದಶಮಾಂಶಗಳನ್ನು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ.');
     const picker=h('select',{id:'ocr-language','aria-describedby':'photo-help'},
       h('option',{value:'eng',lang:'en'},'English'),h('option',{value:'hin',lang:'hi'},'हिन्दी'),
       h('option',{value:'kan',lang:'kn'},'ಕನ್ನಡ'));
-    const reviewOnly=()=>tr('Review the extracted text. No warning check was run. Detection works in English only.',
-      'निकाला गया टेक्स्ट जाँचें। चेतावनियों की जाँच नहीं हुई। यह केवल अंग्रेज़ी में होती है।',
-      'ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ. ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ. ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
+    const reviewOnly=()=>tr('Review the extracted text. No warning check was run. Full analysis is English only. Verify the text for the experimental check.',
+      'निकाला गया टेक्स्ट जाँचें। चेतावनियों की जाँच नहीं हुई। प्रयोगात्मक जाँच से पहले टेक्स्ट मिलाएँ।',
+      'ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ. ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ. ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆಗೆ ಮೊದಲು ಪಠ್ಯ ಹೋಲಿಸಿ.');
     const languageControl=h('label',{for:'ocr-language'},tr('Screenshot language','स्क्रीनशॉट की भाषा','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಭಾಷೆ'),picker);
     languageControl.hidden=document.documentElement.dataset.indicOcr!=='true'&&!(window.TrustLensOCRAssets?.hin&&window.TrustLensOCRAssets?.kan);
     picker.onchange=()=>{if(!pending&&!ta.value)status.textContent=picker.value==='eng'?'':reviewOnly();};
@@ -2221,67 +2469,98 @@ window.TrustLensOCR=(()=>{
       ta.setAttribute('aria-describedby','check-result');
       ta.focus();
     }
+    function offerRegional(){
+      regional.hidden=!/[\p{Script=Devanagari}\p{Script=Kannada}]/u.test(ta.value);
+    }
+    function busy(value){
+      regional.hidden=true;pending=value;picker.disabled=value;ta.disabled=value;analyse.disabled=value;
+      ta.setAttribute('aria-busy',String(value));
+    }
     function clear(){
       resetError();
-      ticket++;screenshot=false;pending=false;picker.disabled=false;ta.removeAttribute('lang');photo.value='';ta.value='';ta.disabled=false;
+      review.hidden=true;verify.checked=false;
+      ticket++;screenshot=false;busy(false);ta.removeAttribute('lang');photo.value='';ta.value='';
       out.replaceChildren();status.textContent='';
     }
     photo.onchange=async()=>{
       const file=photo.files[0];if(!file)return;
       resetError();
       const task=++ticket;
+      review.hidden=true;verify.checked=false;
+      let incomplete=false;
       const code=picker.value;
-      sourceLanguage=code;picker.disabled=true;
+      sourceLanguage=code;
       ta.lang={eng:'en',hin:'hi',kan:'kn'}[code];
-      screenshot=true;pending=true;ta.disabled=true;ta.value='';out.replaceChildren();
+      screenshot=true;busy(true);ta.value='';out.replaceChildren();
       status.textContent=tr('Reading on this device…','इस डिवाइस पर पढ़ा जा रहा है…','ಈ ಸಾಧನದಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ…');
       try{
         const label=status.textContent;
-        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code);
+        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code,()=>{incomplete=true;});
         if(ticket!==task || !photo.isConnected)return;
+        partialRead=incomplete;
         ta.value=text;
-        if(code!=='eng'){status.textContent=reviewOnly();return;}
-        status.textContent=tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
+        review.hidden=false;
+        const notice=incomplete?uncertain()+' ':'';
+        if(code!=='eng'){status.textContent=notice+reviewOnly();return;}
+        status.textContent=notice+tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
           'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch{
+        if(ticket===task){screenshot=false;ta.removeAttribute('lang');}
         if(ticket===task)status.textContent=(code==='eng'?unsupported()+' ':'')+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
           'स्क्रीनशॉट पढ़ा नहीं जा सका। अधिक साफ़ क्रॉप आज़माएँ या नीचे शब्द टाइप करें।',
           'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟವಾದ ಕ್ರಾಪ್ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ.');
       }finally{
-        if(ticket===task){pending=false;picker.disabled=false;ta.disabled=false;photo.value='';}
+        if(ticket===task){busy(false);photo.value='';offerRegional();}
       }
     };
-    ta.oninput=()=>{resetError();out.replaceChildren();if(!pending){if(!ta.value){screenshot=false;ta.removeAttribute('lang');}status.textContent=screenshot&&sourceLanguage!=='eng'?reviewOnly():'';}};
-    const run=()=>{
+    ta.oninput=()=>{
+      resetError();out.replaceChildren();verify.checked=false;offerRegional();
+      if(!pending&&!ta.value){screenshot=false;review.hidden=true;ta.removeAttribute('lang');status.textContent='';}
+      else if(!pending&&!screenshot)status.textContent='';
+    };
+    const run=(experimental=false)=>{
       if(pending)return;
       resetError();
-      if(screenshot&&sourceLanguage!=='eng'){out.textContent=reviewOnly();return;}
+      if(!experimental&&screenshot&&sourceLanguage!=='eng'){out.textContent=reviewOnly();return;}
+      if(screenshot&&!verify.checked){
+        out.textContent=tr('Check the text against the image and tick the box before analysis.',
+          'जाँच से पहले टेक्स्ट का चित्र से मिलान करके बॉक्स चुनें।',
+          'ವಿಶ್ಲೇಷಣೆಗೆ ಮೊದಲು ಪಠ್ಯವನ್ನು ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ ಗುರುತು ಹಾಕಿ.');
+        verify.focus();return;
+      }
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
+      if(experimental){
+        regionalResult(text,out);
+        out.focus();return;
+      }
       if(!I18n.readableEnglish(text)){
-        out.textContent=tr('Could not verify readable English. Detection works in English only.','पठनीय अंग्रेज़ी की पुष्टि नहीं हुई। जाँच केवल अंग्रेज़ी में है।','ಓದಬಹುದಾದ ಇಂಗ್ಲಿಷ್ ಖಚಿತವಾಗಿಲ್ಲ. ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
+        out.textContent=tr('Could not verify readable English. Full analysis is English only.','पठनीय अंग्रेज़ी की पुष्टि नहीं हुई। पूरी जाँच केवल अंग्रेज़ी में है।','ಓದಬಹುದಾದ ಇಂಗ್ಲಿಷ್ ಖಚಿತವಾಗಿಲ್ಲ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
         return invalid();
       }
       const result=Policy.analyze(text);
-      renderResult(result,out,text);
+      renderResult(result,out,text,screenshot && partialRead);
       out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
       if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
+    const analyse=h('button',{class:'btn',onclick:()=>run()},I18n.t(lang,'analyse'));
+    const regional=h('button',{id:'regional',class:'btn',hidden:true,onclick:()=>run(true)},
+      tr('Try Hindi / Kannada check · Experimental','हिन्दी / कन्नड़ जाँच · प्रयोगात्मक','ಹಿಂದಿ / ಕನ್ನಡ ಪರಿಶೀಲನೆ · ಪ್ರಾಯೋಗಿಕ'));
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
     return h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
       h('h1', {}, tr('Read the fine print','बारीक शर्तें पढ़ें','ಸೂಕ್ಷ್ಮ ಷರತ್ತುಗಳನ್ನು ಓದಿ')),
-      h('p',{class:'lead'},tr('Use a fictional or public example. Remove private details first. Detection works in English only.',
-        'काल्पनिक या सार्वजनिक उदाहरण का उपयोग करें। पहले निजी विवरण हटाएँ। टेक्स्ट पहचान केवल अंग्रेज़ी शर्तों पर काम करती है।',
-        'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪಠ್ಯ ಗುರುತಿಸುವಿಕೆ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.')),
+      h('p',{class:'lead'},tr('Use a fictional or public example. Remove private details first. Full analysis is English only. Paste Hindi or Kannada to try three experimental checks. Native review pending.',
+        'काल्पनिक या सार्वजनिक उदाहरण का उपयोग करें। पहले निजी विवरण हटाएँ। पूरी जाँच केवल अंग्रेज़ी में है। हिन्दी या कन्नड़ पेस्ट करके तीन प्रयोगात्मक जाँच आज़माएँ। मातृभाषी समीक्षा बाकी है।',
+        'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಮೂರು ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆಗಳಿಗೆ ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡ ಪಠ್ಯ ಅಂಟಿಸಿ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ.')),
       h('section',{class:'card capture private-source'},
         languageControl, h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ')),
         h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines in one language. Pictures stay on this device. Layout and checkbox states are not analysed.',
           'PNG, JPEG या WebP · अधिकतम 8 MB। एक भाषा की कुछ पंक्तियाँ क्रॉप करें। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
           'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಒಂದೇ ಭಾಷೆಯ ಕೆಲವು ಸಾಲುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
-        photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste English or review extracted text','अंग्रेज़ी पेस्ट करें या निकाला गया टेक्स्ट जाँचें','ಇಂಗ್ಲಿಷ್ ಅಂಟಿಸಿ ಅಥವಾ ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ')), ta,
-      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: run }, I18n.t(lang, 'analyse')), h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
-        h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
+        photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
+      h('div', { class: 'row' }, analyse, h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
+        regional,h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
   }
 
   async function learn() {
@@ -2419,7 +2698,110 @@ window.TrustLensOCR=(()=>{
     return h('div',{class:'sim-grid sim-links'},['money','traps'].map((id,i)=>
       h('a',{class:'card',href:'#'+id},h('strong',{},text[2*i]+' →'),h('span',{},text[2*i+1]))));
   }
-  function practice(){
+  function literacy(){
+    const box=h('section',{class:'literacy',lang:'en'});
+    let session,order;
+    const button=(id,text,onclick,ghost=false)=>h('button',{id,class:ghost?'btn ghost':'btn',onclick},text);
+    const erase=()=>button('erase','Clear this session',intro,true);
+    const option=(value,text)=>h('option',{value},text);
+    function show(title,...children){
+      const heading=h('h1',{tabindex:-1},title);
+      box.replaceChildren(heading,...children);
+      if(box.isConnected){heading.focus();heading.scrollIntoView?.({block:'start'});}
+    }
+    function intro(){
+      session=null;
+      const selector=h('select',{id:'order'},option('AB','A then B'),option('BA','B then A'));
+      show('Can you spot the extra cost?',
+        h('p',{class:'lead'},'Make six decisions on your own. Practise with feedback. Then try six new situations without help.'),
+        h('div',{class:'card'},
+          h('p',{},'All examples are fictional. Choose an action and a reason. Both must be right for one point. Review answers after each round.'),
+          h('p',{},'Each round is timed without a time limit. Help questions are optional. Nothing is sent or saved automatically. Leaving this page, reloading or changing language clears your session.'),
+          h('label',{for:'order'},'Set order · use your assigned order if you have one'),selector,
+          button('begin','Start first round',()=>{
+            order=selector.value;session=Literacy.session(order);question(0,0);
+          })),h('a',{href:'#practice'},'Back to quick practice'));
+    }
+    function question(round,index){
+      const item=session.current();
+      const group=(name,title,items)=>h('fieldset',{},h('legend',{},title),
+        ...items.map((text,i)=>h('label',{},h('input',{type:'radio',name,value:i}),text)));
+      const error=h('p',{role:'alert'});
+      show((round?'After practice':'Before practice')+' · '+(index+1)+' of 6',
+        h('progress',{max:6,value:index+1,'aria-label':'Situation number'}),
+        h('p',{class:'lead'},item.prompt),
+        group('choice','What would you do?',item.actions),group('why','Why?',item.reasons),error,
+        button('record',index===5?'Finish round':'Next situation',()=>{
+          const answers=[];
+          for(const name of ['choice','why']){
+            const selected=box.querySelector('input[name='+name+']:checked');
+            if(!selected){
+              error.textContent=name==='choice'?'Choose one action.':'Choose one reason.';
+              box.querySelector('input[name='+name+']').focus();return;
+            }
+            answers.push(Number(selected.value));
+          }
+          session.answer(...answers);
+          if(index<5)question(round,index+1);
+          else if(round)finish();
+          else plan();
+        }),erase());
+    }
+    function help(key){
+      const id='help-'+key;
+      return h('div',{},h('label',{for:id},'Did you need help in this round? (optional)'),
+        h('select',{id,onchange:e=>session.assistance(key,e.target.value||null)},
+          option('','Prefer not to say'),option('no','No'),option('yes','Yes')));
+    }
+    function review(result){
+      return h('details',{'data-feedback':''},h('summary',{},'Review set '+result.set+' answers'),
+        ...result.items.map((x,i)=>{
+          const q=Literacy.sets[result.set][i];
+          return h('section',{class:'topic'},h('strong',{},(i+1)+'. '+q.topic),
+            h('p',{},q.prompt),h('p',{},'Action '+(x.action?'correct':'missed')+' · Reason '+(x.reason?'correct':'missed')),
+            h('p',{},q.actions[q.action]+'. '+q.reasons[q.reason]+'.'));
+        }));
+    }
+    function tips(result){
+      const misses=result.items.filter(x=>!x.action||!x.reason);
+      return h('div',{id:'recommend'},h('h2',{},misses.length?'What to practise':'Skills to keep using'),
+        ...(misses.length?misses:result.items.slice(0,2)).map(x=>h('p',{},h('strong',{},x.topic+' · '),
+          Literacy.sets[result.set].find(q=>q.topic===x.topic).tip)));
+    }
+    function plan(){
+      const result=session.baseline();
+      show('First round · '+result.score+' of 6 points',help('before'),tips(result),review(result),
+        button('train','Practise with feedback',()=>{
+          show('Guided practice',h('p',{},'These six examples do not count towards either score.'),
+            practice(()=>{
+              show('Ready for six new situations?',h('p',{},'Try these independently. The second timer starts when you begin.'),
+                button('follow','Start second round',()=>{session.followUp();question(1,0);}),erase());
+            }),erase());
+        }),erase());
+    }
+    function finish(){
+      const {before,after,gain}=session.report();
+      function summary(title,r){
+        return h('section',{class:'card'},h('h2',{},title+' · Set '+r.set),
+          h('strong',{},r.score+' of 6 points'),
+          h('p',{},r.actionsCorrect+' correct actions · '+r.actionsIncorrect+' incorrect'),
+          h('p',{},r.reasonsCorrect+' of 6 correct reasons'),
+          h('p',{},r.falseAlarms+' of 1 false alarms'),
+          h('p',{},r.seconds+' seconds'),review(r));
+      }
+      show('Your learning report',h('p',{id:'gain',class:'lead'},'Change in points out of 6 · '+(gain>0?'+':'')+gain),
+        h('p',{},'One point requires a correct action and reason. A false alarm means stopping a harmless purchase.'),
+        help('after'),h('div',{class:'sim-grid'},summary('Before',before),summary('After',after)),
+        tips(after),h('p',{},'These scores describe two short exercises. They cannot predict future decisions or savings.'),
+        h('p',{},'Optional download includes scores, topic outcomes, set order, seconds and help choices. The file stays on your device unless you share it. Clearing this page does not remove downloaded files.'),
+        button('export','Download anonymous JSON',()=>{
+          const a=h('a',{href:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(session.report(),null,2)),download:'trustlens-learning.json'});
+          a.click();
+        }),erase());
+    }
+    intro();return box;
+  }
+  function practice(onDone){
     const cases=getCases();
     const area=h('div',{class:'card practice'});
     const answers=[];
@@ -2445,6 +2827,7 @@ window.TrustLensOCR=(()=>{
     function draw(){
       area.replaceChildren();
       if(index===cases.length){
+        if(onDone){onDone();return;}
         area.append(assessment(),
           h('p',{},tr('This is a practice score. It stays on this page and is not collected. Keep the checklist for your next purchase.',
             'यह एक अभ्यास स्कोर है। यह इसी पेज पर रहता है और कहीं भेजा नहीं जाता। अगली खरीदारी के लिए सूची साथ रखें।',
@@ -2454,8 +2837,8 @@ window.TrustLensOCR=(()=>{
       }
       const [topic,question,options,correct,why]=cases[index];
       const feedback=h('p',{role:'status','aria-live':'polite'});
-      const next=h('button',{class:'btn',hidden:true,'data-next':'',onclick:()=>{index++;draw();area.querySelector('h2').focus();}},
-        index===5?tr('See my score','मेरा स्कोर देखें','ನನ್ನ ಅಂಕ ನೋಡಿ'):tr('Next situation','अगली स्थिति','ಮುಂದಿನ ಸನ್ನಿವೇಶ'));
+      const next=h('button',{class:'btn',hidden:true,'data-next':'',onclick:()=>{index++;draw();area.querySelector('h2')?.focus();}},
+        index===5?(onDone?tr('Finish practice','अभ्यास पूरा करें','ಅಭ್ಯಾಸ ಮುಗಿಸಿ'):tr('See my score','मेरा स्कोर देखें','ನನ್ನ ಅಂಕ ನೋಡಿ')):tr('Next situation','अगली स्थिति','ಮುಂದಿನ ಸನ್ನಿವೇಶ'));
       const buttons=options.map((option,i)=>h('button',{class:'btn ghost','data-answer':i,onclick:()=>{
         if(!next.hidden) return;
         buttons.forEach((b,j)=>{b.disabled=true;if(j===correct)b.classList.add('correct');});
@@ -2470,59 +2853,128 @@ window.TrustLensOCR=(()=>{
         h('h2',{tabindex:-1},qLabel),h('p',{class:'lead'},question),...buttons,feedback,next);
     }
     draw();
+    if(onDone){area.lang=lang;return area;}
     return h('div',{lang},h('h1',{},tr('Would you agree?','क्या आप सहमत होंगे?','ನೀವು ಒಪ್ಪುತ್ತೀರಾ?')),
       h('p',{},tr('Six fictional choices in English. No sign-in or personal information. Choose one answer for each. The printable checklist follows your language setting.',
         'छह काल्पनिक स्थितियाँ। कोई लॉगिन या निजी जानकारी नहीं। हर स्थिति के लिए एक उत्तर चुनें। प्रिंट करने योग्य सूची आपकी चुनी हुई भाषा में रहेगी।',
-        'ಆರು ಕಾಲ್ಪನಿಕ ಆಯ್ಕೆಗಳು. ಯಾವುದೇ ಸೈನ್-ಇನ್ ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಇಲ್ಲ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಂದು ಉತ್ತರ ಆರಿಸಿ. ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿ ನಿಮ್ಮ ಭಾಷಾ ಆಯ್ಕೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ.')),simLinks(),area,checklist());
+        'ಆರು ಕಾಲ್ಪನಿಕ ಆಯ್ಕೆಗಳು. ಯಾವುದೇ ಸೈನ್-ಇನ್ ಅಥವಾ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಇಲ್ಲ. ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಂದು ಉತ್ತರ ಆರಿಸಿ. ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿ ನಿಮ್ಮ ಭಾಷಾ ಆಯ್ಕೆಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ.')),h('a',{href:'#literacy',class:'btn'},tr('Compare my skills before and after practice','अभ्यास से पहले और बाद के कौशल की तुलना करें (अंग्रेज़ी)','ಅಭ್ಯಾಸದ ಮೊದಲು ಮತ್ತು ನಂತರದ ಕೌಶಲ್ಯ ಹೋಲಿಸಿ (ಇಂಗ್ಲಿಷ್)')),simLinks(),area,checklist());
   }
   async function research(){
-    const wrap=h('div',{lang},h('h1',{},tr('What did the checker miss?','जाँचकर्ता से क्या छूट गया?','ಪರಿಶೀಲಕದಿಂದ ಏನು ತಪ್ಪಿಹೋಗಿದೆ?')),
-      h('p',{class:'note'},tr('Regression only. These examples informed development. The results cannot establish performance on unseen providers or benefits to people.',
+    const section=(key,name,...body)=>h('section',{'data-evidence':key,'aria-labelledby':'ev-'+key,class:'card'},
+      h('h2',{id:'ev-'+key},name),...body);
+    const learning=section('learning',tr('Educational evidence','सीखने के प्रमाण','ಕಲಿಕೆಯ ಪುರಾವೆ'),
+      h('strong',{class:'ev-status'},tr('Awaiting participant evaluation.','प्रतिभागियों के मूल्यांकन की प्रतीक्षा है।','ಭಾಗವಹಿಸುವವರ ಮೌಲ್ಯಮಾಪನ ಬಾಕಿ ಇದೆ.')),
+      h('p',{},tr('Can a first-time shopper recognise a repeat payment without help after practising? No participant scores or savings have been measured.',
+        'क्या अभ्यास के बाद नया खरीदार बिना मदद के बार-बार होने वाला भुगतान पहचान सकता है? अभी प्रतिभागियों के अंक या बचत नहीं मापी गई है।',
+        'ಅಭ್ಯಾಸದ ನಂತರ ಹೊಸ ಖರೀದಿದಾರರು ಸಹಾಯವಿಲ್ಲದೆ ಮರುಕಳಿಸುವ ಪಾವತಿಯನ್ನು ಗುರುತಿಸಬಹುದೇ? ಭಾಗವಹಿಸುವವರ ಅಂಕ ಅಥವಾ ಉಳಿತಾಯವನ್ನು ಇನ್ನೂ ಅಳೆಯಲಾಗಿಲ್ಲ.')),
+      h('p',{},tr('Try 6 fictional decisions, practise with feedback, then try 6 different decisions. Both scored rounds are in English.',
+        '6 काल्पनिक फैसले लें, सुझावों के साथ अभ्यास करें और फिर 6 नए फैसले लें। दोनों परीक्षाएँ अंग्रेज़ी में हैं।',
+        '6 ಕಾಲ್ಪನಿಕ ನಿರ್ಧಾರಗಳನ್ನು ಮಾಡಿ, ಸಲಹೆಗಳೊಂದಿಗೆ ಅಭ್ಯಾಸ ಮಾಡಿ, ನಂತರ 6 ಹೊಸ ನಿರ್ಧಾರಗಳನ್ನು ಮಾಡಿ. ಎರಡೂ ಪರೀಕ್ಷೆಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿವೆ.')),
+      h('details',{},h('summary',{},tr('How learning is measured','सीखने का आकलन','ಕಲಿಕೆಯನ್ನು ಅಳೆಯುವ ವಿಧಾನ')),
+        h('p',{},tr('Use A then B or B then A. A correct action and reason together earn one point. Compare the change out of six and count false alarms separately. Each round has one harmless purchase.',
+          'पहले A फिर B या पहले B फिर A लें। सही कदम और कारण साथ होने पर एक अंक मिलता है। छह में से अंकों का अंतर देखें। हर बार एक सामान्य खरीद को गलती से रोकने की गिनती अलग करें।',
+          'ಮೊದಲು A ನಂತರ B ಅಥವಾ ಮೊದಲು B ನಂತರ A ಆಯ್ಕೆಮಾಡಿ. ಸರಿಯಾದ ಕ್ರಮ ಮತ್ತು ಕಾರಣಕ್ಕೆ ಒಟ್ಟು ಒಂದು ಅಂಕ. ಆರು ಅಂಕಗಳಲ್ಲಿ ಬದಲಾವಣೆ ಹೋಲಿಸಿ. ಪ್ರತಿ ಸುತ್ತಿನ ಒಂದು ಸಾಮಾನ್ಯ ಖರೀದಿಯನ್ನು ತಪ್ಪಾಗಿ ತಡೆದರೆ ಪ್ರತ್ಯೇಕವಾಗಿ ಎಣಿಸಿ.')),
+        h('p',{},tr('The report includes elapsed time and optional help responses. Download it locally if you choose. TrustLens never collects it. The sets may differ in difficulty.',
+          'रिपोर्ट में समय और मदद का वैकल्पिक उत्तर है। चाहें तो अपने उपकरण पर डाउनलोड करें। TrustLens इसे एकत्र नहीं करता। दोनों सेट की कठिनाई अलग हो सकती है।',
+          'ವರದಿಯಲ್ಲಿ ಸಮಯ ಮತ್ತು ಸಹಾಯದ ಐಚ್ಛಿಕ ಉತ್ತರವಿದೆ. ಬೇಕಿದ್ದರೆ ಸಾಧನಕ್ಕೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ. TrustLens ಇದನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ. ಎರಡೂ ಸುತ್ತಿನ ಕಠಿಣತೆ ಬೇರೆ ಇರಬಹುದು.'))),
+      h('a',{href:'#literacy',class:'btn'},tr('Try the learning check','अभ्यास आज़माएँ','ಕಲಿಕೆ ಪರೀಕ್ಷಿಸಿ')));
+    const inclusion=section('inclusion',tr('Inclusion evidence','समावेशन के प्रमाण','ಒಳಗೊಳ್ಳುವಿಕೆಯ ಪುರಾವೆ'),
+      h('strong',{class:'ev-status'},tr('Hindi and Kannada pending native review.','हिन्दी और कन्नड़ की मातृभाषी समीक्षा बाकी है।','ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಮಾತೃಭಾಷಿಕರ ವಿಮರ್ಶೆ ಬಾಕಿ ಇದೆ.')),
+      h('p',{},tr('The web app reads English, Hindi and Kannada screenshots. Full detection is in English. Experimental Hindi and Kannada checks cover repeat payments, processing fees and cancellation limits.',
+        'वेब ऐप अंग्रेज़ी, हिन्दी और कन्नड़ स्क्रीनशॉट पढ़ता है। पूरी जाँच अंग्रेज़ी में है। हिन्दी और कन्नड़ में बार-बार भुगतान, प्रोसेसिंग शुल्क और रद्द करने की शर्तों की प्रयोगात्मक जाँच है।',
+        'ವೆಬ್ ಆ್ಯಪ್ ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡ ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು ಓದುತ್ತದೆ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದಲ್ಲಿ ಮರುಕಳಿಸುವ ಪಾವತಿ, ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಮತ್ತು ರದ್ದತಿ ಷರತ್ತುಗಳ ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆ ಇದೆ.')),
+      h('p',{},tr('Chrome checks covered keyboard use, contrast and four screen widths from 320 to 768 pixels. Physical Android, TalkBack and NVDA checks are pending.',
+        'Chrome में कीबोर्ड, कंट्रास्ट और 320 से 768 पिक्सेल की चार चौड़ाइयाँ जाँची गईं। वास्तविक Android फ़ोन, TalkBack और NVDA की जाँच बाकी है।',
+        'Chrome ನಲ್ಲಿ ಕೀಬೋರ್ಡ್, ಕಾಂಟ್ರಾಸ್ಟ್ ಮತ್ತು 320 ರಿಂದ 768 ಪಿಕ್ಸೆಲ್‌ಗಳ ನಾಲ್ಕು ಅಗಲಗಳನ್ನು ಪರೀಕ್ಷಿಸಲಾಗಿದೆ. ನೈಜ Android ಫೋನ್, TalkBack ಮತ್ತು NVDA ಪರೀಕ್ಷೆ ಬಾಕಿ ಇದೆ.')),
+      h('details',{},h('summary',{},tr('Reading options','पढ़ने के विकल्प','ಓದುವ ಆಯ್ಕೆಗಳು')),
+        h('p',{},tr('Open Accessibility to enlarge text, enable senior mode or increase contrast. Read aloud needs an installed local voice for the selected language.',
+          'टेक्स्ट बड़ा करने, वरिष्ठ मोड या अधिक कंट्रास्ट के लिए सुलभता खोलें। सुनने के लिए चुनी भाषा की आवाज़ उपकरण पर होनी चाहिए।',
+          'ಪಠ್ಯ ದೊಡ್ಡದಾಗಿಸಲು, ಹಿರಿಯರ ಮೋಡ್ ಅಥವಾ ಹೆಚ್ಚಿನ ಕಾಂಟ್ರಾಸ್ಟ್ ಆಯ್ಕೆ ಮಾಡಲು ಪ್ರವೇಶಸೌಲಭ್ಯ ತೆರೆಯಿರಿ. ಓದಿ ಕೇಳಿಸಲು ಆಯ್ದ ಭಾಷೆಯ ಧ್ವನಿ ಸಾಧನದಲ್ಲಿರಬೇಕು.'))),
+      h('a',{href:'#check',class:'btn ghost'},tr('Try the text checker','टेक्स्ट जाँचें','ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ')));
+    const wrap=section('engineering',tr('Engineering evidence','इंजीनियरिंग परीक्षण','ಎಂಜಿನಿಯರಿಂಗ್ ಪುರಾವೆ'),
+      h('p',{},tr('Phase 4 baseline · 130 automated tests passed. The standalone file and cached app worked offline in Chrome.',
+        'चरण 4 में 130 स्वचालित परीक्षण सफल हुए। एकल फ़ाइल और कैश किया ऐप Chrome में ऑफ़लाइन चले।',
+        'ಹಂತ 4 ರಲ್ಲಿ 130 ಸ್ವಯಂಚಾಲಿತ ಪರೀಕ್ಷೆಗಳು ಯಶಸ್ವಿಯಾದವು. ಪ್ರತ್ಯೇಕ ಫೈಲ್ ಮತ್ತು ಕ್ಯಾಶ್ ಮಾಡಿದ ಆ್ಯಪ್ Chrome ನಲ್ಲಿ ಆಫ್‌ಲೈನ್ ಕೆಲಸ ಮಾಡಿದವು.')),
+      h('p',{class:'topic'},tr('Screenshot test · The reader kept 249.50 on a separate line. All three language models misread ₹1,249.50 in another image. The app withheld that amount and warned about missing text. Always compare the original.',
+        'स्क्रीनशॉट परीक्षण में अलग पंक्ति का 249.50 पढ़ा गया। दूसरी तस्वीर में तीनों भाषाओं में ₹1,249.50 गलत पढ़ा गया। ऐप ने रकम हटाकर अधूरे टेक्स्ट की चेतावनी दी। मूल चित्र से मिलाएँ।',
+        'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಪ್ರತ್ಯೇಕ ಸಾಲಿನ 249.50 ಉಳಿಯಿತು. ಮತ್ತೊಂದು ಚಿತ್ರದಲ್ಲಿ ಮೂರೂ ಭಾಷೆಗಳಲ್ಲಿ ₹1,249.50 ತಪ್ಪಾಗಿ ಓದಲಾಯಿತು. ಆ್ಯಪ್ ಆ ಮೊತ್ತ ಬಿಟ್ಟು ಅಪೂರ್ಣ ಪಠ್ಯದ ಎಚ್ಚರಿಕೆ ನೀಡಿತು. ಮೂಲದೊಂದಿಗೆ ಹೋಲಿಸಿ.')));
+    const page=h('div',{lang,class:'evidence-page'},
+      h('p',{class:'kicker'},w('research')),
+      h('h1',{},tr('What have we learned so far?','अब तक हमने क्या जाना?','ಇದುವರೆಗೆ ಏನು ತಿಳಿದಿದೆ?')),
+      h('div',{class:'ev-pair'},learning,inclusion),wrap);
+    wrap.append(h('p',{class:'note'},tr('Regression only. These examples informed development. The results cannot establish performance on unseen providers or benefits to people.',
         'केवल रिग्रेशन परीक्षण। इन उदाहरणों से सिस्टम विकसित किया गया है। ये परिणाम अनदेखे प्रदाताओं पर प्रदर्शन या लोगों को वास्तविक लाभ साबित नहीं करते।',
         'ಇದು ರಿಗ್ರೆಶನ್ ಪರೀಕ್ಷೆ ಮಾತ್ರ. ಈ ಉದಾಹರಣೆಗಳು ಅಭಿವೃದ್ಧಿಗೆ ನೆರವಾಗಿವೆ. ಈ ಫಲಿತಾಂಶಗಳು ಹೊಸ ಸೇವೆಗಳ ಮೇಲಿನ ಕಾರ್ಯಕ್ಷಮತೆ ಅಥವಾ ಜನರಿಗೆ ಆಗುವ ಲಾಭವನ್ನು ದೃಢೀಕರಿಸುವುದಿಲ್ಲ.')));
     const r=await api('/results.json').catch(()=>null);
-    if(!r){wrap.append(tr('No benchmark loaded. Run npm run research.','कोई बेंचमार्क लोड नहीं हुआ। npm run research चलाएँ।','ಯಾವುದೇ ಬೆಂಚ್‌ಮಾರ್ಕ್ ಲೋಡ್ ಆಗಿಲ್ಲ. npm run research ಚಲಾಯಿಸಿ.'));return wrap;}
-    const comparison=await api('/ml-results.json').catch(()=>null);
-    if(comparison)wrap.append(h('h2',{},tr('Should a passage get a second look?','क्या किसी अनुच्छेद को दोबारा देखना चाहिए?','ಒಂದು ಪ್ಯಾರಾಗೆ ಎರಡನೇ ನೋಟ ಬೇಕೇ?')),
+    const counts=m=>['tp','fp','fn'].every(k=>Number.isInteger(m?.[k])&&m[k]>=0);
+    const complete=(data,n)=>Array.isArray(data?.methods)&&data.methods.length===n&&
+      data.methods.every(m=>m?.name&&counts(m)&&Number.isFinite(m.f1))&&
+      new Set(data.methods.map(m=>m.name)).size===n;
+    const engine=complete(r,3)&&r.methods.find(m=>m.name==='TrustLens');
+    if(!engine||!Policy.CATEGORIES.every(({id})=>counts(engine.per?.[id]))||
+      !r.methods.every(m=>Number.isFinite(m.precision)&&Number.isFinite(m.recall))){
+      wrap.append(h('p',{role:'status'},tr('Benchmark unavailable. Try reopening the app.','परीक्षण के आँकड़े उपलब्ध नहीं हैं। ऐप दोबारा खोलें।','ಪರೀಕ್ಷೆಯ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಆ್ಯಪ್ ಮತ್ತೆ ತೆರೆಯಿರಿ.')));
+      return page;
+    }
+    const models=await api('/ml-results.json').catch(()=>null);
+    const comparison=complete(models,4)&&models.samples===r.samples&&
+      models.methods.every(m=>m.tp+m.fp+m.fn+m.tn===r.samples)?models:null;
+    const missed=Object.entries(engine.per).filter(([,m])=>m.fn>0);
+    if(missed.length)wrap.append(h('details',{class:'miss-list'},
+      h('summary',{},tr('What can I check when the tool misses something?','जाँच में कुछ छूट जाए तो मैं क्या देखूँ?','ಪರಿಶೀಲನೆಯಲ್ಲಿ ಏನಾದರೂ ತಪ್ಪಿದರೆ ನಾನು ಏನು ನೋಡಬೇಕು?')),
+      h('p',{},tr('The English rules missed at least one example in each topic below. A quiet checker cannot guarantee safety.',
+        'नीचे हर विषय का कम से कम एक उदाहरण अंग्रेज़ी नियमों से छूट गया। चेतावनी न मिलना सुरक्षा की गारंटी नहीं है।',
+        'ಕೆಳಗಿನ ಪ್ರತಿ ವಿಷಯದಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ನಿಯಮಗಳು ಕನಿಷ್ಠ ಒಂದು ಉದಾಹರಣೆಯನ್ನು ತಪ್ಪಿಸಿವೆ. ಎಚ್ಚರಿಕೆ ಇಲ್ಲದಿರುವುದು ಸುರಕ್ಷತೆಯ ಭರವಸೆಯಲ್ಲ.')),
+      h('ul',{},missed.map(([id])=>{
+        const topic=Policy.CATEGORIES.find(c=>c.id===id);
+        return h('li',{'data-miss':id},h('strong',{},I18n.category(lang,id,topic).label),
+          h('p',{},I18n.action(lang,id,topic.tip)));
+      }))));
+    if(comparison?.methods?.length)wrap.append(h('h3',{},tr('Should a passage get a second look?','क्या किसी अनुच्छेद को दोबारा देखना चाहिए?','ಒಂದು ಪ್ಯಾರಾಗೆ ಎರಡನೇ ನೋಟ ಬೇಕೇ?')),
       h('p',{},tr('Binary comparison on 30 familiar passages. The models trained on 129 other examples. Eighteen passages have one or more labels. This task does not identify which category applies.',
         '30 परिचित अनुच्छेदों पर तुलना। मॉडल को 129 अन्य उदाहरणों पर प्रशिक्षित किया गया। अठारह अनुच्छेदों में एक या अधिक लेबल हैं। यह कार्य श्रेणी की पहचान नहीं करता।',
         '30 ಪರಿಚಿತ ಪ್ಯಾರಾಗಳ ಮೇಲೆ ಹೋಲಿಕೆ. ಮಾದರಿಗಳನ್ನು 129 ಇತರ ಉದಾಹರಣೆಗಳ ಮೇಲೆ ತರಬೇತಿ ನೀಡಲಾಗಿದೆ. ಹದಿನೆಂಟು ಪ್ಯಾರಾಗಳಲ್ಲಿ ಒಂದು ಅಥವಾ ಹೆಚ್ಚು ಲೇಬಲ್‌ಗಳಿವೆ. ಈ ಕಾರ್ಯವು ವರ್ಗವನ್ನು ಗುರುತಿಸುವುದಿಲ್ಲ.')),
-      h('div',{class:'tablewrap'},h('table',{},h('thead',{},h('tr',{},[
+      h('div',{class:'tablewrap',tabindex:0,role:'region','aria-label':tr('Passage comparison','अनुच्छेद तुलना','ಪ್ಯಾರಾಗಳ ಹೋಲಿಕೆ')},h('table',{},h('thead',{},h('tr',{},[
         tr('Method','तरीका','ವಿಧಾನ'),tr('Found','मिले','ಪತ್ತೆಯಾದವು'),tr('False alarms','गलत चेतावनी','ತಪ್ಪು ಎಚ್ಚರಿಕೆಗಳು'),tr('Missed','छूटे','ತಪ್ಪಿಹೋದವು'),'F1'
       ].map(s=>h('th',{scope:'col'},s)))),
         h('tbody',{},comparison.methods.map(m=>h('tr',{},h('th',{scope:'row'},m.name),[m.tp,m.fp,m.fn,m.f1].map(n=>h('td',{},n))))))),
       h('p',{},tr('The hybrid flags a passage if a rule matches or both text models flag it. A model suggestion may be wrong. No independent accuracy estimate is available.',
         'हाइब्रिड तरीका तब संकेत देता है जब कोई नियम मेल खाए या दोनों टेक्स्ट मॉडल उसे चिह्नित करें। मॉडल का सुझाव गलत भी हो सकता है। कोई स्वतंत्र सटीकता अनुमान उपलब्ध नहीं है।',
-        'ಒಂದು ನಿಯಮ ಹೊಂದಿಕೆಯಾದರೆ ಅಥವಾ ಎರಡೂ ಪಠ್ಯ ಮಾದರಿಗಳು ಗುರುತಿಸಿದರೆ ಹೈಬ್ರಿಡ್ ಸೂಚಿಸುತ್ತದೆ. ಮಾದರಿಯ ಸಲಹೆ ತಪ್ಪಾಗಿರಬಹುದು. ಯಾವುದೇ ಸ್ವತಂತ್ರ ನಿಖರತೆ ಅಂದಾಜು ಲಭ್ಯವಿಲ್ಲ.')),
-      h('h2',{},tr('Which categories were identified?','कौन-सी श्रेणियाँ पहचानी गईं?','ಯಾವ ವರ್ಗಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ?')));
-    const engine=r.methods.find(m=>m.name==='TrustLens');
+        'ಒಂದು ನಿಯಮ ಹೊಂದಿಕೆಯಾದರೆ ಅಥವಾ ಎರಡೂ ಪಠ್ಯ ಮಾದರಿಗಳು ಗುರುತಿಸಿದರೆ ಹೈಬ್ರಿಡ್ ಸೂಚಿಸುತ್ತದೆ. ಮಾದರಿಯ ಸಲಹೆ ತಪ್ಪಾಗಿರಬಹುದು. ಯಾವುದೇ ಸ್ವತಂತ್ರ ನಿಖರತೆ ಅಂದಾಜು ಲಭ್ಯವಿಲ್ಲ.')));
+    else wrap.append(h('p',{role:'status'},tr('Passage comparison unavailable.','अनुच्छेद तुलना उपलब्ध नहीं है।','ಪ್ಯಾರಾಗಳ ಹೋಲಿಕೆ ಲಭ್ಯವಿಲ್ಲ.')));
+    wrap.append(h('h3',{},tr('Which categories were identified?','कौन-सी श्रेणियाँ पहचानी गईं?','ಯಾವ ವರ್ಗಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ?')));
     wrap.append(h('p',{class:'lead'},tr(
       'On '+r.samples+' English examples, TrustLens found '+engine.tp+' of '+(engine.tp+engine.fn)+' expected labels. '+engine.fn+' were missed.',
       r.samples+' अंग्रेज़ी उदाहरणों में TrustLens ने '+(engine.tp+engine.fn)+' में से '+engine.tp+' अपेक्षित लेबल पाए। '+engine.fn+' छूट गए।',
       r.samples+' ಇಂಗ್ಲಿಷ್ ಉದಾಹರಣೆಗಳಲ್ಲಿ TrustLens '+(engine.tp+engine.fn)+' ನಿರೀಕ್ಷಿತ ಲೇಬಲ್‌ಗಳಲ್ಲಿ '+engine.tp+' ಅನ್ನು ಕಂಡುಹಿಡಿದಿದೆ. '+engine.fn+' ತಪ್ಪಿಹೋಗಿವೆ.')),
-      h('div',{class:'grid'},r.methods.map(m=>h('section',{class:'card'},h('h2',{},m.name),
-        ['precision','recall','f1'].map(k=>h('div',{class:'metric'},h('span',{},k==='f1'?'F1':k==='precision'?tr('precision','सटीकता (precision)','ನಿಖರತೆ (precision)'):tr('recall','कवरेज (recall)','ವ್ಯಾಪ್ತಿ (recall)')),h('meter',{min:0,max:1,value:m[k],'aria-label':k}),h('b',{},m[k]?.toFixed(3)??'—'))),
+      h('div',{class:'grid'},r.methods.map(m=>h('section',{class:'card'},h('h4',{},m.name),
+        ['precision','recall','f1'].map(k=>{
+          const label=k==='f1'?'F1':k==='precision'?tr('Precision','सटीकता','ನಿಖರತೆ'):tr('Recall','कवरेज','ವ್ಯಾಪ್ತಿ');
+          return h('div',{class:'metric'},h('span',{},label),
+            m[k]==null?null:h('meter',{min:0,max:1,value:m[k],'aria-label':m.name+' · '+label}),
+            h('b',{},m[k]?.toFixed(3)??'—'));
+        }),
         h('p',{},m.tp+tr(' correct · ',' सही · ',' ಸರಿ · ')+m.fp+tr(' false · ',' गलत · ',' ತಪ್ಪು · ')+m.fn+tr(' missed',' छूटे',' ತಪ್ಪಿಹೋದವು')),
         h('p',{},m.benignAlerts+tr(' of ',' / ',' / ')+r.benign+tr(' benign examples flagged',' सामान्य उदाहरण चिह्नित',' ಸಾಮಾನ್ಯ ಉದಾಹರಣೆಗಳು ಗುರುತಿಸಲ್ಪಟ್ಟವು')),
         h('small',{},m.msPerClause+tr(' ms per clause',' ms प्रति खंड',' ms ಪ್ರತಿ ಷರತ್ತಿಗೆ'))))),
       h('p',{},tr('Precision asks how many flags were correct. Recall asks how many expected labels were found. F1 balances both. A single example can have multiple labels. Timing is the median of 31 local batches after five warm-ups.',
         'सटीकता बताती है कि कितने संकेत सही थे। कवरेज बताता है कि कितने अपेक्षित लेबल मिले। F1 दोनों का संतुलन है। एक उदाहरण में कई लेबल हो सकते हैं।',
         'ನಿಖರತೆ ಎಷ್ಟು ಸೂಚನೆಗಳು ಸರಿಯಾಗಿದ್ದವು ಎಂಬುದನ್ನು ಹೇಳುತ್ತದೆ. ವ್ಯಾಪ್ತಿ ಎಷ್ಟು ನಿರೀಕ್ಷಿತ ಲೇಬಲ್‌ಗಳು ಸಿಕ್ಕವು ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ. F1 ಎರಡನ್ನೂ ಸಮತೋಲನಗೊಳಿಸುತ್ತದೆ.')),
-      h('h2',{},tr('TrustLens by category','श्रेणी के अनुसार TrustLens','ವರ್ಗದ ಪ್ರಕಾರ TrustLens')),
-      h('div',{class:'tablewrap'},h('table',{},h('thead',{},h('tr',{},[
+      h('h3',{},tr('TrustLens by category','श्रेणी के अनुसार TrustLens','ವರ್ಗದ ಪ್ರಕಾರ TrustLens')),
+      h('div',{class:'tablewrap',tabindex:0,role:'region','aria-label':tr('Results by category','श्रेणी के परिणाम','ವರ್ಗವಾರು ಫಲಿತಾಂಶಗಳು')},h('table',{},h('thead',{},h('tr',{},[
         tr('Category','श्रेणी','ವರ್ಗ'),tr('Correct','सही','ಸರಿ'),tr('False alarms','गलत चेतावनी','ತಪ್ಪು ಎಚ್ಚರಿಕೆಗಳು'),tr('Missed','छूटे','ತಪ್ಪಿಹೋದವು')
       ].map(k=>h('th',{scope:'col'},k)))),
         h('tbody',{},Object.entries(engine.per).map(([id,m])=>h('tr',{},h('th',{scope:'row'},I18n.category(lang,id,{label:id.replaceAll('_',' ')}).label),[m.tp,m.fp,m.fn].map(n=>h('td',{},n))))))),
       h('p',{class:'muted'},r.node+' · '+r.cpu+' · '+tr('Text rules only. Interface tests are separate.','केवल टेक्स्ट नियम। इंटरफ़ेस परीक्षण अलग हैं।','ಪಠ್ಯ ನಿಯಮಗಳು ಮಾತ್ರ. ಇಂಟರ್‌ಫೇಸ್ ಪರೀಕ್ಷೆಗಳು ಪ್ರತ್ಯೇಕವಾಗಿವೆ.')),
-      h('div',{class:'row'},h('a',{class:'btn',href:'data:application/octet-stream;base64,bmFtZSx0cCxmcCxmbixwcmVjaXNpb24scmVjYWxsLGYxLGJlbmlnbkFsZXJ0cyxtc1BlckNsYXVzZQpLZXl3b3JkcywxMCw2LDksMC42MjUsMC41MjYzLDAuNTcxNCw1LDAuMDA2ODcKUmVnZXggb25seSwxMSwxLDgsMC45MTY3LDAuNTc4OSwwLjcwOTcsMSwwLjAyMTI5ClRydXN0TGVucywxMiwwLDcsMSwwLjYzMTYsMC43NzQyLDAsMC4wNDExCg==',download:'regression.csv'},tr('Download comparison CSV','तुलना CSV डाउनलोड करें','ಹೋಲಿಕೆ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ')),
-        h('a',{class:'btn ghost',href:'data:application/octet-stream;base64,ewogICJraW5kIjogIlJlZ3Jlc3Npb24gb25seSIsCiAgInNhbXBsZXMiOiAzMCwKICAiYmVuaWduIjogMTIsCiAgIm5vZGUiOiAidjI0LjE3LjAiLAogICJwbGF0Zm9ybSI6ICJ3aW4zMiIsCiAgImNwdSI6ICIxM3RoIEdlbiBJbnRlbChSKSBDb3JlKFRNKSBpNS0xMzQyMEgiLAogICJkYXRhc2V0U0hBMjU2IjogIjEwMzY1NzgxNzZlYmJiN2FhZTNhZDQxY2Y2YjliNmY1YzEzYTJlMWFmOWU5MTcxZGM5N2I2NGZhOGRlMzhjNzUiLAogICJlbmdpbmVTSEEyNTYiOiAiYWVjN2I3YTk2YjUwNTUwOWVjYTY2NGZjM2FlMDE2NmY3ZmYzZmU3MWM3ODAwMTI2NWE4YmI1MDRlOWI5MmFmYyIsCiAgInNjcmlwdFNIQTI1NiI6ICI3ZTAyZmM3ZmIyYzc3ZmY2MDUzMDBiMjQ4OWYwZGQ0ZmFhNWUzM2NiMGNhMDI4YmNkZjg3Y2FhMTM1YTBiOWI1IiwKICAibWV0aG9kcyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiS2V5d29yZHMiLAogICAgICAidHAiOiAxMCwKICAgICAgImZwIjogNiwKICAgICAgImZuIjogOSwKICAgICAgImJlbmlnbkFsZXJ0cyI6IDUsCiAgICAgICJwcmVjaXNpb24iOiAwLjYyNSwKICAgICAgInJlY2FsbCI6IDAuNTI2MywKICAgICAgImYxIjogMC41NzE0LAogICAgICAicGVyIjogewogICAgICAgICJjb250YWN0X2FjY2VzcyI6IHsKICAgICAgICAgICJ0cCI6IDIsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImhhcmFzc21lbnRfcmVjb3ZlcnkiOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJkYXRhX3NhbGUiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMSwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJhdXRvX2RlYml0IjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDEsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiaGlnaF9jb3N0IjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDEsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAibm9uX3JlZnVuZGFibGUiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMSwKICAgICAgICAgICJmbiI6IDIKICAgICAgICB9LAogICAgICAgICJkYXRhX3NoYXJpbmciOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJzZW5zaXRpdmVfZGF0YSI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgInBlcnBldHVhbF9saWNlbnNlIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAidW5pbGF0ZXJhbF9jaGFuZ2VzIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiY2FuY2VsbGF0aW9uX29ic3RydWN0aW9uIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAiYXJiaXRyYXRpb25fd2FpdmVyIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAidHJhY2tpbmdfcmV0ZW50aW9uIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDEsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAibGlhYmlsaXR5X3dhaXZlciI6IHsKICAgICAgICAgICJ0cCI6IDAsCiAgICAgICAgICAiZnAiOiAxLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgImNvbnNlbnRfb3ZlcnJpZGUiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9CiAgICAgIH0sCiAgICAgICJtc1BlckNsYXVzZSI6IDAuMDA2ODcKICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlJlZ2V4IG9ubHkiLAogICAgICAidHAiOiAxMSwKICAgICAgImZwIjogMSwKICAgICAgImZuIjogOCwKICAgICAgImJlbmlnbkFsZXJ0cyI6IDEsCiAgICAgICJwcmVjaXNpb24iOiAwLjkxNjcsCiAgICAgICJyZWNhbGwiOiAwLjU3ODksCiAgICAgICJmMSI6IDAuNzA5NywKICAgICAgInBlciI6IHsKICAgICAgICAiY29udGFjdF9hY2Nlc3MiOiB7CiAgICAgICAgICAidHAiOiAyLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJoYXJhc3NtZW50X3JlY292ZXJ5IjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiZGF0YV9zYWxlIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDEsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiYXV0b19kZWJpdCI6IHsKICAgICAgICAgICJ0cCI6IDIsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImhpZ2hfY29zdCI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgIm5vbl9yZWZ1bmRhYmxlIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiZGF0YV9zaGFyaW5nIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAic2Vuc2l0aXZlX2RhdGEiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJwZXJwZXR1YWxfbGljZW5zZSI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgInVuaWxhdGVyYWxfY2hhbmdlcyI6IHsKICAgICAgICAgICJ0cCI6IDAsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgImNhbmNlbGxhdGlvbl9vYnN0cnVjdGlvbiI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImFyYml0cmF0aW9uX3dhaXZlciI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgInRyYWNraW5nX3JldGVudGlvbiI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImxpYWJpbGl0eV93YWl2ZXIiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJjb25zZW50X292ZXJyaWRlIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfQogICAgICB9LAogICAgICAibXNQZXJDbGF1c2UiOiAwLjAyMTI5CiAgICB9LAogICAgewogICAgICAibmFtZSI6ICJUcnVzdExlbnMiLAogICAgICAidHAiOiAxMiwKICAgICAgImZwIjogMCwKICAgICAgImZuIjogNywKICAgICAgImJlbmlnbkFsZXJ0cyI6IDAsCiAgICAgICJwcmVjaXNpb24iOiAxLAogICAgICAicmVjYWxsIjogMC42MzE2LAogICAgICAiZjEiOiAwLjc3NDIsCiAgICAgICJwZXIiOiB7CiAgICAgICAgImNvbnRhY3RfYWNjZXNzIjogewogICAgICAgICAgInRwIjogMiwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAiaGFyYXNzbWVudF9yZWNvdmVyeSI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImRhdGFfc2FsZSI6IHsKICAgICAgICAgICJ0cCI6IDAsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgImF1dG9fZGViaXQiOiB7CiAgICAgICAgICAidHAiOiAyLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJoaWdoX2Nvc3QiOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJub25fcmVmdW5kYWJsZSI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgImRhdGFfc2hhcmluZyI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgInNlbnNpdGl2ZV9kYXRhIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAicGVycGV0dWFsX2xpY2Vuc2UiOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJ1bmlsYXRlcmFsX2NoYW5nZXMiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJjYW5jZWxsYXRpb25fb2JzdHJ1Y3Rpb24iOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJhcmJpdHJhdGlvbl93YWl2ZXIiOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJ0cmFja2luZ19yZXRlbnRpb24iOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJsaWFiaWxpdHlfd2FpdmVyIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiY29uc2VudF9vdmVycmlkZSI6IHsKICAgICAgICAgICJ0cCI6IDAsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0KICAgICAgfSwKICAgICAgIm1zUGVyQ2xhdXNlIjogMC4wNDExCiAgICB9CiAgXQp9Cg==',download:'regression.json'},tr('Full results and hashes','पूर्ण परिणाम और हैश','ಪೂರ್ಣ ಫಲಿತಾಂಶಗಳು ಮತ್ತು ಹ್ಯಾಶ್‌ಗಳು')),
+      h('div',{class:'row'},h('a',{class:'btn',href:'data:application/octet-stream;base64,bmFtZSx0cCxmcCxmbixwcmVjaXNpb24scmVjYWxsLGYxLGJlbmlnbkFsZXJ0cyxtc1BlckNsYXVzZQpLZXl3b3JkcywxMCw2LDksMC42MjUsMC41MjYzLDAuNTcxNCw1LDAuMDA1MTgKUmVnZXggb25seSwxMSwxLDgsMC45MTY3LDAuNTc4OSwwLjcwOTcsMSwwLjAyMjAxClRydXN0TGVucywxMiwwLDcsMSwwLjYzMTYsMC43NzQyLDAsMC4wNDIxMgo=',download:'regression.csv'},tr('Download comparison CSV','तुलना CSV डाउनलोड करें','ಹೋಲಿಕೆ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ')),
+        h('a',{class:'btn ghost',href:'data:application/octet-stream;base64,ewogICJraW5kIjogIlJlZ3Jlc3Npb24gb25seSIsCiAgInNhbXBsZXMiOiAzMCwKICAiYmVuaWduIjogMTIsCiAgIm5vZGUiOiAidjI0LjE3LjAiLAogICJwbGF0Zm9ybSI6ICJ3aW4zMiIsCiAgImNwdSI6ICIxM3RoIEdlbiBJbnRlbChSKSBDb3JlKFRNKSBpNS0xMzQyMEgiLAogICJkYXRhc2V0U0hBMjU2IjogIjEwMzY1NzgxNzZlYmJiN2FhZTNhZDQxY2Y2YjliNmY1YzEzYTJlMWFmOWU5MTcxZGM5N2I2NGZhOGRlMzhjNzUiLAogICJlbmdpbmVTSEEyNTYiOiAiZGU5ZjRmN2RkOWE5YzNiYWNkZThmMWQ5NjM4ZmI0MDJjOGI0Nzk2MTI5MWFhMzllZTZiNTZhN2Q0NDdjODg1OCIsCiAgInNjcmlwdFNIQTI1NiI6ICIyMGZkOTMyYzAwMzAyODkyZmVlNjk5YWNlOGE0NWU5MDE0ZjUwMTExM2NiMmJmM2IyZjcwYzRjMTFhZWE1ODdlIiwKICAibWV0aG9kcyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiS2V5d29yZHMiLAogICAgICAidHAiOiAxMCwKICAgICAgImZwIjogNiwKICAgICAgImZuIjogOSwKICAgICAgImJlbmlnbkFsZXJ0cyI6IDUsCiAgICAgICJwcmVjaXNpb24iOiAwLjYyNSwKICAgICAgInJlY2FsbCI6IDAuNTI2MywKICAgICAgImYxIjogMC41NzE0LAogICAgICAicGVyIjogewogICAgICAgICJjb250YWN0X2FjY2VzcyI6IHsKICAgICAgICAgICJ0cCI6IDIsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImhhcmFzc21lbnRfcmVjb3ZlcnkiOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJkYXRhX3NhbGUiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMSwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJhdXRvX2RlYml0IjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDEsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiaGlnaF9jb3N0IjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDEsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAibm9uX3JlZnVuZGFibGUiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMSwKICAgICAgICAgICJmbiI6IDIKICAgICAgICB9LAogICAgICAgICJkYXRhX3NoYXJpbmciOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJzZW5zaXRpdmVfZGF0YSI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgInBlcnBldHVhbF9saWNlbnNlIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAidW5pbGF0ZXJhbF9jaGFuZ2VzIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiY2FuY2VsbGF0aW9uX29ic3RydWN0aW9uIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAiYXJiaXRyYXRpb25fd2FpdmVyIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAidHJhY2tpbmdfcmV0ZW50aW9uIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDEsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAibGlhYmlsaXR5X3dhaXZlciI6IHsKICAgICAgICAgICJ0cCI6IDAsCiAgICAgICAgICAiZnAiOiAxLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgImNvbnNlbnRfb3ZlcnJpZGUiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9CiAgICAgIH0sCiAgICAgICJtc1BlckNsYXVzZSI6IDAuMDA1MTgKICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlJlZ2V4IG9ubHkiLAogICAgICAidHAiOiAxMSwKICAgICAgImZwIjogMSwKICAgICAgImZuIjogOCwKICAgICAgImJlbmlnbkFsZXJ0cyI6IDEsCiAgICAgICJwcmVjaXNpb24iOiAwLjkxNjcsCiAgICAgICJyZWNhbGwiOiAwLjU3ODksCiAgICAgICJmMSI6IDAuNzA5NywKICAgICAgInBlciI6IHsKICAgICAgICAiY29udGFjdF9hY2Nlc3MiOiB7CiAgICAgICAgICAidHAiOiAyLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJoYXJhc3NtZW50X3JlY292ZXJ5IjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiZGF0YV9zYWxlIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDEsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiYXV0b19kZWJpdCI6IHsKICAgICAgICAgICJ0cCI6IDIsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImhpZ2hfY29zdCI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgIm5vbl9yZWZ1bmRhYmxlIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiZGF0YV9zaGFyaW5nIjogewogICAgICAgICAgInRwIjogMSwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAic2Vuc2l0aXZlX2RhdGEiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJwZXJwZXR1YWxfbGljZW5zZSI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgInVuaWxhdGVyYWxfY2hhbmdlcyI6IHsKICAgICAgICAgICJ0cCI6IDAsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgImNhbmNlbGxhdGlvbl9vYnN0cnVjdGlvbiI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImFyYml0cmF0aW9uX3dhaXZlciI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgInRyYWNraW5nX3JldGVudGlvbiI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImxpYWJpbGl0eV93YWl2ZXIiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJjb25zZW50X292ZXJyaWRlIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfQogICAgICB9LAogICAgICAibXNQZXJDbGF1c2UiOiAwLjAyMjAxCiAgICB9LAogICAgewogICAgICAibmFtZSI6ICJUcnVzdExlbnMiLAogICAgICAidHAiOiAxMiwKICAgICAgImZwIjogMCwKICAgICAgImZuIjogNywKICAgICAgImJlbmlnbkFsZXJ0cyI6IDAsCiAgICAgICJwcmVjaXNpb24iOiAxLAogICAgICAicmVjYWxsIjogMC42MzE2LAogICAgICAiZjEiOiAwLjc3NDIsCiAgICAgICJwZXIiOiB7CiAgICAgICAgImNvbnRhY3RfYWNjZXNzIjogewogICAgICAgICAgInRwIjogMiwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAwCiAgICAgICAgfSwKICAgICAgICAiaGFyYXNzbWVudF9yZWNvdmVyeSI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMAogICAgICAgIH0sCiAgICAgICAgImRhdGFfc2FsZSI6IHsKICAgICAgICAgICJ0cCI6IDAsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgImF1dG9fZGViaXQiOiB7CiAgICAgICAgICAidHAiOiAyLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJoaWdoX2Nvc3QiOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJub25fcmVmdW5kYWJsZSI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgImRhdGFfc2hhcmluZyI6IHsKICAgICAgICAgICJ0cCI6IDEsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0sCiAgICAgICAgInNlbnNpdGl2ZV9kYXRhIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAicGVycGV0dWFsX2xpY2Vuc2UiOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJ1bmlsYXRlcmFsX2NoYW5nZXMiOiB7CiAgICAgICAgICAidHAiOiAwLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDEKICAgICAgICB9LAogICAgICAgICJjYW5jZWxsYXRpb25fb2JzdHJ1Y3Rpb24iOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJhcmJpdHJhdGlvbl93YWl2ZXIiOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJ0cmFja2luZ19yZXRlbnRpb24iOiB7CiAgICAgICAgICAidHAiOiAxLAogICAgICAgICAgImZwIjogMCwKICAgICAgICAgICJmbiI6IDAKICAgICAgICB9LAogICAgICAgICJsaWFiaWxpdHlfd2FpdmVyIjogewogICAgICAgICAgInRwIjogMCwKICAgICAgICAgICJmcCI6IDAsCiAgICAgICAgICAiZm4iOiAxCiAgICAgICAgfSwKICAgICAgICAiY29uc2VudF9vdmVycmlkZSI6IHsKICAgICAgICAgICJ0cCI6IDAsCiAgICAgICAgICAiZnAiOiAwLAogICAgICAgICAgImZuIjogMQogICAgICAgIH0KICAgICAgfSwKICAgICAgIm1zUGVyQ2xhdXNlIjogMC4wNDIxMgogICAgfQogIF0KfQo=',download:'regression.json'},tr('Full results and hashes','पूर्ण परिणाम और हैश','ಪೂರ್ಣ ಫಲಿತಾಂಶಗಳು ಮತ್ತು ಹ್ಯಾಶ್‌ಗಳು')),
         h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print report','रिपोर्ट प्रिंट करें','ವರದಿ ಮುದ್ರಿಸಿ'))));
-    return wrap;
+    return page;
   }
 
   const money=()=>window.TrustLensSimulators(h,lang,checklist,'money');
   const traps=()=>window.TrustLensSimulators(h,lang,checklist,'traps');
-  const routes = { home, money, traps, practice, research, check, learn, about };
+  const routes = { home, money, traps, literacy, practice, research, check, learn, about };
   async function render() {
     const id = (location.hash || '#practice').slice(1);
     const route = routes[id] ? id : 'home';
@@ -2533,7 +2985,7 @@ window.TrustLensOCR=(()=>{
     const page = await routes[route]();
     if (id !== (location.hash || '#practice').slice(1)) return;
     main.replaceChildren(page);
-    document.title='TrustLens · '+w(route);
+    document.title='TrustLens · '+(route==='literacy'?'Learning check':w(route));
     document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.route===route)a.setAttribute('aria-current','page');});
     if (!window.__first) { window.__first = true; } else main.focus({ preventScroll: true });
   }

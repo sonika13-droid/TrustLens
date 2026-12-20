@@ -4,6 +4,18 @@
 
 ## Start here for Review II
 
+[Phase 7 self-guided study kit](research/study/README.md) · Awaiting guide approval. Blank materials only.
+
+[Phase 6 research draft](research/TrustLens.pdf) and [project overview with Chrome captures](../README.md)
+
+Before submission, confirm the authors, team contributions, guide and required format. The [college diary](college/BMSIT-Project-Diary.docx) requires Turnitin checks below 15% for the report and paper. No similarity result is recorded here.
+
+[Phase 5 evidence page and two-minute demonstration](research/PHASE-5.md)
+
+[Phase 4 language coverage and targeted WCAG audit](research/PHASE-4.md)
+
+[Phase 3 independent evaluation and six-method results](research/PHASE-3.md) · [Phase 2 learning check](research/PHASE-2.md)
+
 [Accessible edition guide](guides/ACCESSIBLE-EDITION.md) · [Machine learning and OCR supplement](research/ML-NOTES.md)
 
 [Self-guided money and dark pattern simulators](guides/SIMULATORS.md) · Includes example calculations and a no-workshop demonstration.
@@ -17,7 +29,7 @@
 ## Research and evidence
 
 - [Reproduction and validation protocol](research/PROTOCOL.md) · Run commands from the trustlens project root with the source code present.
-- [Paper results CSV](research/results.csv) and [full counts and hashes](research/results.json). The paper’s archived research paths are relative to this documents folder.
+- [Current paper tables and hashes](research/phase-3-regression.json) and [reproduction procedure](research/PHASE-3.md). The [earlier CSV](research/results.csv) and [original counts](research/results.json) preserve the earlier three-method snapshot.
 - [Original evaluator snapshot](research/snapshot.cjs.txt) · Preserved verbatim for reproducibility. Its old paths refer to the original layout.
 - [Checkout audit before](research/checkout-before.json) and [after](research/checkout.json).
 - [Public development fragments](research/public-dev.json) and [blank annotation template](research/public-clauses-template.csv).

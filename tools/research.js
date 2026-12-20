@@ -74,6 +74,9 @@ function agreement(rows){
 }
 function heldOut(submitted){
   validate(submitted);
+  return checkSources(submitted);
+}
+function checkSources(submitted){
   const test=submitted.filter(r=>r.split==='test');
   if(!test.length) throw Error('Need test providers');
   const sources=fs.readdirSync(path.join(root,'documents/research'))
@@ -93,7 +96,9 @@ function heldOut(submitted){
   const normalize=r=>r.t.toLowerCase().replace(/[^a-z0-9]/g,'');
   const texts=new Set([...dev,...fixtures].map(normalize));
   for(const row of test){
-    if(known.has(row.provider.toLowerCase().trim())||domains.has(host(row))||texts.has(normalize(row)))
+    const domain=host(row);
+    const related=[...domains].some(d=>domain===d||domain.endsWith('.'+d)||d.endsWith('.'+domain));
+    if(known.has(row.provider.toLowerCase().trim())||related||texts.has(normalize(row)))
       throw Error('Provider or text overlap with development or prior example');
     texts.add(normalize(row));
   }
@@ -128,4 +133,4 @@ if(require.main===module){
   fs.writeFileSync(dest+'.csv',[keys.join(','),...report.methods.map(m=>keys.map(k=>m[k]).join(','))].join('\n')+'\n');
   console.table(report.methods.map(({per,...m})=>m));
 }
-module.exports={validate,metrics,agreement,heldOut};
+module.exports={methods,validate,metrics,agreement,heldOut,checkSources};

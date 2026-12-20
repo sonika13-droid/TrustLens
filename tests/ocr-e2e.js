@@ -34,6 +34,10 @@ const {pathToFileURL}=require('node:url');
         assert.equal(await page.evaluate(()=>!!window.TrustLensOCRAssets),false);
       }
       await page.waitForSelector('#photo',{timeout:3000});
+      for(const width of [320,360,390,768]){
+        await page.setViewport({width,height:760});
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'checker overflow '+width);
+      }
       for(const sample of ['clear','blank','noise','hi','kn','mixed']){
         await page.evaluate((sample)=>{
           const c=document.createElement('canvas');c.width=1080;c.height=170;
@@ -41,7 +45,8 @@ const {pathToFileURL}=require('node:url');
           g.fillStyle='black';g.font='34px Arial';
           if(sample==='clear'){
             g.fillText('Your plan is billed monthly until you cancel.',30,65);
-            g.fillText('The subscription renews automatically.',30,120);
+            g.fillText('The subscription renews automatically.',30,112);
+            g.fillText('249.50',30,156);
           }
           if(sample==='hi'||sample==='mixed')g.fillText('आपके खाते से हर महीने पैसे काटे जाएंगे।',30,65);
           if(sample==='kn')g.fillText('ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ',30,65);
@@ -62,11 +67,20 @@ const {pathToFileURL}=require('node:url');
         if(sample==='clear'){
           assert.ok(await page.evaluate(()=>!!window.TrustLensOCRAssets));
           assert.match(await page.$eval('textarea',e=>e.value),/billed monthly/i);
+          assert.match(await page.$eval('textarea',e=>e.value),/249\.50/);
           await page.focus('textarea');await page.keyboard.press('End');await page.keyboard.type(' Review.');
           assert.match(await page.$eval('textarea',e=>e.value),/Review/);
+          await page.click('.summary-only .btn');
+          assert.equal(await page.$('.finding'),null);
+          for(const width of [320,360,390,768]){
+            await page.setViewport({width,height:760});
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'review overflow '+width);
+          }
+          await page.click('#verify-ocr');
           await page.click('.summary-only .btn');await page.waitForSelector('.finding',{timeout:2000});
         }else if(sample==='mixed'){
           assert.match(await page.$eval('textarea',e=>e.value),/billed monthly/i);
+          await page.click('#verify-ocr');
           await page.click('.summary-only button.btn');
           assert.match(await page.$eval('main',e=>e.innerText),/Only the English parts were checked/);
         }else{
@@ -121,8 +135,36 @@ const {pathToFileURL}=require('node:url');
           assert.match(result,/\b249\b/);
           assert.ok(result.replace(/\s+/g,' ').includes(copy));
           assert.match(await page.$eval('#ocr-status',el=>el.textContent),/No warning check was run/);
+          await page.click('#regional');
+          assert.ok(await page.$eval('#verify-ocr',el=>document.activeElement===el));
+          await page.click('#verify-ocr');
+          await page.click('#regional');
+          assert.match(await page.$eval('.results',el=>el.innerText),/Experimental/);
+          // Only the Hindi checkout states a deduction. The Kannada price alone is ambiguous.
+          assert.equal((await page.$$('.finding')).length,code==='hin'?1:0);
+          if(code==='hin')assert.equal(await page.$eval('.finding blockquote',el=>el.textContent),result.trim());
+          assert.doesNotMatch(await page.$eval('.results',el=>el.textContent),/No warning found/);
         }
       }
+      // A rupee glyph can merge into the digits. Reject a confidently wrong amount.
+      const bill=await browser.newPage();
+      await bill.setOfflineMode(true);
+      await bill.setViewport({width:480,height:145,deviceScaleFactor:2});
+      for(const [code,copy] of [['eng','Your plan is billed monthly'],['hin','आपके खाते से हर महीने पैसे कटेंगे'],['kan','ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ']]){
+        await bill.setContent('<div style="font:26px/2 sans-serif;padding:6px">'+copy+'<br>₹ 1,249.50</div>');
+        const png=await bill.screenshot({encoding:'base64'});
+        const [value,partial]=await page.evaluate(async(code,data)=>{
+          let partial=false;
+          const file=new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'bill.png',{type:'image/png'});
+          const value=await window.TrustLensOCR.read(file,()=>{},code,()=>{partial=true;});
+          return [value,partial];
+        },code,png);
+        const digits=value.match(/[0-9.,]+/g)||[];
+        if(digits.length)assert.deepEqual(digits,['1,249.50']);
+        else assert.ok(partial,'Missing amount without warning');
+        console.log(code,digits.length?'amount retained':'amount withheld with warning');
+      }
+      await bill.close();
       assert.deepEqual(requests,[]);
       await page.close();
     }

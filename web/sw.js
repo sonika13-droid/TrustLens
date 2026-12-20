@@ -1,7 +1,7 @@
 // Only public app files. Never cache uploaded content, requests with queries or registry traffic.
-const version='trustlens-literacy-b92ddc8c1413ca88efa7fc2e';
+const version='trustlens-literacy-4d3249807b96d1adacf6e4d8';
 const assets=['/','/styles.css','/icon.png','/icon192.png','/icon512.png','/manifest.webmanifest',
-  '/shared/i18n.js','/shared/policy-engine.js','/app.js','/simulators.js','/access.js',
+  '/shared/i18n.js','/shared/policy-engine.js','/app.js','/regional.js','/literacy.js','/simulators.js','/access.js',
   '/ocr.js','/ocr-assets.js','/ml.js','/ml-results.json','/results.json','/results.csv','/patterns.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(assets.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
