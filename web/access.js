@@ -88,7 +88,7 @@
   $('listen').onclick=()=>{
     stop();
     const synth=window.speechSynthesis, main=$('main');
-    const target=main.querySelector('.debrief,.scene,.finding,.practice,.sim .sim-grid')||main;
+    const target=main.querySelector('.debrief,.scene,.finding,.practice,.sim .sim-grid')||main.querySelector('.literacy')||main;
     const language=(target.closest('[lang]')?.lang||currentLang()).toLowerCase().split(/[-_]/)[0];
     const voice=pickVoice(synth,language);
     if(!voice || !window.SpeechSynthesisUtterance){
@@ -98,7 +98,7 @@
     }
     const copy=target.cloneNode(true);
     copy.querySelectorAll('textarea,input,select,.private-source,[hidden],.no-speech').forEach(n=>n.remove());
-    copy.querySelectorAll('p,li,button,h1,h2,h3,div,strong').forEach(n=>n.append(' '));
+    copy.querySelectorAll('p,li,button,h1,h2,h3,div,strong,label,legend').forEach(n=>n.append(' '));
     const parts=splitSpeech(copy.textContent);
     if(!parts.length)return;
     let i=0;

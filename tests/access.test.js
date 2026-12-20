@@ -1,4 +1,17 @@
 const test=require('node:test');
+test('literacy reader uses the question language and separates answer choices',async t=>{
+ const {w,$}=await page(t,'literacy');
+ $('#lang').value='kn';$('#lang').dispatchEvent(new w.Event('change'));
+ await new Promise(resolve=>setImmediate(resolve));
+ $('#begin').click();
+ const heard=[];
+ w.SpeechSynthesisUtterance=class {constructor(s){this.text=s;}};
+ w.speechSynthesis={getVoices:()=>['kn-IN','en-IN'].map(lang=>({lang,localService:true})),
+   cancel(){},speak:u=>{heard.push(u);u.onend();}};
+ $('#listen').click();
+ assert.equal(heard[0].lang,'en-IN');
+ assert.match(heard.map(u=>u.text).join(' '),/total\s+Pay/);
+});
 test('partial screenshots never announce a clean result and fresh text resets that state',async t=>{
  const {w,$}=await page(t,'check');
  const photo=$('#photo'),run=$('.summary-only button.btn');
