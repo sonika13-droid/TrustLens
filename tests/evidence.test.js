@@ -1,4 +1,20 @@
 const test=require('node:test'),assert=require('node:assert/strict');
+test('incomplete evidence files preserve learning guidance and suppress broken comparisons',async t=>{
+ for (const missing of ['rules','models']){
+  const {window:w}=new JSDOM(read('web/index.html'),{url:'https://fiction.test/#research',runScripts:'outside-only'});
+  t.after(()=>w.close());
+  const rules=JSON.parse(read('web/results.json')), models=JSON.parse(read('web/ml-results.json'));
+  if(missing==='rules')delete rules.methods.find(m=>m.name==='TrustLens').per;
+  else models.methods.pop();
+  w.fetch=async p=>({ok:true,json:async()=>p==='/results.json'?rules:models});
+  for(const f of ['src/i18n.js','src/policy-engine.js','web/app.js'])w.eval(read(f));
+  await new Promise(resolve=>setImmediate(resolve));
+  const d=w.document;
+  assert.match(d.querySelector('main').textContent,/Awaiting participant evaluation/);
+  assert.match(d.querySelector('main').textContent,missing==='rules'?/benchmark unavailable/i:/passage comparison unavailable/i);
+  assert.equal(d.querySelectorAll('meter').length,missing==='rules'?0:9);
+ }
+});
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8');
 const digest=s=>crypto.createHash('sha256').update(s).digest('hex');

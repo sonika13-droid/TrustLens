@@ -142,3 +142,5 @@ Audit Phase 4. A zero interest rate masked a payable fee. New fictional probes f
 Audit Phases 2 and 4. Reproduced incorrect voice selection on English questions with Kannada navigation. Now uses the activity language and spaces choices. Four simulated local voice tests passed. Real device listening pending.
 
 Audit Phase 3. Reproduced development publisher overlap under renamed child host. Added boundary-aware matching. All 28 research and evidence tests passed. Regenerated method fingerprints, timing and offline assets. All six comparison results unchanged. Manual ownership checks still needed.
+
+Audit Phase 5. Reproduced a missing-category crash and guarded partial comparisons. All five evidence tests passed after the fix. Updated offline and cached copies.

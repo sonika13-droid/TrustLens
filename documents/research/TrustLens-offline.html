@@ -2906,12 +2906,19 @@ if(typeof module!=='undefined')module.exports=Regional;
         'केवल रिग्रेशन परीक्षण। इन उदाहरणों से सिस्टम विकसित किया गया है। ये परिणाम अनदेखे प्रदाताओं पर प्रदर्शन या लोगों को वास्तविक लाभ साबित नहीं करते।',
         'ಇದು ರಿಗ್ರೆಶನ್ ಪರೀಕ್ಷೆ ಮಾತ್ರ. ಈ ಉದಾಹರಣೆಗಳು ಅಭಿವೃದ್ಧಿಗೆ ನೆರವಾಗಿವೆ. ಈ ಫಲಿತಾಂಶಗಳು ಹೊಸ ಸೇವೆಗಳ ಮೇಲಿನ ಕಾರ್ಯಕ್ಷಮತೆ ಅಥವಾ ಜನರಿಗೆ ಆಗುವ ಲಾಭವನ್ನು ದೃಢೀಕರಿಸುವುದಿಲ್ಲ.')));
     const r=await api('/results.json').catch(()=>null);
-    if(!r?.methods?.some(m=>m.name==='TrustLens')){
+    const counts=m=>['tp','fp','fn'].every(k=>Number.isInteger(m?.[k])&&m[k]>=0);
+    const complete=(data,n)=>Array.isArray(data?.methods)&&data.methods.length===n&&
+      data.methods.every(m=>m?.name&&counts(m)&&Number.isFinite(m.f1))&&
+      new Set(data.methods.map(m=>m.name)).size===n;
+    const engine=complete(r,3)&&r.methods.find(m=>m.name==='TrustLens');
+    if(!engine||!Policy.CATEGORIES.every(({id})=>counts(engine.per?.[id]))||
+      !r.methods.every(m=>Number.isFinite(m.precision)&&Number.isFinite(m.recall))){
       wrap.append(h('p',{role:'status'},tr('Benchmark unavailable. Try reopening the app.','परीक्षण के आँकड़े उपलब्ध नहीं हैं। ऐप दोबारा खोलें।','ಪರೀಕ್ಷೆಯ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಆ್ಯಪ್ ಮತ್ತೆ ತೆರೆಯಿರಿ.')));
       return page;
     }
-    const comparison=await api('/ml-results.json').catch(()=>null);
-    const engine=r.methods.find(m=>m.name==='TrustLens');
+    const models=await api('/ml-results.json').catch(()=>null);
+    const comparison=complete(models,4)&&models.samples===r.samples&&
+      models.methods.every(m=>m.tp+m.fp+m.fn+m.tn===r.samples)?models:null;
     const missed=Object.entries(engine.per).filter(([,m])=>m.fn>0);
     if(missed.length)wrap.append(h('details',{class:'miss-list'},
       h('summary',{},tr('What can I check when the tool misses something?','जाँच में कुछ छूट जाए तो मैं क्या देखूँ?','ಪರಿಶೀಲನೆಯಲ್ಲಿ ಏನಾದರೂ ತಪ್ಪಿದರೆ ನಾನು ಏನು ನೋಡಬೇಕು?')),
