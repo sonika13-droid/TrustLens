@@ -1,4 +1,15 @@
 const test=require('node:test');
+test('Kannada OCR retries an unreliable line once without relaxing confidence',async t=>{
+ const {w}=await page(t,'check');
+ let attempts=0;
+ w.URL.createObjectURL=()=>'blob:test';w.URL.revokeObjectURL=()=>{};
+ w.TrustLensOCRAssets={kan:'test'};
+ w.Tesseract={createWorker:async()=>({terminate:async()=>{},setParameters:async()=>{},
+  recognize:async()=>{const confidence=++attempts===1?55:95;return {data:{tsv:'ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ'.split(' ').map((s,i)=>[5,1,1,1,1,i,0,0,20,20,confidence,s].join('\t')).join('\n')}};}})};
+ const f=new w.File(['x'],'k.png',{type:'image/png'});
+ assert.match(await w.TrustLensOCR.read(f,()=>{},'kan'),/ಹಣ/);
+ assert.equal(attempts,2);
+});
 test('Android failed English OCR explains regional retry and keeps the screenshot available',async t=>{
  const {w,$}=await page(t,'check');
  w.TrustLensNative={};

@@ -7,6 +7,11 @@ test('zero interest does not suppress a separate nonzero processing fee',()=>{
    assert.deepEqual(check(text),[],text);
 });
 const {check}=require('../web/regional');
+test('Kannada OCR substitution inside month keeps the original quote and requires a debit',()=>{
+ const wording='ಪ್ರತಿ ತಿ೦ಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ';
+ assert.equal(check(wording)[0]?.evidence,wording);
+ assert.deepEqual(check('ಪ್ರತಿ ತಿ೦ಗಳು 249 ರೂಪಾಯಿ ಪಾವತಿ'),[]);
+});
 const probes=[
  ['hi','renewal','आपके खाते से हर महीने 249 रुपये काटे जाएंगे।'],
  ['hi','renewal','सदस्यता हर साल अपने आप नवीनीकृत होगी।'],

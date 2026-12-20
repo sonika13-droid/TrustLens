@@ -166,3 +166,5 @@ Android 1.1 test APK rebuilt locally. Verified v2 and v3 signatures, no declared
 Release through b2c7450 approved for main and production. Separate review found no blockers. Release rerun passed 150 tests. APK 1.1 rebuilt and signature verified. Keep the three ZIPs and APK local. Test one language at a time. Physical Android validation remains open.
 
 Phone reproduced a missed monthly warning followed by a Hindi thank you and misleading OCR retry text. Added regression checks. 153 tests passed. No participant data collected.
+
+One fictional Kannada image failed at native size. One alternate scale recovered it offline. The engine can substitute Kannada zero inside the word for month. Keep the quote unchanged and still require a debit cue. 155 tests passed. No native review claimed.

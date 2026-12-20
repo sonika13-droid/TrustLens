@@ -1,12 +1,13 @@
 // Decode the bundled runtime only on demand. Pixels never go to an API.
 window.TrustLensOCR=(()=>{
-  async function prepare({data:{file,assets,language}}){
+  async function prepare({data:{file,assets,language,retry}}){
     try{
       const bitmap=await createImageBitmap(file);
       const {width:w,height:h}=bitmap;
       if(w*h>16000000||Math.min(w,h)<24)throw Error();
       // Preserve Kannada glyphs at native resolution when the input is already large.
-      const scale=Math.min(language==='kan'&&w>=1000?1:2,3000/Math.max(w,h));
+      const native=language==='kan'&&w>=1000;
+      const scale=Math.min(native!==retry?1:2,3000/Math.max(w,h));
       const canvas=new OffscreenCanvas(Math.round(w*scale),Math.round(h*scale));
       const ctx=canvas.getContext('2d');
       ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -17,7 +18,7 @@ window.TrustLensOCR=(()=>{
       postMessage({image:new Uint8Array(image),main,runtime},[image,main.buffer,runtime.buffer]);
     }catch{postMessage(null);}
   }
-  async function decode(file,assets,language){
+  async function decode(file,assets,language,retry=false){
     const src=url(['self.onmessage=',prepare.toString()]);
     let thread,timer;
     try{
@@ -26,7 +27,7 @@ window.TrustLensOCR=(()=>{
         timer=setTimeout(()=>reject(Error('Decode timeout')),20000);
         thread.onerror=reject;
         thread.onmessage=e=>e.data?resolve(e.data):reject(Error('Decode failed'));
-        thread.postMessage({file,language,assets:{main:assets.main,worker:assets.worker}});
+        thread.postMessage({file,language,retry,assets:{main:assets.main,worker:assets.worker}});
       });
     }finally{clearTimeout(timer);thread?.terminate();URL.revokeObjectURL(src);}
   }
@@ -77,7 +78,17 @@ window.TrustLensOCR=(()=>{
           logger:m=>{if(m.status==='recognizing text')progress(20+Math.round(80*m.progress));},corePath:'./embedded-core.js',langPath:'./embedded-language',cacheMethod:'none',errorHandler:()=>{}});
         if(expired){await worker.terminate();throw Error('Expired');}
         await worker.setParameters({tessedit_pageseg_mode:'6'});
-        const {data}=await worker.recognize(image,{}, {text:true,tsv:true});
+        try{return await recognize(image);}
+        catch(error){
+          // One alternate scale within the same deadline. Keep confidence and script checks.
+          if(expired||language!=='kan'||error.message!=='Unreliable')throw error;
+          const alternate=typeof Worker==='undefined'?file:(await decode(file,assets,language,true)).image;
+          if(expired)throw Error('Timeout');
+          return recognize(alternate);
+        }
+      };
+      async function recognize(input){
+        const {data}=await worker.recognize(input,{}, {text:true,tsv:true});
         const lines=new Map();
         for(const row of (data.tsv||'').split('\n')){
           const cols=row.split('\t');
