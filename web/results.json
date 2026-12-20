@@ -7,7 +7,7 @@
   "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
   "datasetSHA256": "1036578176ebbb7aae3ad41cf6b9b6f5c13a2e1af9e9171dc97b64fa8de38c75",
   "engineSHA256": "de9f4f7dd9a9c3bacde8f1d9638fb402c8b47961291aa39ee6b56a7d447c8858",
-  "scriptSHA256": "8146dd4ee1cbe686f0324d65e730f591c66c39b280983d1c17f54bd36389d56e",
+  "scriptSHA256": "20fd932c00302892fee699ace8a45e9014f501113cb2bf3b2f70c4c11aea587e",
   "methods": [
     {
       "name": "Keywords",
@@ -95,7 +95,7 @@
           "fn": 1
         }
       },
-      "msPerClause": 0.00537
+      "msPerClause": 0.00518
     },
     {
       "name": "Regex only",
@@ -183,7 +183,7 @@
           "fn": 1
         }
       },
-      "msPerClause": 0.02537
+      "msPerClause": 0.02201
     },
     {
       "name": "TrustLens",
@@ -271,7 +271,7 @@
           "fn": 1
         }
       },
-      "msPerClause": 0.02634
+      "msPerClause": 0.04212
     }
   ]
 }

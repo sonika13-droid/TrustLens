@@ -1,6 +1,6 @@
 {
   "kind": "Regression only",
-  "methods": "1cfe2a74856d518f7b54bf376070908b82890a98285c72b9783f220943cc9f3b",
+  "methods": "7bb5550ab807759476cf2274e22c740bea06ae135105fbbf5bb353b9476cc923",
   "dataset": "1036578176ebbb7aae3ad41cf6b9b6f5c13a2e1af9e9171dc97b64fa8de38c75",
   "samples": 30,
   "positive": 18,

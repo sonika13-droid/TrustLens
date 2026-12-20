@@ -1,4 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict');
+test('renaming a submitted development provider cannot admit its child domain',()=>{
+ const dev={...source(90),split:'dev',url:'https://publisher.example/terms'};
+ const probe=url=>[{...sources[0],url},...sources.slice(1),dev];
+ assert.throws(()=>I.prepare(probe('https://billing.publisher.example/pricing')),/overlap/i);
+ assert.doesNotThrow(()=>I.prepare(probe('https://otherpublisher.example/pricing')));
+});
 const I=require('../tools/independent');
 // Structural placeholders only. No invented public clauses, reviews or evaluation scores.
 const source=(id)=>({id:String(id),pair:String(Math.floor(id/2)),provider:'group'+id,

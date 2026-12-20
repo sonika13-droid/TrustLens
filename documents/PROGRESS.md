@@ -140,3 +140,5 @@ Audit Phase 1. Reproduced misleading clean heading after skipped OCR lines. Two 
 Audit Phase 4. A zero interest rate masked a payable fee. New fictional probes failed first and all five regional tests now pass. These are development checks pending native review.
 
 Audit Phases 2 and 4. Reproduced incorrect voice selection on English questions with Kannada navigation. Now uses the activity language and spaces choices. Four simulated local voice tests passed. Real device listening pending.
+
+Audit Phase 3. Reproduced development publisher overlap under renamed child host. Added boundary-aware matching. All 28 research and evidence tests passed. Regenerated method fingerprints, timing and offline assets. All six comparison results unchanged. Manual ownership checks still needed.

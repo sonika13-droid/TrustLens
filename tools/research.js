@@ -96,7 +96,9 @@ function checkSources(submitted){
   const normalize=r=>r.t.toLowerCase().replace(/[^a-z0-9]/g,'');
   const texts=new Set([...dev,...fixtures].map(normalize));
   for(const row of test){
-    if(known.has(row.provider.toLowerCase().trim())||domains.has(host(row))||texts.has(normalize(row)))
+    const domain=host(row);
+    const related=[...domains].some(d=>domain===d||domain.endsWith('.'+d)||d.endsWith('.'+domain));
+    if(known.has(row.provider.toLowerCase().trim())||related||texts.has(normalize(row)))
       throw Error('Provider or text overlap with development or prior example');
     texts.add(normalize(row));
   }
