@@ -1,4 +1,11 @@
 const test = require('node:test');
+test('the analysis worksheet gates every derived measure on validated pairs',()=>{
+ const plan=read('ANALYSIS.md');
+ const formulas=plan.split('\n').filter(line=>/^\| [M-P] \|/.test(line));
+ assert.equal(formulas.length,4);
+ for(const f of formulas)assert.ok(f.includes('Q2'),f);
+ for(const check of ['COUNT(E2:H2)=4','E2+G2<=6','F2+H2<=6','OR(A2="AB",A2="BA")'])assert.ok(plan.includes(check),check);
+});
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = file => fs.readFileSync('documents/research/study/' + file, 'utf8');

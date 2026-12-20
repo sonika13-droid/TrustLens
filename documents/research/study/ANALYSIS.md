@@ -21,18 +21,22 @@ Use a private copy of [RESULTS.csv](RESULTS.csv) outside Git and cloud sync. Imp
 
 ## Compute change for the same person
 
-Add private workbook columns M through P. Copy the formulas down only to entered rows after validation. Formulas use English spreadsheet names and comma separators.
+Save a private workbook separately from the blank CSV. Add columns M through Q. Enter the validation formula in Q first. Copy formulas down only to entered rows after checking the slips. Formulas use English spreadsheet names and comma separators.
+
+In Q2 enter `=IFERROR(AND(B2="complete",OR(A2="AB",A2="BA"),C2="",COUNT(E2:H2)=4,MIN(E2:H2)>=0,E2=INT(E2),F2=INT(F2),OR(G2=0,G2=1),OR(H2=0,H2=1),E2+G2<=6,F2+H2<=6),FALSE)`.
+
+Q checks that all four core values are numeric, both scores are whole and neither round claims six points alongside a false alarm. Check every row marked complete with Q false against the original slip. If unresolved, mark it invalid. Never fill blanks with zero.
 
 | Column | Row 2 formula | Meaning |
 | --- | --- | --- |
-| M | `=IF(B2="complete",F2-E2,"")` | Paired point gain from −6 to +6 |
-| N | `=IF(B2="complete",H2-G2,"")` | Change in harmless refusals |
-| O | `=IF(AND(B2="complete",ISNUMBER(I2),ISNUMBER(J2)),J2-I2,"")` | Optional time change in seconds |
-| P | `=IF(AND(B2="complete",K2="no",L2="no"),M2,"")` | Gain when both rounds explicitly report no help |
+| M | `=IF(Q2,F2-E2,"")` | Paired point gain from −6 to +6 |
+| N | `=IF(Q2,H2-G2,"")` | Change in harmless refusals |
+| O | `=IF(AND(Q2,ISNUMBER(I2),ISNUMBER(J2)),J2-I2,"")` | Optional time change in seconds |
+| P | `=IF(AND(Q2,K2="no",L2="no"),M2,"")` | Gain when both rounds explicitly report no help |
 
 Use all complete pairs for the primary descriptive comparison. Use P separately to assess sensitivity to help. A claim about independent performance needs the help information. Report how many responses have unknown help. Do not treat a missing or empty subset as zero.
 
-For a maximum of 15 slips use rows 2–16. Reconcile unexpected returns with the guide before analysis and extend every range together if required. Filter to complete pairs for before and after summaries. Compute the median of individual differences, which can differ from subtracting group medians.
+For a maximum of 15 slips use rows 2–16. Reconcile unexpected returns with the guide before analysis and extend every range together if required. For summaries of raw columns use only Q true rows. For example, use `=IF(COUNT(M2:M16),MEDIAN(FILTER(E2:E16,Q2:Q16)),"unavailable")` for the before median in spreadsheets supporting FILTER. Otherwise copy only valid pairs into a separate private sheet before summarising. Hiding rows alone can leave invalid values in calculations. Compute the median of individual differences, which can differ from subtracting group medians.
 
 | Private summary field | Calculation or instruction | Observed |
 | --- | --- | --- |

@@ -146,3 +146,5 @@ Audit Phase 3. Reproduced development publisher overlap under renamed child host
 Audit Phase 5. Reproduced a missing-category crash and guarded partial comparisons. All five evidence tests passed after the fix. Updated offline and cached copies.
 
 Audit Phase 6. Fixed superseded paper paths, section references and review workflow. Three academic checks passed after a failing documentation test. Both LaTeX tables and the full frozen comparison match a local rerun.
+
+Audit Phase 7. Worksheet formerly relied on a manually entered status. Added an explicit valid-pair formula and guarded summaries. Three structural checks passed. Spreadsheet execution and guide approval pending. No participant records created.
