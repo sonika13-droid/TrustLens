@@ -4,6 +4,8 @@
 
 ## Start here for Review II
 
+[Printable forms, consent sheets, checklists and Excel templates](Study-Kit/README.md)
+
 [Phase 7 self-guided study kit](research/study/README.md) · Awaiting guide approval. Blank materials only.
 
 [Phase 6 research draft](research/TrustLens.pdf) and [project overview with Chrome captures](../README.md)

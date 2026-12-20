@@ -152,3 +152,5 @@ Audit Phase 7. Worksheet formerly relied on a manually entered status. Added an 
 [Seven-phase audit](research/SEVEN-PHASE-AUDIT.md) on audit/seven-phases. 145 tests passed with zero failures and skips, ten Chrome suites passed, 17 documentation and research tests passed after adding the report. Frozen category micro P 1.00 R 0.63 F1 0.77. Separate model review and human approval remain pending before merge. No deployment.
 
 Release merge through audit 2000c5e. User approved merge and production redeployment. Separate model review found no blockers. Pre-merge rerun passed 145 tests, 0 failed. Frozen category micro P 1.00 R 0.63 F1 0.77. ZIPs and test APK are local only. Human validation, native review and physical Android checks remain pending.
+
+Added the [printable study kit](Study-Kit/README.md) for release d64a85a. Verified all four print subsets against the fieldbook and checked that the workbook input areas are empty. Keep completed copies outside Git and cloud sync. Guide approval and data collection remain pending.
