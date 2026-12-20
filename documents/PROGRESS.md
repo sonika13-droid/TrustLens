@@ -158,3 +158,5 @@ Added the [printable study kit](Study-Kit/README.md) for release d64a85a. Verifi
 Primary check handles verified Hindi and Kannada OCR and pasted text. Retry failed reads by switching language. Web tests passed. Android integration tests pending.
 
 Language switching preserves the current draft, reviewed state and warnings in memory. 150 tests passed. Regression set precision 1.00 and recall 0.63 on 30 examples.
+
+Chrome passed toolbar startup sizing, narrow language tabs and non-overlapping warning placement. Actual toolbar and device checks remain manual.

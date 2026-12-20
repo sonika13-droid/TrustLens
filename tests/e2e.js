@@ -161,11 +161,18 @@ const server = http.createServer((req, res) => {
     return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)!==document.querySelector('button');
   });
   need(!overlap,'warning card must leave checkout control reachable');
+  await page.setViewport({width:760,height:620});
+  await page.evaluate(()=>document.querySelector('button').style.cssText='position:fixed;left:250px;right:250px;top:0;bottom:0');
+  await new Promise(r=>setTimeout(r,850));
+  need(await hasCard(),'fit warning in space beside tall consent control');
   const popup=await browser.newPage();
   await popup.setViewport({width:240,height:420,deviceScaleFactor:2});
   await popup.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   await popup.goto(new URL('/popup/popup.html',sw.url()).href);
   await popup.waitForSelector('#gradeLabel');
+  await popup.setViewport({width:100,height:420});
+  need(await popup.evaluate(()=>document.body.offsetWidth>=300),'popup must request a readable initial width');
+  await popup.setViewport({width:240,height:420,deviceScaleFactor:2});
   await popup.keyboard.press('Tab');
   need(await popup.evaluate(()=>document.activeElement.matches(':focus-visible')),'popup keyboard focus');
   for(const language of ['en','hi','kn']){

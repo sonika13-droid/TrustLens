@@ -190,16 +190,20 @@
       const controls=[...document.querySelectorAll('button,input,select,textarea,[role=button],[role=checkbox],label,a[href]')]
         .filter(el=>!el.matches('a')||COMMIT.test(el.textContent))
         .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<innerHeight);
-      const w=card.offsetWidth;
+      // Try a narrower column before hiding a warning beside tall controls.
       let best={height:0};
-      for(const left of [8,Math.max(8,innerWidth-w-8)]){
-        let top=8;
-        for(const r of [...controls.filter(r=>r.right>left&&r.left<left+w).sort((a,b)=>a.top-b.top),{top:innerHeight,bottom:innerHeight}]){
-          const height=r.top-top-8;
-          if(height>best.height)best={top,left,height};
-          top=Math.max(top,r.bottom+8);
+      for(const w of [Math.min(340,innerWidth-16),224,176]){
+        if(w>innerWidth-16||best.height>=140)continue;
+        for(const left of [8,Math.max(8,innerWidth-w-8)]){
+          let top=8;
+          for(const r of [...controls.filter(r=>r.right>left&&r.left<left+w).sort((a,b)=>a.top-b.top),{top:innerHeight,bottom:innerHeight}]){
+            const height=r.top-top-8;
+            if(height>best.height)best={top,left,height,w};
+            top=Math.max(top,r.bottom+8);
+          }
         }
       }
+      if(best.w)card.style.width=best.w+'px';
       card.style.visibility=best.height<48?'hidden':'visible';
       if(best.height>=48)Object.assign(card.style,{left:best.left+'px',top:best.top+'px',maxHeight:Math.min(best.height,innerHeight*.6)+'px'});
     }
