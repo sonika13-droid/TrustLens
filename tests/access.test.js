@@ -1,4 +1,30 @@
 const test=require('node:test');
+test('Android failed English OCR explains regional retry and keeps the screenshot available',async t=>{
+ const {w,$}=await page(t,'check');
+ w.TrustLensNative={};
+ const photo=$('#photo');
+ w.TrustLensOCR.read=async(f,p,lang)=>{if(lang==='eng')throw Error();return 'हर महीने 249 रुपये काटे जाएंगे';};
+ Object.defineProperty(photo,'files',{value:[new w.File(['a'],'h.png',{type:'image/png'})]});
+ await photo.onchange();
+ assert.match($('#ocr-status').textContent,/Screenshot language/);
+ assert.doesNotMatch($('#ocr-status').textContent,/Only English text/);
+ $('#ocr-language').value='hin';await $('#ocr-language').onchange();
+ assert.match($('textarea').value,/249/);
+});
+test('phone mixed messages keep complete English warnings alongside regional checks',async t=>{
+ const {w,$}=await page(t,'check');
+ for(const suffix of ['धन्यवाद','ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ.']){
+   $('textarea').value='Your plan is billed monthly until you cancel. '+suffix;
+   $('textarea').dispatchEvent(new w.Event('input'));$('.summary-only button.btn').click();
+   assert.match($('.results').textContent,/Warnings found/);
+   assert.match($('.results').textContent,/billed monthly/);
+   assert.match($('.results').textContent,/Experimental/);
+   if(suffix!=='धन्यवाद')assert.match($('.results').textContent,/Recurring payment/);
+ }
+ $('textarea').value='Your order is ready. धन्यवाद';
+ $('textarea').dispatchEvent(new w.Event('input'));$('.summary-only button.btn').click();
+ assert.doesNotMatch($('.results').textContent,/No warning found/);
+});
 test('switching the reading language retains verified warning and OCR safeguards',async t=>{
  const {w,$}=await page(t,'check');
  const photo=$('#photo');

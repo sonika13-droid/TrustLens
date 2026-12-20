@@ -164,3 +164,5 @@ Chrome passed toolbar startup sizing, narrow language tabs and non-overlapping w
 Android 1.1 test APK rebuilt locally. Verified v2 and v3 signatures, no declared permissions, both embedded assets match. All 150 unit tests and 10 Chrome suites passed. Android sharing simulated in Chrome with mocked speech. Device launch, screenshots, file picker, voice installation, actual speech and TalkBack remain pending. Other apps control their own capture policies.
 
 Release through b2c7450 approved for main and production. Separate review found no blockers. Release rerun passed 150 tests. APK 1.1 rebuilt and signature verified. Keep the three ZIPs and APK local. Test one language at a time. Physical Android validation remains open.
+
+Phone reproduced a missed monthly warning followed by a Hindi thank you and misleading OCR retry text. Added regression checks. 153 tests passed. No participant data collected.

@@ -265,7 +265,11 @@
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch{
         if(ticket===task){retryFile=file;screenshot=false;ta.removeAttribute('lang');}
-        if(ticket===task)status.textContent=(code==='eng'?unsupported()+' ':'')+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
+        if(ticket===task)status.textContent=window.TrustLensNative?tr(
+          'Could not read screenshot. Change Screenshot language to retry in English, Hindi or Kannada, or type the text below.',
+          'स्क्रीनशॉट पढ़ा नहीं जा सका। दोबारा कोशिश के लिए स्क्रीनशॉट की भाषा अंग्रेज़ी, हिन्दी या कन्नड़ चुनें या नीचे टेक्स्ट लिखें।',
+          'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಭಾಷೆಯನ್ನು ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡಕ್ಕೆ ಬದಲಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪಠ್ಯ ಬರೆಯಿರಿ.'
+        ):(code==='eng'?unsupported()+' ':'')+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
           'स्क्रीनशॉट पढ़ा नहीं जा सका। अधिक साफ़ क्रॉप आज़माएँ या नीचे शब्द टाइप करें।',
           'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟವಾದ ಕ್ರಾಪ್ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ.');
       }finally{
@@ -300,6 +304,16 @@
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
       if(experimental||(screenshot&&sourceLanguage!=='eng')||/[\p{Script=Devanagari}\p{Script=Kannada}]/u.test(text)){
         regionalResult(text,out);
+        // Keep complete English sentences in a mixed message. Never join fragments across scripts.
+        const english=text.split(/(?<=[.!?।])\s+|[\r\n]+/u).filter(s=>I18n.readableEnglish(s)).join('\n');
+        if(english){
+          const result=Policy.analyze(english);
+          if(result.findings.length){
+            const regionalNotes=h('section',{},...out.childNodes);
+            renderResult(result,out,english,false);
+            out.append(regionalNotes);
+          }
+        }
         showResult();return;
       }
       if(!I18n.readableEnglish(text)){
