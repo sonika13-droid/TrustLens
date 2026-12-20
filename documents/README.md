@@ -4,6 +4,8 @@
 
 ## Start here for Review II
 
+[Phase 7 self-guided study kit](research/study/README.md) · Awaiting guide approval. Blank materials only.
+
 [Phase 6 research draft](research/TrustLens.pdf) and [project overview with Chrome captures](../README.md)
 
 Before submission, confirm the authors, team contributions, guide and required format. The [college diary](college/BMSIT-Project-Diary.docx) requires Turnitin checks below 15% for the report and paper. No similarity result is recorded here.

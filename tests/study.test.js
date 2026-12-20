@@ -22,3 +22,11 @@ test('study handout follows the actual local controls and keeps withdrawal visib
   assert.match(protocol, /10–15/);
   assert.match(protocol, /AB, BA/);
 });
+
+test('public results template contains only the approved header and no participant rows', () => {
+  assert.equal(read('RESULTS.csv').trim(), 'order,status,stop_stage,difficulty,before_score,after_score,before_false_alarms,after_false_alarms,before_seconds,after_seconds,before_help,after_help');
+  const plan = read('ANALYSIS.md');
+  for (const term of ['median', 'incomplete', 'false alarms', 'invalid', 'unknown']) assert.ok(plan.toLowerCase().includes(term), term);
+  assert.match(read('LIMITATIONS.md'), /retention/i);
+  assert.match(read('README.md'), /Awaiting guide approval/);
+});
