@@ -144,3 +144,5 @@ Audit Phases 2 and 4. Reproduced incorrect voice selection on English questions 
 Audit Phase 3. Reproduced development publisher overlap under renamed child host. Added boundary-aware matching. All 28 research and evidence tests passed. Regenerated method fingerprints, timing and offline assets. All six comparison results unchanged. Manual ownership checks still needed.
 
 Audit Phase 5. Reproduced a missing-category crash and guarded partial comparisons. All five evidence tests passed after the fix. Updated offline and cached copies.
+
+Audit Phase 6. Fixed superseded paper paths, section references and review workflow. Three academic checks passed after a failing documentation test. Both LaTeX tables and the full frozen comparison match a local rerun.

@@ -1,4 +1,16 @@
 const test = require('node:test');
+test('Review II and reproduction guide point to current paper evidence',()=>{
+  const dir='documents/research/';
+  for (const file of ['REVIEW-II.md','PROTOCOL.md']) {
+    assert.ok(read(dir+file).includes('phase-3-regression.json'), file);
+    assert.ok(read(dir+file).includes('PHASE-3.md'), file);
+  }
+  const snapshot=require('../documents/research/phase-3-regression.json');
+  assert.deepEqual(require('../tools/independent').run('regression'),snapshot);
+  for(const r of snapshot.categories){
+    assert.ok(read(dir+'TrustLens.tex').includes([r.tp,r.fp,r.fn,...[r.precision,r.recall,r.f1].map(n=>n.toFixed(4))].join(' & ')),r.name);
+  }
+});
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = path => fs.readFileSync(path, 'utf8');
