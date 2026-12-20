@@ -4,6 +4,10 @@
 
 [Project documents](documents/README.md) · [Setup](documents/SETUP.md) · [Research draft](documents/research/TrustLens.pdf) · [Offline app](documents/research/TrustLens-offline.html)
 
+[Open TrustLens](https://trustlens-taupe.vercel.app/#check) · [Download the Android test APK and three ZIPs](https://github.com/sonika13-droid/TrustLens/releases/tag/v1.2.0)
+
+For speech on the website, select English, हिन्दी or ಕನ್ನಡ. Open **Aa · Accessibility** to check which local voices the browser offers. Choose **Read aloud** beside the result. If a language is missing, install its offline voice on the device and reopen the browser. The Android test app can also use the phone’s native speech engine. TrustLens does not send text to a cloud speech service.
+
 ## Try a fictional purchase
 
 Download the offline HTML file from this branch using **Download raw file**. Open the saved file in Chrome, switch off networking and select **Spot tricks**. The ₹600 bag costs ₹690 with a preselected rain cover. Remove it, check the new total and submit the practice order. No money changes hands.
