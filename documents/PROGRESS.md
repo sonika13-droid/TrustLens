@@ -128,3 +128,5 @@ Phase 6 README. Captured three real screens offline in Chrome. New evidence-link
 Phase 6 research draft. New title and evidence check failed on the old paper. Recompiled and visually inspected five pages. Reproduced both tables locally. Suite 136 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77. Review II covers engineering, validation, implementation, ethics, presentation, documentation and societal aims. Confirm authors and contributions, guide approval, similarity, language, device and independent human checks. Await approval before Phase 7.
 
 Phase 7 branched from 25c125e. Verified missing deployment exclusion before adding it. The branch guard passed before push. No recruitment or collection.
+
+Phase 7 participant and consent materials plus protocol in documents/research/study. Missing-handout test failed first, then passed against app controls. Closed-box return is proposed only. Guide approval, accessible formats, contacts and disposal schedule pending.
