@@ -160,3 +160,5 @@ Primary check handles verified Hindi and Kannada OCR and pasted text. Retry fail
 Language switching preserves the current draft, reviewed state and warnings in memory. 150 tests passed. Regression set precision 1.00 and recall 0.63 on 30 examples.
 
 Chrome passed toolbar startup sizing, narrow language tabs and non-overlapping warning placement. Actual toolbar and device checks remain manual.
+
+Android 1.1 test APK rebuilt locally. Verified v2 and v3 signatures, no declared permissions, both embedded assets match. All 150 unit tests and 10 Chrome suites passed. Android sharing simulated in Chrome with mocked speech. Device launch, screenshots, file picker, voice installation, actual speech and TalkBack remain pending. Other apps control their own capture policies.

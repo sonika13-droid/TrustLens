@@ -147,11 +147,18 @@ Choose Settings and the site mode to override Automatic. Never stops automatic s
 
 The installed web app opens the checker. On the website choose Check text or image. Paste English text or choose **Screenshot language** before selecting a cropped PNG, JPEG or WebP. Remove private details first. Compare the editable text against the image, including amounts and dates. For Hindi or Kannada text, correct errors, confirm any screenshot text and choose the experimental button. It covers selected recurring payment, processing fee and cancellation phrases. See the [scope and audit](research/PHASE-4.md). For English, correct any OCR errors, tick the comparison box, select Analyse text and check the action. View details contains all supporting excerpts. The suggested next step cannot establish that a product is safe.
 
-### Optional Android share receiver
+If Windows PowerShell blocks npm.ps1, use `npm.cmd test` and `npm.cmd run eval`. There is no need to change execution policy.
+
+### Android checker and share receiver
 
 From the repository root on Windows, run node tools/offline.js and then ./android/build.ps1 in PowerShell with Android SDK platform 35, build tools 36.0.0 and the Android Studio JDK installed. Override -Sdk and -Jdk if needed. This creates TrustLens-share.apk locally with a temporary test signing identity. A fresh signature is generated per build, so it is unsuitable for production updates. The APK and signing key stay outside Git.
 
-Use a dedicated test device with current Android System WebView. The app is a share destination only. With a test build installed, select fictional English text or one screenshot in another app, then Share → TrustLens. Text is editable and automatic screenshot input defaults to English. Use the web checker for Hindi or Kannada screenshots. Use the web app for regular upload and paste. The local receiver supports up to 50,000 characters or one PNG, JPEG or WebP up to 8 MiB. No Android internet or broad storage permission is requested.
+Use a dedicated test device with current Android System WebView. If Android rejects a signature change, uninstall only the old TrustLens test build before installing the new APK. This removes its local app data.
+
+1. Launch TrustLens from the app drawer. Paste fictional text or select Screenshot language and choose a cropped PNG, JPEG or WebP up to 8 MiB. Alternatively use Share → TrustLens for one image or up to 50,000 characters. Shared images start in English. If reading fails, change Screenshot language to retry. For a partial read, select the correct language and choose the file again.
+2. Compare every amount and date with the original, edit mistakes and tick the confirmation. Tap Analyse text. The warning and Read aloud appear inside TrustLens. Full analysis covers English. Hindi and Kannada check selected recurring payment, fee and cancellation phrases only. Native review pending.
+3. Set the interface language for the explanation. Open Aa · Accessibility → Install offline voices in the APK. Choose the matching language if the Android speech engine offers it. The system may need connectivity for installation. Return and check the voice list. Test Read aloud and Stop in airplane mode. Browser users can follow the operating system instructions under Accessibility.
+4. Screenshots are enabled inside TrustLens. Use fictional material only. If another app blocks capture, use permitted text sharing or type a fictional example. TrustLens does not monitor or draw over other Android apps. No Android internet or broad storage permission is requested.
 
 Pending device checks include share-sheet discovery, text and PNG/JPEG/WebP forwarding in airplane mode, missing URI access, oversized input, cropped or mixed-language OCR, TalkBack, low-memory startup and actual time to a decision. A desktop browser test of the input bridge alone cannot certify Android behavior.
 

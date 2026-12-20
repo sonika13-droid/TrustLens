@@ -9,7 +9,11 @@ const {pathToFileURL}=require('node:url'),fs=require('fs'),path=require('path');
   await p.setOfflineMode(true);
   await p.goto(pathToFileURL(path.resolve(__dirname,'../documents/research/TrustLens-offline.html')).href+'#check');
   const script=fs.readFileSync(path.resolve(__dirname,'../android/receive.js'),'utf8');
+  // Android supplies this prompt handler. Keep speech mocked in desktop Chrome.
+  await p.evaluate(()=>{window.prompt=op=>op==='trustlens.voices'?'[]':'';});
   await p.evaluate(script);
+  await p.waitForSelector('#settings button[type=button]',{timeout:5000});
+  assert.match(await p.$eval('#local-voices',el=>el.previousElementSibling.textContent),/Install offline voices/);
   await p.evaluate(()=>receiveShare('text/plain','As a member, you are charged once a month on the date you signed up.'));
   assert.match(await p.$eval('textarea',e=>e.value),/charged once/);
   assert.equal(await p.$eval('.results',e=>e.textContent),'');
@@ -22,6 +26,7 @@ const {pathToFileURL}=require('node:url'),fs=require('fs'),path=require('path');
   await analyse.click();
   await p.waitForSelector('.finding',{timeout:5000});
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=320));
+  await p.waitForFunction(()=>{const r=document.querySelector('.result-listen').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;},{timeout:5000});
   await p.evaluate(()=>{
     const c=document.createElement('canvas');c.width=1024;c.height=120;
     const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);

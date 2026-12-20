@@ -1,4 +1,19 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+test('launcher, screenshot selection and offline Android speech are wired',()=>{
+ const manifest=read('AndroidManifest.xml'),src=read('ShareActivity.java');
+ for(const key of ['android.intent.category.LAUNCHER','android.intent.action.TTS_SERVICE'])assert.ok(manifest.includes(key),key);
+ for(const key of ['onShowFileChooser','ACTION_OPEN_DOCUMENT','isNetworkConnectionRequired','KEY_FEATURE_NOT_INSTALLED','ACTION_INSTALL_TTS_DATA','onJsPrompt','shutdown()'])assert.ok(src.includes(key),key);
+ assert.doesNotMatch(src,/FLAG_SECURE/);
+});
+test('Android speech resolves only the active request',()=>{
+ const w=new(require('jsdom').JSDOM)('',{runScripts:'outside-only'}).window;
+ const ids=[];w.prompt=(k,p)=>{if(k==='trustlens.speak')ids.push(JSON.parse(p).id);return 'ok';};
+ w.eval(read('receive.js'));let done=0;
+ const u={voice:{name:'en-IN'},text:'Hello',rate:1,onend:()=>done++};
+ w.TrustLensNative.speak(u);w.TrustLensNative.cancel();w.TrustLensNative.speak(u);
+ w.TrustLensNative.finish(ids[0],true);assert.equal(done,0);
+ w.TrustLensNative.finish(ids[1],true);assert.equal(done,1);w.close();
+});
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..','android',f),'utf8');
 test('Android share receiver is local and rejects arbitrary file sources',()=>{
  const manifest=read('AndroidManifest.xml'),src=read('ShareActivity.java');
