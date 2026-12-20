@@ -122,3 +122,5 @@ Phase 5 browser follow-up. Share test intermittently missed the warning while sc
 Phase 5 handoff. See [Evidence demonstration](research/PHASE-5.md). Ten Chrome suites passed during Phase 5. Awaiting participant evaluation, independent data, fluent review and physical device checks. No merge or deployment. Await Phase 6 approval.
 
 Phase 6 begins at 5072f9a. Branch deployment excluded. Baseline 134 tests passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77.
+
+Phase 6 README. Captured three real screens offline in Chrome. New evidence-link test failed before documentation and passed afterward. Suite 135 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77.
