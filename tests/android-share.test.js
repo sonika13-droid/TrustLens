@@ -1,4 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+test('Android system bars and keyboard reserve space outside the scrolling WebView',()=>{
+ const src=read('ShareActivity.java');
+ assert.match(src,/FrameLayout/);
+ assert.doesNotMatch(src,/view\.setOnApplyWindowInsetsListener/);
+ assert.match(src,/Type\.ime\(\)/);
+});
 test('launcher, screenshot selection and offline Android speech are wired',()=>{
  const manifest=read('AndroidManifest.xml'),src=read('ShareActivity.java');
  for(const key of ['android.intent.category.LAUNCHER','android.intent.action.TTS_SERVICE'])assert.ok(manifest.includes(key),key);

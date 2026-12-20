@@ -10,6 +10,7 @@ import android.speech.tts.*;
 import org.json.JSONArray;
 import android.webkit.*;
 import android.widget.Toast;
+import android.widget.FrameLayout;
 import java.io.*;
 import org.json.JSONObject;
 
@@ -88,12 +89,15 @@ public final class ShareActivity extends Activity {
         view=new WebView(this);
         view.setSaveEnabled(false);
         view.setImportantForAutofill(WebView.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-        if(android.os.Build.VERSION.SDK_INT>=35)view.setOnApplyWindowInsetsListener((v,insets)->{
+        // WebView scrolls content under its own padding. Reserve the insets on its parent.
+        FrameLayout frame=new FrameLayout(this);
+        frame.addView(view);
+        if(android.os.Build.VERSION.SDK_INT>=35)frame.setOnApplyWindowInsetsListener((v,insets)->{
             android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
             v.setPadding(bars.left,bars.top,bars.right,bars.bottom);
             return WindowInsets.CONSUMED;
         });
-        setContentView(view);
+        setContentView(frame);
         WebSettings settings=view.getSettings();
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
