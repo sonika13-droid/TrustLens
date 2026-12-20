@@ -1,4 +1,17 @@
 const test=require('node:test');
+test('partial screenshots never announce a clean result and fresh text resets that state',async t=>{
+ const {w,$}=await page(t,'check');
+ const photo=$('#photo'),run=$('.summary-only button.btn');
+ const prose='Your order is ready for collection at the store.';
+ Object.defineProperty(photo,'files',{value:[new w.File(['abc'],'demo.png',{type:'image/png'})]});
+ w.TrustLensOCR.read=async(f,p,lang,skip)=>{skip();return prose;};
+ await photo.onchange(); $('#verify-ocr').click();run.click();
+ assert.doesNotMatch($('.results').textContent,/No warning found/i);
+ assert.match($('.results h2').textContent,/incomplete/i);
+ $('.summary-only .row button:last-child').click();
+ $('textarea').value=prose;$('textarea').dispatchEvent(new w.Event('input'));run.click();
+ assert.match($('.results h2').textContent,/No warning found/i);
+});
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {JSDOM}=require('jsdom');

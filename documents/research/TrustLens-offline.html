@@ -2368,7 +2368,7 @@ if(typeof module!=='undefined')module.exports=Regional;
       checklist());
   }
 
-  function renderResult(r, into, text) {
+  function renderResult(r, into, text, incomplete) {
     into.textContent = '';
     const ml=window.TrustLensML?.predict(text);
     const top=r.findings[0];
@@ -2377,7 +2377,8 @@ if(typeof module!=='undefined')module.exports=Regional;
       'ನೀವು ನೀಡಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.');
     const action=top?I18n.action(lang,top.category,top.tip):I18n.t(lang,'checkOwn');
     into.append(h('header',{class:'answer'},
-      h('h2',{},top?I18n.t(lang,'hasWarnings'):ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
+      h('h2',{},top?I18n.t(lang,'hasWarnings'):incomplete?tr('Screenshot incomplete','स्क्रीनशॉट अधूरा है','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಪೂರ್ಣವಾಗಿದೆ'):
+        ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
       h('p',{},scope),h('strong',{class:'next-step'},action)));
     const more=h('details',{class:'evidence'},h('summary',{},I18n.t(lang,'viewDetails')));
     const seen=new Set();
@@ -2436,7 +2437,7 @@ if(typeof module!=='undefined')module.exports=Regional;
     const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});
-    let pending=false, ticket=0, screenshot=false, sourceLanguage='eng';
+    let pending=false, ticket=0, screenshot=false, partialRead=false, sourceLanguage='eng';
     const verify=h('input',{type:'checkbox',id:'verify-ocr','aria-describedby':'ocr-status'});
     const review=h('label',{class:'ocr-review',hidden:true},verify,tr(
       'I compared the text with the image, including amounts, decimal points and dates.',
@@ -2492,6 +2493,7 @@ if(typeof module!=='undefined')module.exports=Regional;
         const label=status.textContent;
         const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code,()=>{incomplete=true;});
         if(ticket!==task || !photo.isConnected)return;
+        partialRead=incomplete;
         ta.value=text;
         review.hidden=false;
         const notice=incomplete?uncertain()+' ':'';
@@ -2534,7 +2536,7 @@ if(typeof module!=='undefined')module.exports=Regional;
         return invalid();
       }
       const result=Policy.analyze(text);
-      renderResult(result,out,text);
+      renderResult(result,out,text,screenshot && partialRead);
       out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
       if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
