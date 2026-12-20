@@ -176,7 +176,7 @@
     };
     const hits=Regional.check(text);
     out.replaceChildren(h('h2',{},tr('Experimental Hindi and Kannada check','प्रयोगात्मक हिन्दी और कन्नड़ जाँच','ಪ್ರಾಯೋಗಿಕ ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡ ಪರಿಶೀಲನೆ')),
-      h('p',{},tr('Only selected recurring payment, processing fee and cancellation phrases were checked. Native review pending. Other text may be missed.',
+      h('p',{},tr('Full analysis is English only. Only selected recurring payment, processing fee and cancellation phrases were checked. Native review pending. Other text may be missed.',
         'केवल बार-बार भुगतान, प्रोसेसिंग शुल्क और रद्द करने के कुछ वाक्य जाँचे गए। मातृभाषी समीक्षा बाकी है। अन्य बातें छूट सकती हैं।',
         'ಮರುಕಳಿಸುವ ಪಾವತಿ, ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಮತ್ತು ರದ್ದತಿಯ ಕೆಲವು ಪದಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ. ಇತರ ವಿಷಯಗಳು ತಪ್ಪಿಹೋಗಬಹುದು.')));
     if(!hits.length)out.append(h('p',{class:'next-step'},tr(
@@ -212,7 +212,8 @@
       'ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ. ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ. ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆಗೆ ಮೊದಲು ಪಠ್ಯ ಹೋಲಿಸಿ.');
     const languageControl=h('label',{for:'ocr-language'},tr('Screenshot language','स्क्रीनशॉट की भाषा','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಭಾಷೆ'),picker);
     languageControl.hidden=document.documentElement.dataset.indicOcr!=='true'&&!(window.TrustLensOCRAssets?.hin&&window.TrustLensOCRAssets?.kan);
-    picker.onchange=()=>{if(!pending&&!ta.value)status.textContent=picker.value==='eng'?'':reviewOnly();};
+    let retryFile;
+    picker.onchange=()=>{if(!pending&&retryFile&&!ta.value)return readImage(retryFile);};
     const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function resetError(){
       ta.removeAttribute('aria-invalid');
@@ -233,11 +234,13 @@
     function clear(){
       resetError();
       review.hidden=true;verify.checked=false;
-      ticket++;screenshot=false;busy(false);ta.removeAttribute('lang');photo.value='';ta.value='';
+      retryFile=null;ticket++;screenshot=false;busy(false);ta.removeAttribute('lang');photo.value='';ta.value='';
       out.replaceChildren();status.textContent='';
     }
-    photo.onchange=async()=>{
-      const file=photo.files[0];if(!file)return;
+    photo.onchange=()=>readImage(photo.files[0]);
+    async function readImage(file){
+      if(!file)return;
+      retryFile=null;
       resetError();
       const task=++ticket;
       review.hidden=true;verify.checked=false;
@@ -260,7 +263,7 @@
           'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch{
-        if(ticket===task){screenshot=false;ta.removeAttribute('lang');}
+        if(ticket===task){retryFile=file;screenshot=false;ta.removeAttribute('lang');}
         if(ticket===task)status.textContent=(code==='eng'?unsupported()+' ':'')+tr('Could not read screenshot. Try a sharper crop or type the wording below.',
           'स्क्रीनशॉट पढ़ा नहीं जा सका। अधिक साफ़ क्रॉप आज़माएँ या नीचे शब्द टाइप करें।',
           'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟವಾದ ಕ್ರಾಪ್ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಪದಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ.');
@@ -269,14 +272,23 @@
       }
     };
     ta.oninput=()=>{
-      resetError();out.replaceChildren();verify.checked=false;offerRegional();
+      retryFile=null;resetError();out.replaceChildren();verify.checked=false;offerRegional();
       if(!pending&&!ta.value){screenshot=false;review.hidden=true;ta.removeAttribute('lang');status.textContent='';}
       else if(!pending&&!screenshot)status.textContent='';
     };
+    function showResult(){
+      if(screenshot)status.textContent=partialRead?uncertain():'';
+      const controls=h('div',{class:'row no-speech'},
+        h('button',{class:'btn result-listen',onclick:()=>document.getElementById('listen').click()},I18n.t(lang,'listen')),
+        h('button',{class:'btn ghost result-stop',hidden:true,onclick:()=>document.getElementById('stop').click()},I18n.t(lang,'stop')),
+        h('span',{class:'result-status'}));
+      out.prepend(controls);
+      out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
+    }
     const run=(experimental=false)=>{
       if(pending)return;
       resetError();
-      if(!experimental&&screenshot&&sourceLanguage!=='eng'){out.textContent=reviewOnly();return;}
+      if(!experimental&&screenshot&&sourceLanguage!=='eng'&&!verify.checked){out.textContent=reviewOnly();verify.focus();return;}
       if(screenshot&&!verify.checked){
         out.textContent=tr('Check the text against the image and tick the box before analysis.',
           'जाँच से पहले टेक्स्ट का चित्र से मिलान करके बॉक्स चुनें।',
@@ -285,9 +297,9 @@
       }
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
-      if(experimental){
+      if(experimental||(screenshot&&sourceLanguage!=='eng')||/[\p{Script=Devanagari}\p{Script=Kannada}]/u.test(text)){
         regionalResult(text,out);
-        out.focus();return;
+        showResult();return;
       }
       if(!I18n.readableEnglish(text)){
         out.textContent=tr('Could not verify readable English. Full analysis is English only.','पठनीय अंग्रेज़ी की पुष्टि नहीं हुई। पूरी जाँच केवल अंग्रेज़ी में है।','ಓದಬಹುದಾದ ಇಂಗ್ಲಿಷ್ ಖಚಿತವಾಗಿಲ್ಲ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
@@ -295,7 +307,7 @@
       }
       const result=Policy.analyze(text);
       renderResult(result,out,text,screenshot && partialRead);
-      out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
+      showResult();
       if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
     const analyse=h('button',{class:'btn',onclick:()=>run()},I18n.t(lang,'analyse'));

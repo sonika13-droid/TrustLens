@@ -154,3 +154,5 @@ Audit Phase 7. Worksheet formerly relied on a manually entered status. Added an 
 Release merge through audit 2000c5e. User approved merge and production redeployment. Separate model review found no blockers. Pre-merge rerun passed 145 tests, 0 failed. Frozen category micro P 1.00 R 0.63 F1 0.77. ZIPs and test APK are local only. Human validation, native review and physical Android checks remain pending.
 
 Added the [printable study kit](Study-Kit/README.md) for release d64a85a. Verified all four print subsets against the fieldbook and checked that the workbook input areas are empty. Keep completed copies outside Git and cloud sync. Guide approval and data collection remain pending.
+
+Primary check handles verified Hindi and Kannada OCR and pasted text. Retry failed reads by switching language. Web tests passed. Android integration tests pending.

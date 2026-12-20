@@ -1,4 +1,33 @@
 const test=require('node:test');
+test('primary check shows verified Hindi, pasted Kannada and local native speech beside the result',async t=>{
+ const {w,$}=await page(t,'check');
+ const photo=$('#photo'),run=$('.summary-only button.btn');
+ w.TrustLensOCR.read=async()=> 'आपके खाते से हर महीने\n249 रुपये काटे जाएंगे।';
+ $('#ocr-language').value='hin';
+ Object.defineProperty(photo,'files',{value:[new w.File(['a'],'h.png',{type:'image/png'})]});
+ await photo.onchange();run.click();assert.ok(!$('.finding'));
+ $('#verify-ocr').click();run.click();
+ assert.match($('.results').textContent,/Recurring payment/);
+ assert.doesNotMatch($('#ocr-status').textContent,/No warning check/);
+ assert.equal(w.document.activeElement,$('#check-result'));
+ $('.summary-only .row button:last-child').click();
+ $('textarea').value='ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ.';
+ $('textarea').dispatchEvent(new w.Event('input'));run.click();
+ assert.equal($('.finding blockquote').lang,'kn');
+ let spoken='';
+ w.TrustLensNative={cancel(){},getVoices:()=>[{lang:'en-IN',localService:true}],speak:u=>{spoken+=u.text;u.onend();}};
+ $('.result-listen').click();assert.match(spoken,/charged again/);assert.doesNotMatch(spoken,/ಪ್ರತಿ/);
+ w.TrustLensNative.getVoices=()=>[];$('.result-listen').click();
+ assert.match($('.result-status').textContent,/No on-device/);
+});
+test('Android image can be retried with a different language after failure',async t=>{
+ const {w,$}=await page(t,'check');
+ const photo=$('#photo'),calls=[];
+ w.TrustLensOCR.read=async(f,p,lang)=>{calls.push(lang);throw Error();};
+ Object.defineProperty(photo,'files',{value:[new w.File(['a'],'h.png',{type:'image/png'})]});
+ await photo.onchange();$('#ocr-language').value='kan';await $('#ocr-language').onchange();
+ assert.deepEqual(calls,['eng','kan']);
+});
 test('literacy reader uses the question language and separates answer choices',async t=>{
  const {w,$}=await page(t,'literacy');
  $('#lang').value='kn';$('#lang').dispatchEvent(new w.Event('change'));
