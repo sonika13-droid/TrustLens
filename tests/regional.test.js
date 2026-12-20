@@ -1,5 +1,11 @@
 // Authored development probes only. Native review pending.
 const test=require('node:test'),assert=require('node:assert/strict');
+test('zero interest does not suppress a separate nonzero processing fee',()=>{
+ for (const text of ['0% ब्याज पर प्रोसेसिंग शुल्क ₹500 देना होगा।','೦% ಬಡ್ಡಿ ಸಾಲಕ್ಕೆ ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ₹೫೦೦ ಪಾವತಿಸಬೇಕು.'])
+   assert.equal(check(text)[0]?.topic,'fee',text);
+ for (const text of ['₹500 ऋण पर प्रोसेसिंग शुल्क ₹0 देना होगा।','ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ₹೦ ಪಾವತಿಸಬೇಕು.'])
+   assert.deepEqual(check(text),[],text);
+});
 const {check}=require('../web/regional');
 const probes=[
  ['hi','renewal','आपके खाते से हर महीने 249 रुपये काटे जाएंगे।'],

@@ -32,7 +32,11 @@ const Regional=(()=>{
         if(rule.negative.test(s))continue;
         for(const topic of ['renewal','fee','cancel']){
           if(hits.has(topic)||!rule[topic].every(r=>r.test(s)))continue;
-          if(topic==='fee'&&/(?:^|[^\p{Nd}.])[0०೦]+(?:\.[0०೦]+)?(?![\p{Nd}.])/u.test(s))continue;
+          if(topic==='fee'){
+            // An interest rate can be zero while the processing fee is payable.
+            const feeText=s.replace(/\p{Nd}+(?:\.\p{Nd}+)?\s*%\s*(?:ब्याज|ಬಡ್ಡಿ)/gu,'');
+            if(/(?:^|[^\p{Nd}.])[0०೦]+(?:\.[0०೦]+)?(?![\p{Nd}.])/u.test(feeText))continue;
+          }
           hits.set(topic,{lang,topic,evidence});
         }
       }

@@ -136,3 +136,5 @@ Phase 7 kit at [study guide](research/study/README.md). Empty-template check fai
 Seven-phase audit based on 4af7582. Deployment exclusion failed before configuration and passed before push.
 
 Audit Phase 1. Reproduced misleading clean heading after skipped OCR lines. Two focused tests pass after correction and offline regeneration. Hindi and Kannada wording pending native review.
+
+Audit Phase 4. A zero interest rate masked a payable fee. New fictional probes failed first and all five regional tests now pass. These are development checks pending native review.
