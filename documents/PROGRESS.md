@@ -214,3 +214,5 @@ Inclusion rerun. A mobile-width overflow in the voice selector reproduced at 320
 Extension integration. Added local card and popup narration, source/topic filtering, grouped findings, scoped cookie excerpts and public shop description extraction. Two privacy regressions reproduced and fixed. Hidden decline wording stays in visual evidence, and mobile details omit the linked-fetch action. All 205 Node tests passed. Locked policy micro P 1.00 R 0.63 F1 0.77. No frozen fixture edits.
 
 Phase 1 handoff. See [integration guide](guides/PHASE-1-INTEGRATION.md) for decisions, test commands and limitations. All eleven Chrome suites passed across the initial run and focused reruns. Verified final standalone build and cache digest. Local test APK matched HTML and receiver sources, v2/v3 verified. No ADB device. No release, deployment or merge.
+
+Phase 2 on feature/phase-2-regional from fb00ae9. Excluded deployment after confirming the missing guard. Preserve the two English engines, adapt the local regional checker, and evaluate without tuning on final.
