@@ -222,3 +222,5 @@ Phase 2 regional integration. Two live and two paste probes failed before wiring
 Independent scorer compared both fixed English engines on 159 previously available rows. Both matched all 83 labels on the three development sets. Final default 12/19 and Claude 19/19. At 40-column hard breaks these fell to 5/19 and 6/19. No new human labels. Keep the default unchanged.
 
 Phase 2 restored the Hindi experimental label and isolated English checker. 210 tests passed, 0 failed. Frozen policy P 1.00, R 0.63, F1 0.77.
+
+Phase 2 [regional report](research/PHASE-2-REGIONAL.md). All 11 Chrome suites passed. Offline HTML and cache digest verified. Native review and independent human labels pending.
