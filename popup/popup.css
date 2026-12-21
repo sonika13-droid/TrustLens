@@ -68,3 +68,12 @@ button.primary,.priority>summary{color:white;background:#174b80}
 #tab-page{display:flex;flex-direction:column}
 #tab-page:has(.priority) #rescan{order:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.android body{width:min(100vw,420px);max-height:none;font-size:17px;--mut:var(--fg)}
+.android :is(button,summary,select){min-height:46px;font-size:16px}
+.android .row input{width:26px;height:26px;flex:none}
+.android :is(.item p,.item q,.row small,.sub){font-size:16px}
+.android .tabs button{padding:8px 3px}
+.android .top{flex-wrap:wrap;gap:8px}
+.android #mobileScope{margin:6px 0 0;font-size:16px}
+.android .topright{max-width:100%}

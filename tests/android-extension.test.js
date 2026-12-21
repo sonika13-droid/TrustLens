@@ -78,3 +78,14 @@ test('separate prices and zero fees do not imply an extra charge',async t=>{
   const c=await load(t,'<h1>Checkout</h1><button>Pay</button><div><p>Processing fee ₹0</p><p>Order total ₹500</p></div>');
   assert.equal((await c.send('getState')).domFindings.length,0);
 });
+
+test('Android named fee and basket warnings have localized explanations and actions',async t=>{
+  const {w}=await load(t,checkout);
+  for(const lang of ['hi','kn']){
+    const script=lang==='hi'?/[\u0900-\u097f]/:/[\u0c80-\u0cff]/;
+    for(const type of ['extra_fee','basket_extra']){
+      const i=w.TrustLensI18n;
+      for(const label of [i.domTitle(lang,type,''),i.domText(lang,type,''),i.t(lang,type+'Action'),i.t(lang,'localPage')])assert.match(label,script);
+    }
+  }
+});

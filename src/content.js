@@ -134,6 +134,14 @@
       button:focus-visible{outline:3px solid #e28100;outline-offset:2px}
       @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
     `;
+    if(mobile)style.textContent+=`
+      .warning-card{font-size:16px;line-height:1.35;overscroll-behavior:contain}
+      .warning-card button{min-height:44px;min-width:44px;font-size:16px}
+      .warning-card .panel,.warning-card .panel p{font-size:16px}
+      .panel header{position:sticky;top:0;z-index:1}
+      @media(prefers-color-scheme:dark){.warning-card{background:#152337;color:white;border-color:#ffcd78}.warning-card>button{color:#122235;background:#c7e5ff}}
+      @media(forced-colors:active){button{border:2px solid ButtonText!important}}
+    `;
     const layer = h('div');
     const fabHolder = h('div');
     shadow.append(style, layer, fabHolder);
@@ -161,6 +169,7 @@
     addEventListener('scroll', schedule, { capture: true, passive: true });
     addEventListener('resize', schedule, { passive: true });
 
+    if(mobile)for(const event of ['resize','scroll'])window.visualViewport?.addEventListener(event,schedule);
     function renderBoxes() {
       const want = new Set();
       if (settings.highlights) {
@@ -197,6 +206,7 @@
     let shown='',card;
     function place(){
       if(!card||!card.isConnected)return;
+      if(mobile)return mobile.place(card,panelOpen);
       const controls=[...document.querySelectorAll('button,input,select,textarea,[role=button],[role=checkbox],label,a[href]')]
         .filter(el=>!el.matches('a')||COMMIT.test(el.textContent))
         .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<innerHeight);
@@ -231,7 +241,7 @@
       if(!settings.chip||!f)return;
       const title=f.category?catOf(f).label:domT(f);
       const why=f.category?catOf(f).plain:I18n.domText(L(),f.type,f.detail);
-      const action=f.category?I18n.action(L(),f.category,f.tip):tr(f.type==='prechecked'?'uncheck':'checkChoice');
+      const action=f.category?I18n.action(L(),f.category,f.tip):tr(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice');
       const view=h('button',{onclick:()=>{panelOpen=true;renderFab();panelEl?.querySelector('button')?.focus();}},tr('viewDetails'));
       const dismiss=h('button',{'data-dismiss':'',onclick:()=>{risks.forEach(r=>dismissed.add(key(r)));panelOpen=false;renderFab();}},tr('dismiss'));
       card=h('section',{class:'warning-card','aria-label':'TrustLens'},h('strong',{},title),h('q', {style:'display:block'},(f.matched||f.snippet||'').slice(0,100)),h('p',{},why),h('p',{},action),view,dismiss);
@@ -251,7 +261,7 @@
       for (const f of state.domFindings) {
         panel.appendChild(h('div', { class: 'item' },
           h('span', { class: 'dot', style: 'background:' + SEV_COLOR[SEV_NAME[f.severity]] }),
-          h('div', {}, h('strong', {}, domT(f)), h('q',{},f.snippet), h('p', {}, I18n.domText(L(),f.type,f.detail)), h('p',{},tr(f.type==='prechecked'?'uncheck':'checkChoice')),
+          h('div', {}, h('strong', {}, domT(f)), h('q',{},f.snippet), h('p', {}, I18n.domText(L(),f.type,f.detail)), h('p',{},tr(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')),
             h('button', { onclick: () => focusFinding(f.id) }, tr('showOnPage')))));
       }
 
@@ -304,7 +314,9 @@
       showGuard,
       render() { renderBoxes(); renderFab(); },
       focusFinding,
-      destroy() { removeEventListener('scroll', schedule, true); removeEventListener('resize', schedule); host.remove(); boxes.clear(); },
+      destroy() {
+        if(mobile)for(const event of ['resize','scroll'])window.visualViewport?.removeEventListener(event,schedule);
+        removeEventListener('scroll', schedule, true); removeEventListener('resize', schedule); host.remove(); boxes.clear(); },
     };
   }
 

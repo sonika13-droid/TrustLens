@@ -24,5 +24,56 @@ window.TrustLensAndroid = (()=>{
     }
     return rows;
   }
-  return {privateArea,visible,clause,extras};
+  // Android-only copy. Hindi and Kannada are pending native review.
+  const copy={
+    en:['Check the extra fee','Check the added item','This fee may change what you pay or receive.','An added item can increase your total.','Compare the fee with the final total.','Remove the item if you did not choose it.','Current page only. Open linked terms yourself.','Preselected option','This selection could add a cost or share data.'],
+    hi:['अतिरिक्त शुल्क जाँचें','जोड़ी गई वस्तु जाँचें','शुल्क से भुगतान या मिलने वाली राशि बदल सकती है।','जोड़ी गई वस्तु से कुल कीमत बढ़ सकती है।','शुल्क और अंतिम राशि मिलाएँ।','अगर आपने नहीं चुना तो वस्तु हटाएँ।','केवल यह पेज। लिंक की शर्तें स्वयं खोलें।','पहले से चुना विकल्प','इससे खर्च बढ़ सकता है या डेटा साझा हो सकता है।'],
+    kn:['ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಪರಿಶೀಲಿಸಿ','ಸೇರಿಸಿದ ವಸ್ತು ಪರಿಶೀಲಿಸಿ','ಶುಲ್ಕದಿಂದ ಪಾವತಿ ಅಥವಾ ಸಿಗುವ ಮೊತ್ತ ಬದಲಾಗಬಹುದು.','ಸೇರಿಸಿದ ವಸ್ತುವಿನಿಂದ ಒಟ್ಟು ಬೆಲೆ ಏರಬಹುದು.','ಶುಲ್ಕ ಮತ್ತು ಒಟ್ಟು ಮೊತ್ತ ಹೋಲಿಸಿ.','ನೀವು ಆಯ್ಕೆ ಮಾಡದ ವಸ್ತುವನ್ನು ತೆಗೆದುಹಾಕಿ.','ಈ ಪುಟ ಮಾತ್ರ. ಲಿಂಕ್‌ನ ಷರತ್ತುಗಳನ್ನು ನೀವೇ ತೆರೆಯಿರಿ.','ಮೊದಲೇ ಆಯ್ಕೆಯಾದ ಆಯ್ಕೆ','ವೆಚ್ಚ ಹೆಚ್ಚಬಹುದು ಅಥವಾ ಮಾಹಿತಿ ಹಂಚಿಕೆಯಾಗಬಹುದು.']
+  };
+  const i=window.TrustLensI18n;
+  for(const [lang,words] of Object.entries(copy)){
+    Object.assign(i.UI[lang],{extra_feeAction:words[4],basket_extraAction:words[5],localPage:words[6]});
+  }
+  for(const [method,offset] of [['domTitle',0],['domText',2]]){
+    const original=i[method];
+    i[method]=(lang,type,fallback)=>{
+      const words=copy[lang]||copy.en;
+      if(type==='prechecked')return words[offset?8:7];
+      if(type==='extra_fee'||type==='basket_extra')return words[offset+Number(type==='basket_extra')];
+      return original(lang,type,fallback);
+    };
+  }
+  function action(type){
+    return ['basket_extra','extra_fee'].includes(type)?type+'Action':type==='prechecked'?'uncheck':'checkChoice';
+  }
+  function place(card,details){
+    const v=window.visualViewport;
+    const x=v?.offsetLeft||0,y=v?.offsetTop||0,width=v?.width||innerWidth,height=v?.height||innerHeight;
+    card.style.visibility='hidden';
+    if(width<240||height<280||document.querySelector('dialog:modal'))return;
+    const w=Math.min(360,width-24);
+    card.style.width=w+'px';
+    const protectedAreas=document.querySelectorAll('nav,header,footer,[role=navigation],a[href],button,label,input,select,textarea,[tabindex],[contenteditable],summary,[role=button],[role=checkbox],[role=radio],[role=switch],iframe,video');
+    const controls=[];
+    for(const el of protectedAreas){
+      const r=el.getBoundingClientRect();
+      if(r.width&&r.height&&r.bottom>y&&r.top<y+height)controls.push(r);
+    }
+    controls.sort((a,b)=>a.top-b.top);
+    let best=0;
+    for(const left of [x+12,x+width-w-12]){
+      let top=y+12;
+      for(const r of [...controls,{left,right:left+w,top:y+height-4,bottom:y+height}]){
+        if(r.left>=left+w||r.right<=left)continue;
+        const gap=Math.floor(Math.min(height*.6,r.top-top-8));
+        if(gap>best){
+          best=gap;
+          Object.assign(card.style,{left:left+'px',top:top+'px',maxHeight:best+'px'});
+        }
+        top=Math.max(top,r.bottom+8);
+      }
+    }
+    if(best>=180 && (details||card.scrollHeight<=card.clientHeight+1))card.style.visibility='visible';
+  }
+  return {privateArea,visible,clause,extras,action,place};
 })();

@@ -3,6 +3,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const I18n = window.TrustLensI18n;
+  const mobile=window.TrustLensAndroid;
   const SEV = { 1: 'low', 2: 'medium', 3: 'high', low: 'low', medium: 'medium', high: 'high' };
   const COLOR = { high: '#dc2626', medium: '#d97706', low: '#2563eb' };
   const GRADE = { low: '#16a34a', moderate: '#d97706', high: '#dc2626', severe: '#7f1d1d' };
@@ -48,7 +49,7 @@
   function domItem(f,compact=false) {
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[SEV[f.severity]] }),
       h('div', {}, h('strong', {}, I18n.domTitle(L(), f.type, f.title)), h('b',{class:'severity'},t(SEV[f.severity])), h('p', {}, I18n.domText(L(),f.type,f.detail)),
-        f.snippet ? h('q', {}, f.snippet) : null, h('p',{class:'tipline'},t(f.type==='prechecked'?'uncheck':'checkChoice')),
+        f.snippet ? h('q', {}, f.snippet) : null, h('p',{class:'tipline'},t(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')),
         !compact ? h('button', { onclick: () => send({ type: 'tl:focus', id: f.id }) }, t('showOnPage')) : null));
   }
   function clauseItem(f, canShow) {
@@ -68,6 +69,13 @@
   function render(s) {
     lastState=s;
     clearTimeout(refreshTimer);
+    if(mobile){
+      host=s?.host||'';
+      $('host').textContent=host||t('tabPage');
+      $('siteOn').disabled=!host;
+      $('siteOn').value=settings.disabledHosts.includes(host)?'never':settings.alwaysHosts.includes(host)?'always':'auto';
+      $('mobileScope').textContent=[settings.enabled?$('siteOn').selectedOptions[0].textContent:t('disabled'),t('localPage')].join(' · ');
+    }
     const policy=s?.policy.status;
     const warnings=s?.active?[...s.domFindings,...s.policy.findings]:[];
     const status=!s?'scanFailed':!s.active?'notChecked':policy==='loading'?'checkingPage':
@@ -80,7 +88,7 @@
     const rank=f=>({low:1,medium:2,high:3}[SEV[f.severity]]||0);
     $('topWarnings').replaceChildren(...warnings.sort((a,b)=>rank(b)-rank(a)).slice(0,2)
       .map(f=>f.category?clauseItem(f,false):domItem(f,true)));
-    $('rescan').disabled=tabId==null||!settings.enabled;
+    $('rescan').disabled=tabId==null||!settings.enabled||!!mobile&&(!host||settings.disabledHosts.includes(host));
     $('readPolicy').disabled=!s||$('rescan').disabled||policy==='loading';
     $('rescan').classList.toggle('primary',!warnings.length);
     $('scanDetails').classList.toggle('priority',!!warnings.length);
@@ -105,7 +113,7 @@
     }
     if (s.policy.sources.some((x) => !x.error)) src.append(h('div', { class: 'notice' }, t('caveat')));
     fill($('polList'), s.policy.findings.map((f) => clauseItem(f, f.sourceId === 'page')),
-      s.policy.status === 'completed' ? t('noPol') : s.policy.status !== 'unchecked' ? '' : t('readPolicy'));
+      s.policy.status === 'completed' ? t('noPol') : s.policy.status !== 'unchecked' ? '' : t(mobile?'localPage':'readPolicy'));
     updateShare();
   }
   async function refresh() { render(await send({ type: 'tl:getState' })); }
@@ -185,11 +193,19 @@
   langSel.addEventListener('change', () => { saveSettings({ lang: langSel.value }); applyI18n(); render(lastState); });
 
   (async function init() {
+    if(mobile){
+      document.documentElement.classList.add('android');
+      $('optAuto').closest('label').hidden=$('optGuard').closest('label').hidden=$('readPolicy').hidden=true;
+      $('gauge').append(h('p',{id:'mobileScope'}));
+      $('siteOn').disabled=$('rescan').disabled=true;
+    }
     settings = Object.assign({}, DEFAULTS, await new Promise((r) => chrome.storage.local.get(DEFAULTS, r)));
     document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))));
     langSel.value = L();
     applyI18n();
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    let tab;
+    try { [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); }
+    catch { render(null);return; }
     tabId = tab ? tab.id : null;
     try { host = new URL(tab.url).hostname; } catch (e) { host = ''; }
     $('host').textContent = host || t('tabPage');

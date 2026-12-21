@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fictional checkout</title>
+<style>
+body{margin:0;font:18px/1.45 system-ui;color:#123348;background:#f3f8fa}
+nav,footer{background:#143c50;color:white;padding:12px}a{color:inherit}main{padding:16px}h1{font-size:24px}
+footer{position:fixed;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between}
+button{background:#aff5dd;padding:12px 20px;border:0;border-radius:10px;font:inherit}input{width:24px;height:24px;vertical-align:middle}
+</style>
+<nav>Lake Market · Practice only</nav>
+<main><h1>Checkout</h1><div id="rows"><label><input type="checkbox" checked> Add insurance ₹49</label></div>
+<p><a href="/terms">Terms and conditions</a></p><output aria-live="polite"></output></main>
+<footer><span>Fictional order</span><button id="pay">Pay</button></footer>
+<script>
+window.paid=0;
+document.querySelector('#pay').onclick=()=>document.querySelector('output').textContent='Practice tap '+(++window.paid)+'. No payment.';
+</script></html>
