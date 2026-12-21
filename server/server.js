@@ -195,6 +195,7 @@ function createApp(opts = {}) {
     if (pathname === '/') file = path.join(cfg.webDir, 'index.html');
     else if (pathname === '/shared/policy-engine.js') file = path.join(cfg.srcDir, 'policy-engine.js');
     else if (pathname === '/shared/i18n.js') file = path.join(cfg.srcDir, 'i18n.js');
+    else if (pathname === '/shared/warning-reader.js') file = path.join(cfg.srcDir, 'warning-reader.js');
     else file = path.join(cfg.webDir, path.normalize(pathname).replace(/^(\.\.[/\\])+/, ''));
     if (!file.startsWith(cfg.webDir) && !file.startsWith(cfg.srcDir)) { res.writeHead(403); return res.end(); }
     fs.readFile(file, (err, data) => {

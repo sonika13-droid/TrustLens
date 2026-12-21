@@ -22,7 +22,11 @@ public final class ShareActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         initSpeech();
-        Intent input=getIntent();
+        Intent incoming=getIntent();
+        final Intent input=Intent.ACTION_PROCESS_TEXT.equals(incoming.getAction())
+            ? new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT,incoming.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT))
+            : incoming;
         setIntent(new Intent());
         boolean share=Intent.ACTION_SEND.equals(input.getAction());
         if(!share&&!Intent.ACTION_MAIN.equals(input.getAction())){finish();return;}
@@ -121,7 +125,16 @@ public final class ShareActivity extends Activity {
             if(isDestroyed()||status!=TextToSpeech.SUCCESS)return;
             ready=true;
             speech.setOnUtteranceProgressListener(new UtteranceProgressListener(){
-                public void onStart(String id){}
+                public void onStart(String id){progress(id,-1,0);}
+                @Override public void onRangeStart(String id,int start,int end,int frame){
+                    progress(id,start,end);
+                }
+                private void progress(String id,int start,int end){
+                    runOnUiThread(()->{
+                        if(!isDestroyed()&&view!=null&&local(view.getUrl()))
+                            view.evaluateJavascript("window.TrustLensNative?.progress("+JSONObject.quote(id)+","+start+","+end+")",null);
+                    });
+                }
                 public void onDone(String id){complete(id,true);}
                 public void onError(String id){complete(id,false);}
                 private void complete(String id,boolean ok){
@@ -135,6 +148,14 @@ public final class ShareActivity extends Activity {
         }));
     }
     private String command(String op,String payload)throws Exception{
+        if("trustlens.print".equals(op)){
+            view.post(()->{
+                if(isDestroyed()||!local(view.getUrl()))return;
+                android.print.PrintManager printer=(android.print.PrintManager)getSystemService(PRINT_SERVICE);
+                if(printer!=null)printer.print("TrustLens summary",view.createPrintDocumentAdapter("TrustLens summary"),null);
+            });
+            return "ok";
+        }
         if("trustlens.install".equals(op)){
             try{startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA));}
             catch(android.content.ActivityNotFoundException e){
@@ -159,6 +180,10 @@ public final class ShareActivity extends Activity {
             }
         }
         return list?voices.toString():"";
+    }
+    @Override public void onBackPressed(){
+        if(view!=null&&view.canGoBack()){view.goBack();return;}
+        super.onBackPressed();
     }
     @Override protected void onResume(){super.onResume();refresh();}
 

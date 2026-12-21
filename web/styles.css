@@ -273,3 +273,22 @@ header.site :is(.lang,.reader,nav),#settings>*,.summary-only .row>*{max-width:10
 @media print{#ocr-review-log{display:none!important}}
 
 #ocr-threshold{width:max(24px,1.5rem);height:max(24px,1.5rem);vertical-align:middle}
+
+/* Review sections and read-along, shared with the browser extension. Translations pending native review. */
+.results .speech-tools{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--bg);padding:8px 0;margin:12px 0 4px;border-bottom:1px solid var(--line)}
+.results .speech-tools>span{display:contents}
+.results .speech-tools button{min-height:44px;font:inherit;font-weight:700;padding:8px 16px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:var(--card);cursor:pointer}
+.results .speech-tools button.lang-switch{background:var(--card);color:var(--brand)}
+.results .speech-tools select{min-height:44px;font-size:.94em}
+.results .speech-tools [role=status]{flex-basis:100%;color:var(--fg)}
+.results .speech-tools [role=status]:empty{display:none!important}
+.results .speech-tools [role=status] button{margin-top:6px}
+.results .section-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-weight:700;margin:12px 0}
+.results .section-choice select{flex:1;min-width:min(100%,14rem);min-height:44px}
+.results .sections .finding h3{margin:0 0 .3em;line-height:1.25}
+.results .sections .finding p{margin:.4em 0}
+.results .sections summary{cursor:pointer;font-weight:700;color:var(--brand);padding:.4em 0}
+.results .finding[hidden]{display:none}
+body.contrast .results .speech-tools button{background:#ffed53;color:#000;border-color:#fff}
+body.contrast .results .speech-tools button.lang-switch{background:#000;color:#ffed53}
+@media print{.results .speech-tools,.results .section-choice{display:none!important}}

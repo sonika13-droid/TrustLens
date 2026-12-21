@@ -38,6 +38,165 @@
   const patterns = () => (patternsCache ||= api('/patterns.json'));
 
   // ------------------------------------------------------------------ pages
+  const Reader = () => window.TrustLensReader;
+  // Review sections mirror the browser extension: documents, topics and cookie settings.
+  // Hindi and Kannada copy are drafts pending native review.
+  const GROUPS = [
+    ['money', /debit|cost|fee|charge|trial|renew/, ['Payments & fees', 'भुगतान और शुल्क', 'ಪಾವತಿ ಮತ್ತು ಶುಲ್ಕ']],
+    ['refunds', /refund|cancel/, ['Refunds & cancellation', 'रिफ़ंड और रद्द करना', 'ಮರುಪಾವತಿ ಮತ್ತು ರದ್ದತಿ']],
+    ['data', /data|contact|tracking|permission/, ['Data & permissions', 'डेटा और अनुमतियाँ', 'ಡೇಟಾ ಮತ್ತು ಅನುಮತಿಗಳು']],
+    ['rights', /./, ['Rights & other terms', 'अधिकार और अन्य शर्तें', 'ಹಕ್ಕುಗಳು ಮತ್ತು ಇತರ ಷರತ್ತುಗಳು']]
+  ];
+  const groupOf = (f) => GROUPS.find(([, re]) => re.test(f.category))[0];
+  // Whole-line document headings only, so a clause that mentions "privacy policy" does not split the text.
+  const DOC_HEADING = /^[ \t]*(?:\d+[.)]?[ \t]*)?((?:website[ \t]+|app[ \t]+)?(?:terms(?:[ \t]+(?:of[ \t]+(?:service|use)|(?:and|&)[ \t]+conditions))?|conditions[ \t]+of[ \t]+use|privacy(?:[ \t]+(?:policy|notice|statement))?|cookies?[ \t]+(?:policy|notice|statement)|(?:refunds?|returns?|cancellation)(?:[ \t]+(?:and|&)[ \t]+(?:refunds?|returns?|cancellation))?[ \t]+policy|loan[ \t]+agreement|key[ \t]+facts?[ \t]+statement|subscription[ \t]+terms))[ \t]*:?[ \t]*$/gim;
+  function docName(heading) {
+    const s = heading.toLowerCase();
+    if (/privacy/.test(s)) return tr('Privacy Policy', 'गोपनीयता नीति', 'ಗೌಪ್ಯತಾ ನೀತಿ');
+    if (/cookie/.test(s)) return tr('Cookie Policy', 'कुकी नीति', 'ಕುಕೀ ನೀತಿ');
+    if (/refund|return|cancel/.test(s)) return tr('Refunds & returns policy', 'रिफ़ंड और वापसी नीति', 'ಮರುಪಾವತಿ ಮತ್ತು ಹಿಂತಿರುಗಿಸುವ ನೀತಿ');
+    if (/loan|key fact/.test(s)) return tr('Loan terms', 'ऋण की शर्तें', 'ಸಾಲದ ಷರತ್ತುಗಳು');
+    if (/subscription/.test(s)) return tr('Subscription terms', 'सदस्यता की शर्तें', 'ಚಂದಾದಾರಿಕೆ ಷರತ್ತುಗಳು');
+    return tr('Terms & Conditions', 'नियम और शर्तें', 'ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು');
+  }
+  function textParts(text) {
+    const heads = [...text.matchAll(DOC_HEADING)];
+    const parts = [];
+    if (heads.length && text.slice(0, heads[0].index).trim().length > 20)
+      parts.push({ label: tr('Opening text', 'शुरुआती पाठ', 'ಆರಂಭಿಕ ಪಠ್ಯ'), start: 0, end: heads[0].index });
+    heads.forEach((m, i) => parts.push({ label: docName(m[1]), start: m.index, end: i + 1 < heads.length ? heads[i + 1].index : text.length }));
+    const seen = new Map();
+    for (const p of parts) { const n = (seen.get(p.label) || 0) + 1; seen.set(p.label, n); if (n > 1) p.label += ' · ' + n; }
+    return parts.length > 1 ? parts : [];
+  }
+  function cookieEvidence(text) {
+    return [...new Set(text.split(/\n|(?<=[.!?])\s+/).map((x) => x.trim())
+      .filter((x) => x.length > 16 && /\bcookies?\b/i.test(x)).map((x) => x.slice(0, 450)))].slice(0, 6);
+  }
+  const COOKIE_REJECT = /^(?:reject all(?: cookies)?|decline all(?: cookies)?|reject (?:optional|non-essential) cookies|(?:accept )?(?:only necessary|necessary only|essential only)(?: cookies)?)$/i;
+  const COOKIE_MANAGE = /^(?:manage|customi[sz]e|cookie settings|cookie preferences|privacy choices|preferences|more options)/i;
+  const COOKIE_OPTION = /\b(?:accept all(?: cookies)?|allow all(?: cookies)?|reject all(?: cookies)?|decline all(?: cookies)?|reject (?:optional|non-essential) cookies|(?:accept )?(?:only necessary|necessary only|essential only)(?: cookies)?|manage (?:preferences|settings|cookies|options|choices)|customi[sz]e(?: cookies| settings)?|cookie (?:settings|preferences)|privacy choices|more options)\b/gi;
+  // Pasted or photographed text only. No cookies are read and no consent is changed.
+  function cookieGuide(text) {
+    const items = cookieEvidence(text);
+    const options = [...new Map([...text.matchAll(COOKIE_OPTION)].map((m) => [m[0].toLowerCase(), m[0]])).values()].slice(0, 8);
+    const reject = options.find((t) => COOKIE_REJECT.test(t));
+    const manage = options.find((t) => COOKIE_MANAGE.test(t));
+    const copy = items.join(' ');
+    const topics = [
+      [/cart|basket/i, 'shopping cart', 'खरीदारी की टोकरी', 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್'],
+      [/login|log in|sign.in|signed in|session/i, 'login or session', 'लॉगिन या सत्र', 'ಲಾಗಿನ್ ಅಥವಾ ಸೆಷನ್'],
+      [/language|preferences/i, 'saved preferences', 'पसंद या भाषा', 'ಉಳಿಸಿದ ಆಯ್ಕೆಗಳು'],
+      [/analytics|statistics|audience measurement/i, 'usage analytics', 'इस्तेमाल के आँकड़े', 'ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳು'],
+      [/advertis|targeting|marketing/i, 'advertising', 'विज्ञापन', 'ಜಾಹೀರಾತು'],
+      [/identifier|device ID/i, 'identifiers', 'पहचान संख्या', 'ಗುರುತಿನ ಸಂಖ್ಯೆಗಳು'],
+      [/browsing|pages visited/i, 'browsing activity', 'देखे गए पेज', 'ಬ್ರೌಸಿಂಗ್ ಚಟುವಟಿಕೆ']
+    ].filter(([re]) => re.test(copy)).map(([, en, hi, kn]) => tr(en, hi, kn));
+    const kept = /\b(?:\d+\s*(?:days?|weeks?|months?|years?))\b/i.exec(copy);
+    const rows = [];
+    rows.push([tr('What this text says', 'यह पाठ क्या बताता है', 'ಈ ಪಠ್ಯ ಏನು ಹೇಳುತ್ತದೆ'),
+      !items.length ? tr('The text you checked does not mention cookies. To review a cookie banner, paste its wording or share a screenshot of it.',
+        'जाँचे गए पाठ में कुकी का ज़िक्र नहीं है। कुकी बैनर जाँचने के लिए उसका पाठ पेस्ट करें या उसका स्क्रीनशॉट साझा करें।',
+        'ಪರಿಶೀಲಿಸಿದ ಪಠ್ಯದಲ್ಲಿ ಕುಕೀ ಉಲ್ಲೇಖವಿಲ್ಲ. ಕುಕೀ ಬ್ಯಾನರ್ ಪರಿಶೀಲಿಸಲು ಅದರ ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಹಂಚಿಕೊಳ್ಳಿ.') :
+      topics.length ? tr('The notice mentions ', 'सूचना में इनका ज़िक्र है: ', 'ಸೂಚನೆಯಲ್ಲಿ ಇವುಗಳ ಉಲ್ಲೇಖವಿದೆ: ') + topics.join(', ') + '. ' +
+        (kept ? tr('It gives a storage period of ', 'संग्रह अवधि बताई गई है: ', 'ಸಂಗ್ರಹ ಅವಧಿ: ') + kept[0] + '. ' : '') +
+        tr('Check the wording below for limits or exclusions.', 'अपवादों के लिए नीचे दिया मूल पाठ देखें।', 'ಮಿತಿ ಅಥವಾ ವಿನಾಯಿತಿಗಳಿಗಾಗಿ ಕೆಳಗಿನ ಮೂಲ ಪಠ್ಯ ನೋಡಿ.') :
+        tr('The text mentions cookies but does not say what they collect.', 'पाठ में कुकी का ज़िक्र है, पर यह नहीं बताया कि वे क्या जानकारी लेती हैं।', 'ಪಠ್ಯದಲ್ಲಿ ಕುಕೀ ಉಲ್ಲೇಖವಿದೆ, ಆದರೆ ಅವು ಏನು ಸಂಗ್ರಹಿಸುತ್ತವೆ ಎಂದು ಹೇಳಿಲ್ಲ.'),
+      tr('This check cannot see stored cookies or your current consent.', 'इस जाँच से सेव की गई कुकी या आपकी मौजूदा सहमति पता नहीं चलती।', 'ಈ ಪರಿಶೀಲನೆಯಿಂದ ಉಳಿಸಿದ ಕುಕೀ ಅಥವಾ ನಿಮ್ಮ ಈಗಿನ ಒಪ್ಪಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ.')]);
+    rows.push([tr('Should I accept all?', 'क्या सभी कुकी स्वीकार करूँ?', 'ಎಲ್ಲಾ ಕುಕೀ ಒಪ್ಪಿಕೊಳ್ಳಬೇಕೇ?'),
+      tr('For more privacy, keep necessary cookies only. These can keep you signed in or remember your cart. Optional analytics and advertising cookies can link visits to an identifier.',
+        'निजता के लिए सिर्फ़ ज़रूरी कुकी रखें। ये आपका लॉगिन और कार्ट याद रख सकती हैं। आँकड़ों या विज्ञापन की कुकी आपकी अलग-अलग विज़िट को एक पहचान से जोड़ सकती हैं।',
+        'ಹೆಚ್ಚಿನ ಗೌಪ್ಯತೆಗಾಗಿ ಅಗತ್ಯ ಕುಕೀಗಳನ್ನು ಮಾತ್ರ ಇಟ್ಟುಕೊಳ್ಳಿ. ಅವು ನಿಮ್ಮ ಲಾಗಿನ್ ಮತ್ತು ಕಾರ್ಟ್ ನೆನಪಿಡಬಹುದು. ಅಂಕಿಅಂಶ ಮತ್ತು ಜಾಹೀರಾತು ಕುಕೀಗಳು ನಿಮ್ಮ ಭೇಟಿಗಳನ್ನು ಒಂದು ಗುರುತಿಗೆ ಜೋಡಿಸಬಹುದು.')]);
+    const path = reject ? tr('Choose “', 'यह विकल्प चुनें: “', 'ಈ ಆಯ್ಕೆ ಮಾಡಿ: “') + reject + '”.' :
+      manage ? tr('Open “', 'यह विकल्प खोलें: “', 'ಇದನ್ನು ತೆರೆಯಿರಿ: “') + manage + '”. ' +
+        tr('Turn off optional categories and save your choices.', 'गैरज़रूरी विकल्प बंद करके अपनी पसंद सेव करें।', 'ಐಚ್ಛಿಕ ವರ್ಗಗಳನ್ನು ಆಫ್ ಮಾಡಿ ನಿಮ್ಮ ಆಯ್ಕೆ ಉಳಿಸಿ.') :
+      tr('No reject or settings option was found in this text. Look for Cookie settings or Privacy choices on the banner or at the bottom of the page. Choose necessary only if available.',
+        'इस पाठ में अस्वीकार या सेटिंग का विकल्प नहीं मिला। बैनर पर या पेज के नीचे कुकी सेटिंग या प्राइवेसी विकल्प खोजें। उपलब्ध हो तो सिर्फ़ ज़रूरी कुकी चुनें।',
+        'ಈ ಪಠ್ಯದಲ್ಲಿ ತಿರಸ್ಕರಿಸುವ ಅಥವಾ ಸೆಟ್ಟಿಂಗ್ ಆಯ್ಕೆ ಸಿಗಲಿಲ್ಲ. ಬ್ಯಾನರ್‌ನಲ್ಲಿ ಅಥವಾ ಪುಟದ ಕೆಳಭಾಗದಲ್ಲಿ ಕುಕೀ ಸೆಟ್ಟಿಂಗ್ ಅಥವಾ ಗೌಪ್ಯತಾ ಆಯ್ಕೆ ಹುಡುಕಿ. ಲಭ್ಯವಿದ್ದರೆ ಅಗತ್ಯ ಕುಕೀ ಮಾತ್ರ ಆಯ್ಕೆಮಾಡಿ.');
+    rows.push([tr('Continue without optional cookies', 'गैरज़रूरी कुकी के बिना आगे बढ़ें', 'ಐಚ್ಛಿಕ ಕುಕೀ ಇಲ್ಲದೆ ಮುಂದುವರಿಯಿರಿ'), path,
+      tr('Some features may need cookies. If there is no choice, check your browser’s site settings or leave the site. TrustLens does not change your consent.',
+        'कुछ सुविधाओं को कुकी चाहिए हो सकती हैं। विकल्प न मिले तो ब्राउज़र की साइट सेटिंग देखें या साइट छोड़ दें। ट्रस्टलेंस आपकी सहमति नहीं बदलता।',
+        'ಕೆಲವು ಸೌಲಭ್ಯಗಳಿಗೆ ಕುಕೀ ಬೇಕಾಗಬಹುದು. ಆಯ್ಕೆ ಇಲ್ಲದಿದ್ದರೆ ಬ್ರೌಸರ್‌ನ ಸೈಟ್ ಸೆಟ್ಟಿಂಗ್ ನೋಡಿ ಅಥವಾ ಸೈಟ್ ಬಿಟ್ಟುಬಿಡಿ. TrustLens ನಿಮ್ಮ ಒಪ್ಪಿಗೆಯನ್ನು ಬದಲಿಸುವುದಿಲ್ಲ.')]);
+    const original = tr('Original wording', 'मूल पाठ', 'ಮೂಲ ಪಠ್ಯ');
+    const node = h('div', { class: 'sections', 'data-section': 'cookies' }, rows.map(([title, ...body], i) => {
+      const article = h('article', { class: 'finding' }, h('h3', {}, title), body.map((t) => h('p', {}, t)));
+      if (!i && items.length) article.append(h('details', {}, h('summary', {}, original), items.map((t) => h('blockquote', { class: 'private-source' }, t))));
+      if (i === 2 && options.length) article.append(h('p', {}, tr('Options named in the text · ', 'पाठ में दिए विकल्प · ', 'ಪಠ್ಯದಲ್ಲಿರುವ ಆಯ್ಕೆಗಳು · ') + options.join(' · ')));
+      return article;
+    }));
+    return { node, lines: rows.map((row) => row.join('. ')) };
+  }
+  function topicsOf(findings) {
+    const topics = new Map();
+    for (const f of findings) {
+      const c = I18n.category(lang, f.category, { label: f.label, plain: f.plain });
+      if (!topics.has(c.label)) topics.set(c.label, { title: c.label, why: c.plain, action: I18n.action(lang, f.category, f.tip), severity: f.severity, items: [] });
+      topics.get(c.label).items.push(f);
+    }
+    return [...topics.values()];
+  }
+  const spokenTopic = (t) => [t.title, t.why, t.action].filter(Boolean).join('. ');
+  function speechTools(lines) {
+    const tools = h('div', { class: 'speech-tools no-speech' });
+    for (const [code, name, label] of [['en', 'English', 'Read in English'], ['hi', 'हिन्दी', 'हिन्दी में पढ़ें'],['kn','ಕನ್ನಡ','ಕನ್ನಡದಲ್ಲಿ ಓದಿ']]) {
+      if (code !== lang) tools.append(h('button', { type: 'button', class: 'lang-switch', lang: code, 'aria-label': label, 'data-switch': code, onclick: () => switchLang(code) }, name));
+    }
+    tools.append(Reader() ? Reader().control(lang, lines) : h('span'));
+    return tools;
+  }
+  function switchLang(code) {
+    Reader()?.stop();
+    langSel.value = code;
+    langSel.dispatchEvent(new Event('change'));
+  }
+  // Separate review sections for one result. Mirrors the extension's source and topic selector.
+  function reviewSections(r, text, into, tools, overview, allLines, chosen) {
+    const choices = new Map(), views = new Map();
+    const parts = textParts(text);
+    parts.forEach((p, i) => { choices.set('part-' + i, p.label); views.set('part-' + i, r.findings.filter((f) => f.start >= p.start && f.start < p.end)); });
+    for (const [id, , names] of GROUPS) {
+      const items = r.findings.filter((f) => groupOf(f) === id);
+      if (items.length) { choices.set(id, tr(...names)); views.set(id, items); }
+    }
+    choices.set('cookies', tr('Cookie settings', 'कुकी सेटिंग', 'ಕುಕೀ ಸೆಟ್ಟಿಂಗ್'));
+    const option = (id) => h('option', { value: id }, choices.get(id));
+    const select = h('select', { 'aria-label': tr('Review section', 'समीक्षा का भाग', 'ಪರಿಶೀಲನೆಯ ಭಾಗ') },
+      h('option', { value: '' }, tr('All warnings', 'सभी चेतावनियाँ', 'ಎಲ್ಲಾ ಎಚ್ಚರಿಕೆಗಳು')),
+      parts.length ? h('optgroup', { label: tr('Documents', 'दस्तावेज़', 'ದಾಖಲೆಗಳು') }, parts.map((p, i) => option('part-' + i))) : null,
+      h('optgroup', { label: tr('Topics', 'विषय', 'ವಿಷಯಗಳು') }, [...choices.keys()].filter((id) => !id.startsWith('part-')).map(option)));
+    const label = h('label', { class: 'section-choice no-speech' }, tr('Review', 'भाग', 'ಭಾಗ'), select);
+    const detail = h('div', { class: 'sections' });
+    const original = tr('Original wording', 'मूल पाठ', 'ಮೂಲ ಪಠ್ಯ');
+    const show = () => {
+      Reader()?.stop();
+      const id = select.value;
+      into.dataset.section = id;
+      overview.forEach((el) => { el.hidden = !!id; });
+      detail.replaceChildren();
+      let lines = allLines;
+      if (id === 'cookies') {
+        const guide = cookieGuide(text);
+        detail.append(guide.node);
+        lines = guide.lines;
+      } else if (id) {
+        const topics = topicsOf(views.get(id));
+        if (topics.length) {
+          lines = topics.map(spokenTopic);
+          for (const t of topics) detail.append(h('article', { class: 'finding ' + t.severity }, h('h3', {}, t.title), h('p', {}, t.why), h('p', {}, h('strong', {}, t.action)),
+            h('details', {}, h('summary', {}, original), t.items.map((f) => h('blockquote', { class: 'private-source' }, f.excerpt || f.matched)))));
+        } else {
+          const none = tr('No distinct warning was found in this part. This does not guarantee safety.', 'इस भाग में कोई अलग चेतावनी नहीं मिली। यह सुरक्षा की गारंटी नहीं है।', 'ಈ ಭಾಗದಲ್ಲಿ ಪ್ರತ್ಯೇಕ ಎಚ್ಚರಿಕೆ ಸಿಗಲಿಲ್ಲ. ಇದು ಸುರಕ್ಷತೆಯ ಭರವಸೆಯಲ್ಲ.');
+          detail.append(h('article', { class: 'finding' }, h('p', {}, none)));
+          lines = [none];
+        }
+      }
+      tools.lastElementChild.replaceWith(Reader() ? Reader().control(lang, lines) : h('span'));
+    };
+    select.addEventListener('change', show);
+    if (chosen && choices.has(chosen)) { select.value = chosen; show(); }
+    return { label, detail };
+  }
+
   async function home(){
     const t=(en,hi,kn)=>lang==='hi'?hi:lang==='kn'?kn:en;
     const card=(href,num,title,desc)=>h('a',{class:'choice card',href:'#'+href},
@@ -126,10 +285,11 @@
     return wrap;
   }
 
-  function renderResult(r, into, text, incomplete) {
+  function renderResult(r, into, text, incomplete, section) {
     into.textContent = '';
-    const ml=window.TrustLensML?.predict(text);
+    delete into.dataset.section;
     const top=r.findings[0];
+    const ml= window.TrustLensML?.predict(text);
     const scope=tr('Only the English text you provided was checked. Other terms, layout and selected options were not checked.',
       'केवल दिए गए अंग्रेज़ी टेक्स्ट की जाँच हुई। अन्य शर्तें, लेआउट और चुने विकल्प नहीं जाँचे गए।',
       'ನೀವು ನೀಡಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.');
@@ -138,15 +298,24 @@
       h('h2',{},top?I18n.t(lang,'hasWarnings'):incomplete?tr('Screenshot incomplete','स्क्रीनशॉट अधूरा है','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಪೂರ್ಣವಾಗಿದೆ'):
         ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
       h('p',{},scope),h('strong',{class:'next-step'},action)));
+    const verdict=into.querySelector('.answer h2').textContent;
+    const topics=topicsOf(r.findings);
+    const allLines=topics.length?[verdict+'. '+action,...topics.map(spokenTopic)]:[verdict+'. '+scope+' '+action];
+    const tools=speechTools(allLines);
+    into.append(tools);
+    const overview=[];
     const more=h('details',{class:'evidence'},h('summary',{},I18n.t(lang,'viewDetails')));
     const seen=new Set();
     for(const f of r.findings){
       const c=I18n.category(lang,f.category,{label:f.label,plain:f.plain});
       const reason=h('article',{class:'finding '+f.severity},h('h3',{},c.label),h('p',{},c.plain),
         h('blockquote',{class:'private-source'},f.matched));
-      if(!seen.has(f.category)&&seen.size<3){into.append(reason);seen.add(f.category);}
+      if(!seen.has(f.category)&&seen.size<3){into.append(reason);overview.push(reason);seen.add(f.category);}
       more.append(h('h4',{class:'finding'},c.label),h('p',{class:'private-source'},f.excerpt),h('p',{},I18n.action(lang,f.category,f.tip)));
     }
+    const sections=reviewSections(r,text,into,tools,overview,allLines,section);
+    tools.after(sections.label);
+    into.append(sections.detail);
     more.append(h('p',{},I18n.t(lang,'caveat')));
     if(ml?.review) more.append(h('section',{class:'ml-signal'},
       h('strong',{},tr('Experimental second check · Review the wording','प्रयोगात्मक दूसरी जाँच · शब्दों की समीक्षा करें','ಪ್ರಾಯೋಗಿಕ ಎರಡನೇ ಪರಿಶೀಲನೆ · ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ')),
@@ -189,6 +358,8 @@
         h('blockquote',{class:'private-source',lang:script},evidence),
         h('p',{},why),h('strong',{class:'next-step'},action)));
     }
+    const lines=hits.length?[...new Set(hits.map(x=>x.topic))].map(t=>copy[t].join('. ')):[out.querySelector('.next-step').textContent];
+    out.children[1].after(speechTools(lines));
   }
   async function check(previous) {
     const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…') });
@@ -293,6 +464,7 @@
       ta.setAttribute('aria-busy',String(value));
     }
     function clear(){
+      Reader()?.stop();
       forget();resetError();
       review.hidden=true;verify.checked=false;
       retryFile=null;ticket++;screenshot=false;busy(false);ta.removeAttribute('lang');photo.value='';ta.value='';
@@ -339,6 +511,7 @@
       }
     };
     ta.oninput=()=>{
+      Reader()?.stop();
       retryFile=null;resetError();out.replaceChildren();verify.checked=false;offerRegional();
       if(!pending&&!ta.value){forget();screenshot=false;review.hidden=true;ta.removeAttribute('lang');status.textContent='';}
       else if(!pending&&!screenshot)status.textContent='';
@@ -352,7 +525,8 @@
       out.prepend(controls);
       out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
     }
-    const run=(experimental=false)=>{
+    const run=(experimental=false,section)=>{
+      Reader()?.stop();
       if(pending)return;
       resetError();
       if(!experimental&&screenshot&&sourceLanguage!=='eng'&&!verify.checked){out.textContent=reviewOnly();verify.focus();return;}
@@ -372,7 +546,7 @@
           const result=Policy.analyze(english);
           if(result.findings.length){
             const regionalNotes=h('section',{},...out.childNodes);
-            renderResult(result,out,english,false);
+            renderResult(result,out,english,false,section);
             out.append(regionalNotes);
           }
         }
@@ -383,7 +557,7 @@
         return invalid();
       }
       const result=Policy.analyze(text);
-      renderResult(result,out,text,screenshot && partialRead);
+      renderResult(result,out,text,screenshot && partialRead,section);
       showResult();
       if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
     };
@@ -391,6 +565,7 @@
     const regional=h('button',{id:'regional',class:'btn',hidden:true,onclick:()=>run(true)},
       tr('Try Hindi / Kannada check · Experimental','हिन्दी / कन्नड़ जाँच · प्रयोगात्मक','ಹಿಂದಿ / ಕನ್ನಡ ಪರಿಶೀಲನೆ · ಪ್ರಾಯೋಗಿಕ'));
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
+    const cookieSample = 'We use cookies to keep you signed in and remember your shopping cart. With your consent, we and our advertising partners also use cookies for audience measurement and personalised advertising. These cookies may link your visits to a device identifier and are kept for up to 13 months. Accept all · Reject all · Manage preferences';
     const form=h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
       h('h1', {}, tr('Read the fine print','बारीक शर्तें पढ़ें','ಸೂಕ್ಷ್ಮ ಷರತ್ತುಗಳನ್ನು ಓದಿ')),
       h('p',{class:'lead'},tr('Use a fictional or public example. Remove private details first. Full analysis is English only. Paste Hindi or Kannada to try three experimental checks. Native review pending.',
@@ -403,11 +578,12 @@
           'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಹಲವು ಲಿಪಿಗಳಿದ್ದರೆ ಮಿಶ್ರ ಆಯ್ಕೆಮಾಡಿ. ಕೆಲವು ಸಾಲುಗಳಿಗೆ ಕತ್ತರಿಸಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
         thresholdLabel,photo,status,cancel,log),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
       h('div', { class: 'row' }, analyse, h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
+        h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = cookieSample; run(false, 'cookies'); } }, tr('Try a cookie notice sample', 'कुकी सूचना का उदाहरण आज़माएँ', 'ಕುಕೀ ಸೂಚನೆಯ ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ')),
         regional,h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
     // Transfer only the current check across a language switch. Never persist the draft.
     form.dispose=()=>{ticket++;forget();};
     form.snapshot=()=>({original,record,text:ta.value,code:picker.value,screenshot,sourceLanguage,partialRead,
-      verified:verify.checked,checked:!!out.querySelector('.result-listen'),retryFile});
+      section:out.dataset.section,verified:verify.checked,checked:!!out.querySelector('.result-listen'),retryFile});
     if(previous){
       if(previous.record)inspect(previous.original,previous.record);
       ta.value=previous.text;
@@ -419,7 +595,7 @@
         ta.lang={eng:'en',hin:'hi',kan:'kn',mixed:'und'}[sourceLanguage];
         status.textContent=(partialRead?uncertain()+' ':'')+reviewOnly();
       }
-      if(previous.checked)run();
+      if(previous.checked)run(false,previous.section);
     }
     return form;
   }
@@ -845,12 +1021,14 @@
   const traps=()=>window.TrustLensSimulators(h,lang,checklist,'traps');
   const routes = { home, money, traps, literacy, practice, research, registry, check, learn, about };
   async function render(previous) {
+    Reader()?.stop();
     langSel.disabled=false;
     const id = (location.hash || '#home').slice(1);
     const route = routes[id] ? id : 'home';
     document.documentElement.lang = lang;
     window.TrustLensAccess?.applyLang?.(lang);
     document.querySelectorAll('nav a').forEach((a) => { a.textContent = w(a.dataset.route); a.classList.toggle('on', a.dataset.route === route); a.toggleAttribute('aria-current', a.dataset.route === route); });
+    Reader()?.stop();
     main.querySelector('.summary-only')?.dispose?.();
     main.textContent = '';
     const page = await routes[route](previous);

@@ -62,6 +62,7 @@
   }
   function stop(){
     session++;
+    window.TrustLensReader?.stop();
     speech()?.cancel();
     $('stop').hidden=true;
     announce('');

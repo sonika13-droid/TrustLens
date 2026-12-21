@@ -1,4 +1,5 @@
 (()=>{
+  window.print=()=>window.prompt('trustlens.print','');
   let serial=0,active;
   window.TrustLensNative={
     getVoices(){
@@ -10,6 +11,12 @@
       active={id,u};
       const request=JSON.stringify({id,name:u.voice.name,text:u.text,rate:u.rate});
       if(window.prompt('trustlens.speak',request)!=='ok')this.finish(id,false);
+    },
+    openSettings(){window.prompt('trustlens.install','');},
+    progress(id,start,end){
+      if(active?.id!==id)return;
+      if(start<0)active.u.onstart?.();
+      else active.u.onboundary?.({name:'word',charIndex:start,charLength:end-start});
     },
     finish(id,ok){
       if(active?.id!==id)return;

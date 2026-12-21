@@ -206,3 +206,5 @@ Real offline Chrome models on 12 held-out fictional screenshots reduced characte
 Reapplied ce8701f on integration. Five adaptive checks failed before import. All nine reader and metric checks passed after import.
 
 Supplied policy candidate isolated in tests/candidates. Run node tests/eval.js fixtures/labelled-final.json --claude. Reproduced 19/19 on previously inspected labels. Original engine remains the default to preserve the paper and existing tests. No unseen accuracy claim. Imported plain-language probes passed against the candidate.
+
+Web and Android reader integration. Added document and topic review, cookie sample, on-device speech controls, native word events, print, selected-text sharing, launcher icons and Back. Retained the existing local prompt bridge, screenshot support, adaptive OCR and warning scope. Restored the English-only scope after a failing access test. Built a separate local test APK, verified v2/v3 signatures and no declared permissions. No device was attached.
