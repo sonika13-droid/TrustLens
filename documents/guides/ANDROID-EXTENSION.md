@@ -15,7 +15,7 @@ Instead of maintaining a separate browser or duplicating the detection engines, 
   - `src/i18n.js` — English, Hindi (`hi`), and Kannada (`kn`) translations (Hindi/Kannada pending native review)
 - **Shared with Android-aware adaptation:**
   - `src/dom-analyzer.js` — dark-pattern DOM heuristics (`prechecked`, `urgency`, `scarcity`, `countdown`, `fake_timer`, `confirmshaming`, `hidden_optout`, `lopsided_choice`, `bundled_consent`, `fine_print`, `auto_debit`, `trial_trap`, `permission_request`)
-  - `src/content.js` — closed Shadow DOM warning card, SPA/DOM mutation observer, per-site mode (`auto` / `never`), manual rescan
+  - `src/content.js` — closed Shadow DOM warning card, SPA/DOM mutation observer, per-site mode (`auto` / `always` / `never`), manual rescan
   - `popup/popup.html`, `popup/popup.css`, `popup/popup.js` — mobile viewport (`width=device-width,initial-scale=1`), ≥44px touch targets, page-only controls
 - **Android-only adapter (`src/android.js`):**
   - Detects explicit positive-amount `extra_fee` (e.g., processing/convenience/platform/handling fees) and `basket_extra` ("automatically added to your basket/cart/order") on visible non-editable nodes while ignoring zero fees, negated wording, and separate order totals.
@@ -26,27 +26,29 @@ Instead of maintaining a separate browser or duplicating the detection engines, 
 
 ## 2. Desktop vs. Android Compatibility Matrix
 
-| API / Capability | Desktop Chrome / Edge | Edge Canary (Android) | Android Build (`tools/extension-build.js`) |
-|---|---|---|---|
-| **Manifest Version** | MV3 | MV3 (experimental flags + Developer options) | `manifest_version: 3` |
-| **Content Scripts (`document_idle`, `all_frames: false`)** | Supported | Supported | Enabled (`http://*/*`, `https://*/*`) |
-| **Action Popup (`popup/popup.html`)** | Supported | Supported | Enabled with mobile viewport & ≥44px targets |
-| **`chrome.storage.local`** | Supported | Supported | Enabled (`permissions: ["storage"]`) |
-| **`chrome.runtime` / `chrome.tabs` messaging** | Supported | Supported | Enabled (`tl:getState`, `tl:rescan`) |
-| **Background Service Worker** | Supported | Constrained by Android OS lifecycle | **Omitted** (`delete manifest.background`) |
-| **`host_permissions` (linked policy fetch)** | Supported | Restricted / unnecessary offline-first | **Omitted** (analyzes current visible page only) |
-| **`chrome.offscreen` (PDF reader)** | Supported | Unsupported / unreliable on mobile | **Omitted** (`src/pdf/` excluded) |
-| **`incognito`** | Spanning | Mobile private-tab isolation | Set to `"not_allowed"` |
-| **`chrome.commands`** | Supported | Unsupported on touch UI | Not used |
+Microsoft lists Android API families in its [Edge API matrix](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/api-support). These entries describe platform capabilities. We have only run this extension in desktop Chrome.
+
+| Capability | Desktop Chrome | Android target and remaining check |
+|---|---|---|
+| MV3, top-level content scripts | Automatic at document idle | Confirm injection and site grants on HTTP and HTTPS in Canary |
+| Action popup | Toolbar | Android action API listed. Check actual menu, sizing and focus |
+| Local storage | Preferences | Android API listed. Verify persistence after restart |
+| Runtime and tabs | Popup messaging | Both listed. Test active-tab selection and recovery after suspension |
+| Background worker | Badge and policy fetching | Omitted. No mobile worker lifecycle dependency |
+| Host permissions | Limited same-origin policy requests | No explicit fetch grants. Static match patterns still request access to HTTP and HTTPS pages |
+| Offscreen documents | Local PDF extraction | Listed for Android but intentionally omitted along with PDF files |
+| Private browsing | Browser settings | Manifest requests exclusion. Verify on the device |
+
+The broad [content-script match warning](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions) reflects automatic page inspection. Only explicit site preferences and settings persist in extension storage. Timer state is in memory. The popup receives the current host and matched excerpts locally. Do not use sensitive pages during testing.
 
 ---
 
 ## 3. Mobile Detection Methodology & Privacy Guarantees
 
-- **On-device only:** All DOM and clause analysis runs locally in the content script; no browsing history, URLs, form inputs, or page contents are transmitted.
+- **On-device only:** All DOM and clause analysis runs locally in the content script; no page data is sent to a TrustLens server.
 - **Advisory, never blocking:** Warnings never intercept payment clicks, disable checkout buttons, or prevent dismissal. When insufficient screen space is available (e.g., narrow viewports with open modals or crowded sticky bars), the in-page card stays hidden and findings remain accessible via the toolbar popup.
 - **No false certainty:** Absence of warnings never implies a site is safe; TrustLens highlights matched evidence, plain-language consequences, and a single next step.
-- **Per-site control & private browsing:** Users can set a site to `Auto` or `Never` in the popup. Manual scans respect `Never` and storage failures (`fail closed`). Community reporting remains disabled.
+- **Per-site control & private browsing:** Users can set a site to `Auto`, `Always` or `Never` in the popup. Manual scans respect `Never` and storage failures (`fail closed`). Community reporting remains disabled.
 
 ---
 
@@ -68,17 +70,21 @@ Instead of maintaining a separate browser or duplicating the detection engines, 
 
 ### Install on Microsoft Edge Canary (Android)
 
-1. Install **Microsoft Edge Canary** on the Android test device.
-2. Open `edge://flags`, search for Android extension flags (e.g., **Android extensions v3**), set to **Enabled**, and restart Edge Canary.
-3. Open **Settings → About Microsoft Edge**, tap the **Build number** 5–7 times until **Developer options** unlocks.
-4. Copy the generated `android-*.crx` file to the device's Downloads folder.
-5. Open **Settings → Developer options → Extension install by crx** and select the `.crx` file.
-6. *(Optional debugging)* Connect via USB with ADB debugging enabled and inspect from desktop Edge at `edge://inspect`.
+1. Install the official Edge Canary app on a test device. Record its build. Use a profile without personal accounts.
+2. Copy the experimental CRX to Downloads. Compare its SHA-256 with the prerelease before transfer.
+3. In Settings → About Microsoft Edge, tap the build number five times. Look in Developer options for **Extension install by crx**. This experimental route is described in [Microsoft’s project runbook](https://github.com/microsoft/amplifier-browser-bridge/blob/main/docs/ANDROID.md). Availability varies. If missing, blocked or disabled, stop. Do not bypass browser protections.
+4. Select the file, read the access prompt, and confirm only if acceptable. Check that the extension remains enabled after restart.
+5. Serve the fictional page over HTTP. With an authorized USB test device, run the following from the project root in PowerShell. Open http://127.0.0.1:8765/mobile-checkout.html on the phone. Stop the server with Ctrl+C and remove the USB mapping with `adb reverse --remove tcp:8765` when finished.
+
+```powershell
+adb reverse tcp:8765 tcp:8765
+python -m http.server 8765 --bind 127.0.0.1 --directory demo
+```
 
 ### Uninstall & Revoke Permissions
 
 1. Open Edge Canary **Extensions** menu (or **Settings → Developer options / Extensions**), locate **TrustLens · Android experiment**, and tap **Remove / Uninstall**.
-2. To revoke site access without uninstalling, open the TrustLens popup on any site and switch the site mode to **Never** (or clear browser site/extension data in Android **Settings → Apps → Edge Canary → Storage**).
+2. **Never** stops TrustLens scans on that host. It does not revoke a browser permission. Use browser site-access controls if available, or disable or remove this extension. Do not clear all browser data.
 
 ---
 
@@ -89,9 +95,14 @@ Instead of maintaining a separate browser or duplicating the detection engines, 
 - **Desktop extension E2E (`node tests/e2e.js`):** Passed.
 - **Android touch-emulation E2E (`node tests/android-extension-e2e.js` on Chrome `159.0.8154.108`):**
   - Viewports tested: `320px`, `360px`, `390px`, `412px`, `768px` (dark and light color schemes, `isMobile: true`, `hasTouch: true`).
-  - Measured completion timings on `demo/mobile-checkout.html`: `46 ms – 116 ms` across the five viewports; warning card height `204 px – 226 px`; dismiss button target `≥ 44 px`; zero overlap with interactive controls.
+  - On the latest rerun, the page clock at warning-host discovery was 49–141 ms and at state retrieval was 54–148 ms. These single desktop observations include automation overhead and do not measure first paint or Android latency. The card was 204–226 CSS pixels tall. Dismiss met the 44-pixel target. No tested control overlap was observed.
+
   - Offline fictional state matrix (15 cases covering preselected extras, basket sneaking, extra fees, auto-debit, confirmshaming, cancellation obstruction, data sharing, permission requests, hidden opt-out, fake timer, and 5 benign controls): `missed: 0, alarms: 0, visible: 10`.
-  - Verified SPA navigation, dynamic DOM updates, modal `<dialog>` suppression, scroll-to-bottom fee detection, `hi`/`kn`/`en` switching, and zero network requests beyond `/` and `/favicon.ico`.
+  - Verified SPA navigation, dynamic DOM updates, modal `<dialog>` suppression, scroll-to-bottom fee detection, `hi`/`kn`/`en` switching, and no unexpected requests to the loopback fixture server. This test does not monitor every browser process.
+
+![Desktop Chrome at 390 CSS pixels showing a preselected insurance option with the Pay button clear](../research/screens/android-extension-emulation.png)
+
+Desktop Chrome touch emulation of a fictional checkout. CPU, memory, TalkBack and physical Android performance remain unmeasured.
 
 ---
 
@@ -111,7 +122,8 @@ Perform on a test phone using fictional checkout/lending pages only. Record devi
 
 ## 7. Future Compatibility
 
-- **Microsoft Edge Stable for Android:** Once Microsoft promotes MV3 extension support from Canary/Dev flags to Stable with public store distribution, the `android` build target can be submitted without changing the core detection architecture.
+- **Microsoft Edge Stable for Android** — After Canary validation, verify extension eligibility, distribution rules and installation separately. No stable release is promised.
+
 - **Other maintained Chromium Android browsers:** Browsers that actively maintain MV3 `content_scripts` and `chrome.storage.local` support can reuse the same `android` build target after per-browser testing. **Discontinued browsers (such as Kiwi Browser) are explicitly excluded** and must not be targeted.
 - **Firefox for Android (GeckoView):** Requires a separate compatibility target (using `browser.*` promises / `browser_specific_settings.gecko.android`, adapted `manifest.json` background/scripting configuration, and AMO signing) rather than the Chromium CRX3 pipeline.
 
@@ -121,4 +133,4 @@ Perform on a test phone using fictional checkout/lending pages only. Record devi
 
 - **Reducing screenshot OCR dependence:** On mobile, taking screenshots, switching apps, and running OCR introduces friction and transcription errors (especially on small rupee amounts or mixed scripts). Inspecting live mobile DOM text directly lets consumers see warnings in place before tapping "Pay" or "I Agree".
 - **Intended benefit vs. measured outcomes:** All current results reflect automated unit tests and desktop Chrome touch emulation on fictional pages. Real-world comprehension, usability for first-time borrowers, and physical Android performance remain **intended benefits** until verified with consented participants and real devices.
-- **Known limitations:** English-only detection rules (`hi`/`kn` UI translations await native review); no cross-origin linked policy fetching in the Android build (`host_permissions` omitted); reliance on experimental Edge Canary flags for sideloading.
+- **Known limitations:** English-only detection rules (`hi`/`kn` UI translations await native review); no cross-origin linked policy fetching in the Android build (`host_permissions` omitted); dependence on build-specific developer options for local installation.
