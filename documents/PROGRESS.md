@@ -212,3 +212,5 @@ Web and Android reader integration. Added document and topic review, cookie samp
 Inclusion rerun. A mobile-width overflow in the voice selector reproduced at 320–390 px. Allowed wrapping and bounded the picker. The original inclusion suite now reports no issues across its languages and modes including enlarged text.
 
 Extension integration. Added local card and popup narration, source/topic filtering, grouped findings, scoped cookie excerpts and public shop description extraction. Two privacy regressions reproduced and fixed. Hidden decline wording stays in visual evidence, and mobile details omit the linked-fetch action. All 205 Node tests passed. Locked policy micro P 1.00 R 0.63 F1 0.77. No frozen fixture edits.
+
+Phase 1 handoff. See [integration guide](guides/PHASE-1-INTEGRATION.md) for decisions, test commands and limitations. All eleven Chrome suites passed across the initial run and focused reruns. Verified final standalone build and cache digest. Local test APK matched HTML and receiver sources, v2/v3 verified. No ADB device. No release, deployment or merge.

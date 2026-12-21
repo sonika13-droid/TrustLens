@@ -39,7 +39,7 @@ Before submission, confirm the authors, team contributions, guide and required f
 
 ## Project records
 
-[Setup and testing](SETUP.md) · [Android Chromium extension](guides/ANDROID-EXTENSION.md) · [Progress](PROGRESS.md) · [SDG framing](guides/SDG.md) · [Privacy and ethics](guides/PRIVACY-AND-ETHICS.md)
+[Phase 1 integration guide](guides/PHASE-1-INTEGRATION.md) · [Setup and testing](SETUP.md) · [Android Chromium extension](guides/ANDROID-EXTENSION.md) · [Progress](PROGRESS.md) · [SDG framing](guides/SDG.md) · [Privacy and ethics](guides/PRIVACY-AND-ETHICS.md)
 
 ## Historical material
 
