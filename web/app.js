@@ -331,7 +331,7 @@
   function regionalResult(text,out){
     const copy=Regional.messages(lang);
     const hits=Regional.check(text);
-    out.replaceChildren(h('h2',{},tr('Experimental Hindi, Kannada and Hinglish check','प्रायोगिक हिन्दी, कन्नड़ और हिंग्लिश जाँच','ಪ್ರಾಯೋಗಿಕ ಹಿಂದಿ, ಕನ್ನಡ ಮತ್ತು ಹಿಂಗ್ಲಿಷ್ ಪರಿಶೀಲನೆ')),
+    out.replaceChildren(h('h2',{},tr('Experimental Hindi, Kannada and Hinglish check','प्रयोगात्मक हिन्दी, कन्नड़ और हिंग्लिश जाँच','ಪ್ರಾಯೋಗಿಕ ಹಿಂದಿ, ಕನ್ನಡ ಮತ್ತು ಹಿಂಗ್ಲಿಷ್ ಪರಿಶೀಲನೆ')),
       h('p',{},tr('Full analysis is English only. Only selected recurring payment, processing fee and cancellation phrases were checked. Native review pending. Other text may be missed.',
         'केवल बार-बार भुगतान, प्रोसेसिंग शुल्क और रद्द करने के कुछ वाक्य जाँचे गए। मातृभाषी समीक्षा बाकी है। अन्य बातें छूट सकती हैं।',
         'ಮರುಕಳಿಸುವ ಪಾವತಿ, ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಮತ್ತು ರದ್ದತಿಯ ಕೆಲವು ಪದಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ. ಇತರ ವಿಷಯಗಳು ತಪ್ಪಿಹೋಗಬಹುದು.')));
@@ -384,7 +384,7 @@
       ta.focus();
     }
     function offerRegional(){
-      regional.hidden=!Regional.isRegional(ta.value);
+      regional.hidden=!window.TrustLensRegional?.isRegional(ta.value);
     }
     const threshold=h('input',{id:'ocr-threshold',type:'checkbox'});
     const thresholdLabel=h('label',{for:'ocr-threshold'},threshold,' ',tr(
@@ -525,7 +525,7 @@
       }
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
-      if(experimental||(screenshot&&sourceLanguage!=='eng')||Regional.isRegional(text)){
+      if(experimental||(screenshot&&sourceLanguage!=='eng')||window.TrustLensRegional?.isRegional(text)){
         regionalResult(text,out);
         // Keep complete English sentences in a mixed message. Never join fragments across scripts.
         const english=text.split(/(?<=[.!?।])\s+|[\r\n]+/u).filter(s=>I18n.readableEnglish(s)).join('\n');
