@@ -216,3 +216,5 @@ Extension integration. Added local card and popup narration, source/topic filter
 Phase 1 handoff. See [integration guide](guides/PHASE-1-INTEGRATION.md) for decisions, test commands and limitations. All eleven Chrome suites passed across the initial run and focused reruns. Verified final standalone build and cache digest. Local test APK matched HTML and receiver sources, v2/v3 verified. No ADB device. No release, deployment or merge.
 
 Phase 2 on feature/phase-2-regional from fb00ae9. Excluded deployment after confirming the missing guard. Preserve the two English engines, adapt the local regional checker, and evaluate without tuning on final.
+
+Phase 2 regional integration. Two live and two paste probes failed before wiring. Shared local Hindi, Kannada and Hinglish checks for fees, recurring deductions and cancellation, plus regional checkout and insurance cues. Targeted reruns passed. No new permissions. Native review pending.

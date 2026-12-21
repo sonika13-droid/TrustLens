@@ -18,7 +18,7 @@
       "audit/seven-phases": false
     }
   },
-  "buildCommand": "mkdir -p web/shared && cp src/policy-engine.js src/i18n.js src/warning-reader.js web/shared/ && node tools/cache-version.js",
+  "buildCommand": "mkdir -p web/shared && cp src/policy-engine.js src/i18n.js src/warning-reader.js src/regional.js web/shared/ && node tools/cache-version.js",
   "outputDirectory": "web",
   "rewrites": [
     {

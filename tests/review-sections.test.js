@@ -86,3 +86,12 @@ test('regional checks offer read-aloud and keep the evidence first for screen re
  assert.ok($('.results .speech-tools'));
  assert.equal($('.finding blockquote').textContent,'हर महीने 249 रुपये काटे जाएंगे');
 });
+
+test('Hinglish uses the partial regional checker and preserves exact evidence',async t=>{
+ const {w,$}=await page(t);
+ analyse(w,$,'Har mahine ₹249 automatically katega.');
+ assert.match($('.results').textContent,/Hinglish/);
+ assert.equal($('.finding blockquote').textContent,'Har mahine ₹249 automatically katega');
+ analyse(w,$,'Har mahine ₹249 nahi katega.');
+ assert.doesNotMatch($('.results').textContent,/No warning found|Recurring payment/);
+});

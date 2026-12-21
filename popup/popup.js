@@ -48,10 +48,14 @@
 
   // ---- rendering
   function domItem(f,compact=false) {
+    const [title,why,step]=window.TrustLensRegional?.explain(L(),f)||[
+      I18n.domTitle(L(),f.type,f.title),I18n.domText(L(),f.type,f.detail),
+      t(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')
+    ];
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[SEV[f.severity]] }),
-      h('div', {}, h('strong', {}, I18n.domTitle(L(), f.type, f.title)), h('b',{class:'severity'},t(SEV[f.severity])), h('p', {}, I18n.domText(L(),f.type,f.detail)),
-        f.snippet ? h('q', {}, f.snippet) : null, h('p',{class:'tipline'},t(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')),
-        window.TrustLensReader?.control(L(),[I18n.domTitle(L(),f.type,f.title),I18n.domText(L(),f.type,f.detail),t(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')]),
+      h('div', {}, h('strong', {}, title), h('b',{class:'severity'},t(SEV[f.severity])), h('p', {}, why),
+        f.snippet ? h('q', {}, f.snippet) : null, h('p',{class:'tipline'},step),
+        window.TrustLensReader?.control(L(),[title,why,step]),
         !compact ? h('button', { onclick: () => send({ type: 'tl:focus', id: f.id }) }, t('showOnPage')) : null));
   }
   function clauseItem(f, canShow) {
@@ -176,6 +180,18 @@
   $('analyzePaste').addEventListener('click', () => {
     const text = $('pasteBox').value;
     const out = $('pasteResult'); out.textContent = '';
+    const regional=window.TrustLensRegional;
+    if(regional?.isRegional(text)){
+      const hits=regional.findings(text);
+      const english=text.split(/(?<=[.!?।])\s+|[\r\n]+/u).filter(s=>I18n.readableEnglish(s)).join('\n');
+      const clauses=english?window.TrustLensPolicy.analyze(english).findings:[];
+      const note={en:'Experimental Hindi, Kannada and Hinglish checks. Full analysis needs English text. Native review pending.',
+        hi:'हिन्दी, कन्नड़ और हिंग्लिश की सीमित जाँच। पूरी जाँच अंग्रेज़ी में है। मातृभाषी समीक्षा बाकी है।',
+        kn:'ಹಿಂದಿ, ಕನ್ನಡ ಮತ್ತು ಹಿಂಗ್ಲಿಷ್ ಸೀಮಿತ ಪರಿಶೀಲನೆ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಸ್ಥಳೀಯ ಭಾಷಾ ವಿಮರ್ಶೆ ಬಾಕಿ ಇದೆ.'};
+      out.append(h('strong',{},hits.length||clauses.length?t('hasWarnings'):t('checkOwn')),h('p',{},note[L()]),
+        ...hits.map(f=>domItem(f,true)),...clauses.map(f=>clauseItem(f,false)));
+      return;
+    }
     if(!I18n.readableEnglish(text)){out.textContent=t('pasteError');return;}
     const r = window.TrustLensPolicy.analyze(text);
     out.append(h('strong',{},t(r.findings.length?'hasWarnings':'noneFound')),h('p',{},t('pasteScope')));

@@ -89,3 +89,20 @@ test('Android named fee and basket warnings have localized explanations and acti
     }
   }
 });
+
+test('regional gate, visible wording and local controls work together',async t=>{
+ for(const [heading,action,clause,topic] of [
+ ['ऋण आवेदन','आगे बढ़ें','प्रोसेसिंग शुल्क ₹५०','fee'],
+ ['ಚಂದಾದಾರಿಕೆ','ಪಾವತಿಸಿ','ಪ್ರತಿ ತಿಂಗಳು ₹249 ಕಡಿತವಾಗುತ್ತದೆ','renewal'],
+ ['Loan ke liye','Pay karein','Cancel karne ke liye branch jana hoga','cancel']]){
+   const c=await load(t,'<h1>'+heading+'</h1><p>'+clause+'</p><button>'+action+'</button>');
+   const s=await c.send('getState');
+   assert.ok(s.active,heading);assert.ok(s.domFindings.some(x=>x.type==='regional_'+topic&&x.snippet===clause),clause);
+   assert.deepEqual(c.calls,[]);
+ }
+ for(const html of ['<h1>ऋण आवेदन</h1>','<h1>ಸಾಲ</h1><p>ಶುಲ್ಕ</p>','<p>Har mahine ₹249 katega</p>']){
+   assert.equal((await (await load(t,html)).send('getState')).active,false);
+ }
+ const hidden=await load(t,'<h1>Checkout</h1><button>Pay</button><p hidden>प्रोसेसिंग शुल्क ₹५०</p><div contenteditable>Har mahine ₹249 katega</div>');
+ assert.equal((await hidden.send('getState')).domFindings.length,0);
+});

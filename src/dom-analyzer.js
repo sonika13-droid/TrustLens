@@ -189,6 +189,8 @@
 
       // 1) Text-node rules ---------------------------------------------------------------------
       const timerCands = [];
+      const regional=win.TrustLensRegional;
+      const checkedBlocks=new WeakSet();
       const walker = doc.createTreeWalker(doc.body, 4, {
         acceptNode(n) {
           const p = n.parentElement;
@@ -203,6 +205,17 @@
         const t = norm(node.data);
         if (t.length < 4) continue;
         const p = node.parentElement;
+        if(regional?.likely.test(t)){
+          const block=p.closest('p,li,label,tr,section[role=note]')||p;
+          if(!checkedBlocks.has(block)&&!block.closest('[hidden],[aria-hidden=true],[contenteditable],[role=textbox],textarea')&&
+             !block.querySelector('[contenteditable],[role=textbox],textarea')&&isVisible(block)&&isVisible(p)){
+            checkedBlocks.add(block);
+            const words=block.innerText??block.textContent;
+            for(const hit of regional.findings(words.length<=360?words:t)){
+              add(hit.type,block,hit.severity,hit.title,hit.detail,{topic:hit.topic,lang:hit.lang,snippet:hit.snippet});
+            }
+          }
+        }
         for (const rule of TEXT_RULES) {
           if (!rule.re.test(t)) continue;
           if (!isVisible(p)) break;
@@ -339,7 +352,7 @@
         if (!(isVisible(input) || isVisible(box))) return;
 
         if (input.checked && !touched.has(input) && !BENIGN_CHECK.test(label)) {
-          if (ADDON_LABEL.test(label) || RUPEE_PRICE.test(label) || CONSENT_LABEL.test(label)) {
+          if (regional?.addon.test(label) || ADDON_LABEL.test(label) || RUPEE_PRICE.test(label) || CONSENT_LABEL.test(label)) {
             const strong = ADDON_STRONG.test(label);
             add('prechecked', box, strong ? 3 : 2, strong ? 'Pre-ticked box you did not choose' : 'Pre-ticked option',
               'This box was already ticked for you. Pre-selected add-ons, consent and sharing options are a classic way to slip in extras. Untick it if you do not want it.', { snippet: label.slice(0, 140) });

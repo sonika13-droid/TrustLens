@@ -219,7 +219,7 @@
         card('money','01',w('money'),t('See what reaches your account after fees.','शुल्क कटने के बाद की राशि देखें।','ಶುಲ್ಕ ಕಡಿತದ ನಂತರದ ಮೊತ್ತ ನೋಡಿ.')),
         card('practice','02',w('practice'),t('Answer six questions and print a personal learning plan.','छह सवालों का जवाब दें और अभ्यास योजना पाएँ।','ಆರು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಕಲಿಕೆಯ ಯೋಜನೆ ಪಡೆಯಿರಿ.')),
         card('learn','03',w('learn'),t('Recognise pressure tactics and find consumer support.','दबाव की चालें पहचानें और सहायता पाएँ।','ಒತ್ತಡದ ತಂತ್ರಗಳನ್ನು ಗುರುತಿಸಿ ಸಹಾಯ ಪಡೆಯಿರಿ.'))),
-      h('p',{class:'note'},t('No account or facilitator needed. Phone-only users can use the simulators and printable checklist. Full detection works in English only. Experimental Hindi and Kannada checks and drafts are awaiting native review.',
+      h('p',{class:'note'},t('No account or facilitator needed. Phone-only users can use the simulators and printable checklist. Full detection works in English only. Experimental Hindi, Kannada and Hinglish checks and drafts are awaiting native review.',
         'किसी खाते या प्रशिक्षक की आवश्यकता नहीं। फ़ोन उपयोगकर्ता भी सिम्युलेटर और प्रिंट करने योग्य सूची का उपयोग कर सकते हैं। पूरी जाँच अंग्रेज़ी में है। हिन्दी और कन्नड़ की प्रयोगात्मक जाँच और अनुवाद की मातृभाषी समीक्षा बाकी है।',
         'ಯಾವುದೇ ಖಾತೆ ಅಥವಾ ಮಾರ್ಗದರ್ಶಕರ ಅಗತ್ಯವಿಲ್ಲ. ಫೋನ್ ಬಳಕೆದಾರರು ಸಿಮ್ಯುಲೇಟರ್‌ಗಳು ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ಪಟ್ಟಿಯನ್ನು ಬಳಸಬಹುದು. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆ ಮತ್ತು ಅನುವಾದಗಳಿಗೆ ಮಾತೃಭಾಷಿಕರ ವಿಮರ್ಶೆ ಬಾಕಿ ಇದೆ.')),
       checklist());
@@ -329,22 +329,9 @@
   }
   // Draft translations and experimental cues. Pending native review.
   function regionalResult(text,out){
-    const copy={
-      renewal:[
-        tr('Recurring payment','बार-बार भुगतान','ಮರುಕಳಿಸುವ ಪಾವತಿ'),
-        tr('You may be charged again.','आपसे दोबारा पैसे लिए जा सकते हैं।','ಮತ್ತೆ ಹಣ ಕಡಿತವಾಗಬಹುದು.'),
-        tr('Check the next date, amount and how to stop renewal.','अगली तारीख, रकम और नवीनीकरण रोकने का तरीका जाँचें।','ಮುಂದಿನ ದಿನಾಂಕ, ಮೊತ್ತ ಮತ್ತು ನವೀಕರಣ ನಿಲ್ಲಿಸುವ ವಿಧಾನ ಪರಿಶೀಲಿಸಿ.')],
-      fee:[
-        tr('Processing fee','प्रोसेसिंग शुल्क','ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ'),
-        tr('A fee may reduce the money you receive.','शुल्क से आपको मिलने वाली रकम घट सकती है।','ಶುಲ್ಕದಿಂದ ನಿಮ್ಮ ಕೈಗೆ ಸಿಗುವ ಮೊತ್ತ ಕಡಿಮೆಯಾಗಬಹುದು.'),
-        tr('Ask for the total fee and the amount you will receive.','कुल शुल्क और हाथ में मिलने वाली रकम पूछें।','ಒಟ್ಟು ಶುಲ್ಕ ಮತ್ತು ಕೈಗೆ ಸಿಗುವ ಮೊತ್ತವನ್ನು ಕೇಳಿ.')],
-      cancel:[
-        tr('Cancellation condition','रद्द करने की शर्त','ರದ್ದತಿ ಷರತ್ತು'),
-        tr('Missing a step or deadline may keep payments going.','कोई कदम या समय सीमा चूकने पर भुगतान जारी रह सकता है।','ಹಂತ ಅಥವಾ ಗಡುವು ತಪ್ಪಿದರೆ ಪಾವತಿ ಮುಂದುವರಿಯಬಹುದು.'),
-        tr('Confirm the deadline and method. Keep proof of cancellation.','तारीख और तरीका जाँचें। रद्द करने का प्रमाण रखें।','ಗಡುವು ಮತ್ತು ವಿಧಾನ ಪರಿಶೀಲಿಸಿ. ರದ್ದತಿಯ ಪುರಾವೆ ಇಟ್ಟುಕೊಳ್ಳಿ.')]
-    };
+    const copy=Regional.messages(lang);
     const hits=Regional.check(text);
-    out.replaceChildren(h('h2',{},tr('Experimental Hindi and Kannada check','प्रयोगात्मक हिन्दी और कन्नड़ जाँच','ಪ್ರಾಯೋಗಿಕ ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡ ಪರಿಶೀಲನೆ')),
+    out.replaceChildren(h('h2',{},tr('Experimental Hindi, Kannada and Hinglish check','प्रायोगिक हिन्दी, कन्नड़ और हिंग्लिश जाँच','ಪ್ರಾಯೋಗಿಕ ಹಿಂದಿ, ಕನ್ನಡ ಮತ್ತು ಹಿಂಗ್ಲಿಷ್ ಪರಿಶೀಲನೆ')),
       h('p',{},tr('Full analysis is English only. Only selected recurring payment, processing fee and cancellation phrases were checked. Native review pending. Other text may be missed.',
         'केवल बार-बार भुगतान, प्रोसेसिंग शुल्क और रद्द करने के कुछ वाक्य जाँचे गए। मातृभाषी समीक्षा बाकी है। अन्य बातें छूट सकती हैं।',
         'ಮರುಕಳಿಸುವ ಪಾವತಿ, ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಮತ್ತು ರದ್ದತಿಯ ಕೆಲವು ಪದಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ. ಇತರ ವಿಷಯಗಳು ತಪ್ಪಿಹೋಗಬಹುದು.')));
@@ -397,7 +384,7 @@
       ta.focus();
     }
     function offerRegional(){
-      regional.hidden=!/[\p{Script=Devanagari}\p{Script=Kannada}]/u.test(ta.value);
+      regional.hidden=!Regional.isRegional(ta.value);
     }
     const threshold=h('input',{id:'ocr-threshold',type:'checkbox'});
     const thresholdLabel=h('label',{for:'ocr-threshold'},threshold,' ',tr(
@@ -538,7 +525,7 @@
       }
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
-      if(experimental||(screenshot&&sourceLanguage!=='eng')||/[\p{Script=Devanagari}\p{Script=Kannada}]/u.test(text)){
+      if(experimental||(screenshot&&sourceLanguage!=='eng')||Regional.isRegional(text)){
         regionalResult(text,out);
         // Keep complete English sentences in a mixed message. Never join fragments across scripts.
         const english=text.split(/(?<=[.!?।])\s+|[\r\n]+/u).filter(s=>I18n.readableEnglish(s)).join('\n');
@@ -563,7 +550,7 @@
     };
     const analyse=h('button',{class:'btn',onclick:()=>run()},I18n.t(lang,'analyse'));
     const regional=h('button',{id:'regional',class:'btn',hidden:true,onclick:()=>run(true)},
-      tr('Try Hindi / Kannada check · Experimental','हिन्दी / कन्नड़ जाँच · प्रयोगात्मक','ಹಿಂದಿ / ಕನ್ನಡ ಪರಿಶೀಲನೆ · ಪ್ರಾಯೋಗಿಕ'));
+      tr('Try Hindi / Kannada / Hinglish check · Experimental','हिन्दी / कन्नड़ / हिंग्लिश जाँच · प्रयोगात्मक','ಹಿಂದಿ / ಕನ್ನಡ / ಹಿಂಗ್ಲಿಷ್ ಪರಿಶೀಲನೆ · ಪ್ರಾಯೋಗಿಕ'));
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
     const cookieSample = 'We use cookies to keep you signed in and remember your shopping cart. With your consent, we and our advertising partners also use cookies for audience measurement and personalised advertising. These cookies may link your visits to a device identifier and are kept for up to 13 months. Accept all · Reject all · Manage preferences';
     const form=h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
@@ -917,7 +904,7 @@
       h('a',{href:'#literacy',class:'btn'},tr('Try the learning check','अभ्यास आज़माएँ','ಕಲಿಕೆ ಪರೀಕ್ಷಿಸಿ')));
     const inclusion=section('inclusion',tr('Inclusion evidence','समावेशन के प्रमाण','ಒಳಗೊಳ್ಳುವಿಕೆಯ ಪುರಾವೆ'),
       h('strong',{class:'ev-status'},tr('Hindi and Kannada pending native review.','हिन्दी और कन्नड़ की मातृभाषी समीक्षा बाकी है।','ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಮಾತೃಭಾಷಿಕರ ವಿಮರ್ಶೆ ಬಾಕಿ ಇದೆ.')),
-      h('p',{},tr('The web app reads English, Hindi and Kannada screenshots. Full detection is in English. Experimental Hindi and Kannada checks cover repeat payments, processing fees and cancellation limits.',
+      h('p',{},tr('The web app reads English, Hindi and Kannada screenshots. Full detection is in English. Experimental Hindi, Kannada and Hinglish checks cover repeat payments, processing fees and cancellation limits.',
         'वेब ऐप अंग्रेज़ी, हिन्दी और कन्नड़ स्क्रीनशॉट पढ़ता है। पूरी जाँच अंग्रेज़ी में है। हिन्दी और कन्नड़ में बार-बार भुगतान, प्रोसेसिंग शुल्क और रद्द करने की शर्तों की प्रयोगात्मक जाँच है।',
         'ವೆಬ್ ಆ್ಯಪ್ ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡ ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು ಓದುತ್ತದೆ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದಲ್ಲಿ ಮರುಕಳಿಸುವ ಪಾವತಿ, ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಮತ್ತು ರದ್ದತಿ ಷರತ್ತುಗಳ ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆ ಇದೆ.')),
       h('p',{},tr('Chrome checks covered keyboard use, contrast and four screen widths from 320 to 768 pixels. Physical Android, TalkBack and NVDA checks are pending.',

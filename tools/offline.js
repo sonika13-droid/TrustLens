@@ -25,7 +25,7 @@ function build(){
     .replace(/<link rel="manifest"[^>]*>/,'')
     .replaceAll('icon.png',icon)
     .replace('<link rel="stylesheet" href="styles.css">',()=>'<style>'+read('web/styles.css')+'</style>')
-    .replace(/<script src=[\s\S]*?<\/body>/,()=>[read('src/i18n.js'),read('src/policy-engine.js'),read('src/warning-reader.js'),read('web/simulators.js'),read('web/ml.js'),read('web/access.js'),read('web/ocr-assets.js'),read('web/ocr.js'),read('web/literacy.js'),read('web/regional.js'),app]
+    .replace(/<script src=[\s\S]*?<\/body>/,()=>[read('src/i18n.js'),read('src/policy-engine.js'),read('src/warning-reader.js'),read('web/simulators.js'),read('web/ml.js'),read('web/access.js'),read('web/ocr-assets.js'),read('web/ocr.js'),read('web/literacy.js'),read('src/regional.js'),app]
       .map(js=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>').join('\n')+'</body>');
 }
 if(require.main===module){

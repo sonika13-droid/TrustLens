@@ -45,3 +45,12 @@ test('paste rejects unsupported and unreadable text and states what was checked'
  x.$('pasteBox').dispatchEvent(new x.w.Event('input'));
  assert.equal(x.$('pasteResult').textContent,'');
 });
+
+test('popup paste keeps exact regional evidence and complete English sentences',async t=>{
+ const x=await popup(t);x.w.TrustLensPolicy=require('../src/policy-engine');x.w.TrustLensRegional=require('../src/regional');
+ for(const line of ['Har mahine ₹99 katega','ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ','हर महीने ₹99 काटे जाएंगे']){
+   x.$('pasteBox').value=line+'. Your plan is billed monthly until you cancel.';x.$('analyzePaste').click();
+   const out=x.$('pasteResult').textContent;
+   assert.ok(out.includes(line));assert.match(out,/billed monthly/);assert.match(out,/Experimental/);
+ }
+});

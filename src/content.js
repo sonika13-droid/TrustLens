@@ -17,10 +17,12 @@
   if (!Policy || !Dom) return;
 
   const I18n = window.TrustLensI18n;
+  const regional=window.TrustLensRegional;
+  const explain=f=>regional?.explain(L(),f);
   const DEFAULTS = { enabled: true, highlights: true, chip: true, autoPolicy: true, alwaysHosts: [], disabledHosts: [], lang: '', guard: true };
   const L = () => (I18n ? (settings.lang || I18n.detectLang()) : 'en');
   const tr = (k) => (I18n ? I18n.t(L(), k) : k);
-  const domT = (f) => (I18n ? I18n.domTitle(L(), f.type, f.title) : f.title);
+  const domT = (f) => explain(f)?.[0] || (I18n ? I18n.domTitle(L(), f.type, f.title) : f.title);
   const catOf = (f) => (I18n ? I18n.category(L(), f.category, { label: f.label, plain: f.plain }) : { label: f.label, plain: f.plain });
   const HOST = location.hostname;
   const SEV_NAME = { 1: 'low', 2: 'medium', 3: 'high' };
@@ -242,8 +244,8 @@
       host.lang=L();
       if(!settings.chip||!f)return;
       const title=f.category?catOf(f).label:domT(f);
-      const why=f.category?catOf(f).plain:I18n.domText(L(),f.type,f.detail);
-      const action=f.category?I18n.action(L(),f.category,f.tip):tr(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice');
+      const why=f.category?catOf(f).plain:(explain(f)?.[1]||I18n.domText(L(),f.type,f.detail));
+      const action=f.category?I18n.action(L(),f.category,f.tip):(explain(f)?.[2]||tr(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice'));
       const view=h('button',{onclick:()=>{panelOpen=true;renderFab();panelEl?.querySelector('button')?.focus();}},tr('viewDetails'));
       const dismiss=h('button',{'data-dismiss':'',onclick:()=>{risks.forEach(r=>dismissed.add(key(r)));panelOpen=false;renderFab();}},tr('dismiss'));
       card=h('section',{class:'warning-card','aria-label':'TrustLens'},h('strong',{},title),h('q', {style:'display:block'},(f.matched||f.snippet||'').slice(0,100)),h('p',{},why),h('p',{},action),view,dismiss);
@@ -292,7 +294,7 @@
       for (const f of state.domFindings) {
         panel.appendChild(h('div', { class: 'item' },
           h('span', { class: 'dot', style: 'background:' + SEV_COLOR[SEV_NAME[f.severity]] }),
-          h('div', {}, h('strong', {}, domT(f)), h('q',{},f.snippet), h('p', {}, I18n.domText(L(),f.type,f.detail)), h('p',{},tr(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')),
+          h('div', {}, h('strong', {}, domT(f)), h('q',{},f.snippet), h('p', {}, (explain(f)?.[1]||I18n.domText(L(),f.type,f.detail))), h('p',{},(explain(f)?.[2]||tr(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice'))),
             h('button', { onclick: () => focusFinding(f.id) }, tr('showOnPage')))));
         rows.push({el:panel.lastElementChild,source:tr('domHeading'),topic:domT(f)});
       }
@@ -644,14 +646,15 @@
       }
       const label=(el.getAttribute('aria-label')||el.matches('input[type=submit],input[type=button]')&&el.getAttribute('value')||el.labels?.[0]?.textContent|| (el.tagName==='FORM'?'':el.textContent)||'').trim().slice(0,220);
       if(el.matches('button,[role=button],input[type=submit],input[type=button]')){
-        if(COMMIT.test(label)||/\bstart (?:free )?trial\b/i.test(label))action=true;
+        if(regional?.action.test(label)||COMMIT.test(label)||/\bstart (?:free )?trial\b/i.test(label))action=true;
       }else if(el.matches('input[type=checkbox],[role=checkbox]')){
-        if(/\b(agree|consent|accept|terms|privacy|authori[sz]e|insurance|add|subscribe|renew|fee|trial|protection|marketing)\b|[₹$£€]/i.test(label)){
+        if(regional?.addon.test(label)||/\b(agree|consent|accept|terms|privacy|authori[sz]e|insurance|add|subscribe|renew|fee|trial|protection|marketing)\b|[₹$£€]/i.test(label)){
           consent=true;
-          if(el.checked && /insurance|add.on|protection|[₹$£€]/i.test(label))context=true;
+          if(el.checked && (regional?.addon.test(label)||/insurance|add.on|protection|[₹$£€]/i.test(label)))context=true;
         }
       }else if(el.matches('h1,h2,legend,[role=heading],form')){
-        if(topic.test(label)&&!/\b(help|news|guide|how to|search|faq|blog)\b/i.test(label))context=true;
+        if((topic.test(label)||regional?.context.test(label))&&!/समाचार|मदद|सहायता|ಸುದ್ದಿ|ಸಹಾಯ/.test(label)&&!/\b(help|news|guide|how to|search|faq|blog)\b/i.test(label))context=true;
+        if(el.matches('h1')&&/शर्तें|नियम और शर्त|ಷರತ್ತುಗಳು|ನಿಯಮಗಳು|niyam aur sharte/i.test(label))terms=true;
         if(el.matches('h1')&&/\b(terms|agreement|key facts?|privacy policy)\b/i.test(label))terms=true;
       }
       if((context||payment||consent)&&action || consent&&(context||payment)||context&&payment)return true;
@@ -660,6 +663,7 @@
       const lines=document.getElementsByTagName('p');
       for(let i=0;i<Math.min(lines.length,24);i++){
         const line=lines[i].textContent.slice(0,500);
+        if(regional?.likely.test(line)&&regional.check(line).length)clause=true;
         if(CONSENT_RE.test(line)||/renew|recurring|billed|debit|charge|fees?|automatically|interest rate/i.test(line))clause=true;
         if(terms&&topic.test(line))context=true;
       }

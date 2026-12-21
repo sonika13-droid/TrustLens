@@ -60,3 +60,20 @@ test('grouped thousands are not zero fees in either language',()=>{
    assert.equal(check(text)[0]?.topic,'fee',text);
  }
 });
+
+test('regional checkout amounts and Roman Hindi require concrete evidence',()=>{
+ for(const [text,topic] of [
+  ['प्रोसेसिंग शुल्क ₹५०','fee'],['ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ₹೫೦','fee'],
+  ['हर महीने ₹99 ऑटो-डेबिट होगा','renewal'],['ಪ್ರತಿ ತಿಂಗಳು ₹99 ಆಟೋ ಡೆಬಿಟ್ ಆಗುತ್ತದೆ','renewal'],
+  ['Har mahine ₹249 automatically katega','renewal'],['Har mahina paise kat jayenge','renewal'],
+  ['Processing fee ₹99 deni hogi','fee'],['Loan se processing fees kaati jayegi','fee'],
+  ['Cancel karne ke liye branch jana hoga','cancel'],['Band karne ke liye sirf call karna hoga','cancel']
+ ]){
+   const hit=check(text)[0];assert.equal(hit?.topic,topic,text);assert.equal(hit.evidence,text);
+ }
+ for(const text of ['processing fee ₹99','processing fee nahi lagegi','Processing fee ₹0 deni hogi',
+   'हर महीने ₹० काटे जाएंगे','ಪ್ರತಿ ತಿಂಗಳು ₹೦ ಕಡಿತವಾಗುತ್ತದೆ','Har mahine ₹0 katega',
+   'Har mahine bill aayega','Har mahine paise nahin katenge','Cancel karne ke liye branch jana zaroori nahi hai',
+   'ಪ್ರಕ್ರಿಯೆ ಶುಲ್ಕ ₹೦','प्रोसेसिंग शुल्क ₹०','प्रोसेसिंग शुल्क क्या है?','शुल्क','ಶುಲ್ಕ'])assert.deepEqual(check(text),[],text);
+ assert.equal(check('Processing fee nahi lagegi lekin har mahine ₹50 katega')[0].topic,'renewal');
+});
