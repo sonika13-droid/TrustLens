@@ -9,6 +9,9 @@
   if (window.top !== window || window.__trustlensLoaded) return;
   window.__trustlensLoaded = true;
 
+  const mobile = window.TrustLensAndroid;
+  if (mobile && chrome.extension?.inIncognitoContext) return;
+  let ready = !mobile;
   const Policy = window.TrustLensPolicy;
   const Dom = window.TrustLensDom;
   if (!Policy || !Dom) return;
@@ -55,8 +58,14 @@
 
   function loadSettings() {
     return new Promise((resolve) => {
-      try { chrome.storage.local.get(DEFAULTS, (v) => resolve(Object.assign({}, DEFAULTS, v || {}))); }
-      catch (e) { resolve(Object.assign({}, DEFAULTS)); }
+      const unavailable=()=>resolve({...DEFAULTS,enabled:false});
+      try {
+        chrome.storage.local.get(DEFAULTS,v=>{
+          if(mobile && (chrome.runtime.lastError||!v))return unavailable();
+          ready=true;
+          resolve({...DEFAULTS,...v});
+        });
+      } catch (e) { if(mobile)unavailable();else resolve({...DEFAULTS}); }
     });
   }
 
@@ -69,7 +78,7 @@
 
   function serializable() {
     return {
-      active, host: HOST, url: location.href, settings,
+      active, host: HOST, url: mobile ? undefined : location.href, settings: mobile ? undefined : settings,
       domFindings: state.domFindings.map(({ el, ...rest }) => rest),
       domScore: state.domScore,
       policy: state.policy,
@@ -79,6 +88,7 @@
   }
 
   function updateBadge() {
+    if(mobile)return;
     if (!active) return;
     const count = state.domFindings.length + state.policy.findings.length;
     if(!count&&!badgeCount)return;
@@ -309,7 +319,7 @@
     const w = rootEl.ownerDocument.createTreeWalker(rootEl, 4, {
       acceptNode(n) {
         const p = n.parentElement;
-        if (!p || p.closest(EXCLUDE)) return 2;
+        if (!p || p.closest(EXCLUDE) || mobile && p.closest(mobile.privateArea)) return 2;
         return n.data.trim() ? 1 : 2;
       },
     });
@@ -373,8 +383,9 @@
     for (const el of els) {
       if (bits.length >= 14) break;
       const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (t.length < 25 || t.length > 700 || !CONSENT_RE.test(t)) continue;
-      if (Array.from(el.children).some((c) => (c.textContent || '').length > 25 && CONSENT_RE.test(c.textContent))) continue; // keep leaf-most
+      if (t.length < 25 || t.length > 700 || !(CONSENT_RE.test(t)||mobile?.clause.test(t))) continue;
+      if(mobile && !mobile.visible(el))continue;
+      if (Array.from(el.children).some((c) => (c.textContent || '').length > 25 && (CONSENT_RE.test(c.textContent)||mobile?.clause.test(c.textContent)))) continue; // keep leaf-most
       if (!el.checkVisibility || el.checkVisibility()) bits.push(t);
     }
     return bits.join('\n');
@@ -463,7 +474,7 @@
     if (inline && !pageFlat) results.push({ id: 'consent', label: 'Consent text on this page', url: location.href, res: Policy.analyze(inline), chars: inline.length });
 
     // 3. linked policies (only when it looks like a consent moment, or the user asked)
-    if (!pageFlat && (force || (settings.autoPolicy && hasConsentContext()))) {
+    if (!mobile && !pageFlat && (force || (settings.autoPolicy && hasConsentContext()))) {
       const links = findPolicyLinks(sources);
       await Promise.all(links.map(async (l, i) => {
         const r = await bgFetch(l.url);
@@ -478,7 +489,7 @@
 
     const findings = [];
     for (const r of results) {
-      sources.push({ id: r.id, label: r.label, url: r.url, chars: r.chars, score: r.res.score, grade: r.res.grade, stats: r.res.stats });
+      sources.push({ id: r.id, label: r.label, url: mobile ? undefined : r.url, chars: r.chars, score: r.res.score, grade: r.res.grade, stats: r.res.stats });
       r.res.findings.forEach((f, i) => findings.push(Object.assign({}, f, { sourceId: r.id, sourceLabel: r.label, key: r.id + ':' + i })));
     }
     // de-duplicate identical clauses seen in several documents
@@ -505,11 +516,12 @@
     if (!active) return;
 
     const res = analyzer.scan();
+    if(mobile)res.findings.push(...mobile.extras());
     state.domFindings = res.findings.map(f=>({...f,snippet:evidenceFor(f)}));
     state.domScore = res.score;
     overlay.render();
     updateBadge();
-    const current = JSON.stringify([consentText(), findPolicyLinks().map(l => l.url)]);
+    const current = JSON.stringify([consentText(), mobile ? null : findPolicyLinks().map(l => l.url)]);
     if (manual || (previousConsent && current !== previousConsent)) runPolicy(false);
     previousConsent = current;
   }
@@ -557,6 +569,7 @@
     if(route!==location.href){
       route=location.href;manualPage=false;dismissed.clear();stop();
     }
+    if(mobile && (!ready||hostDisabled())){stop();return;}
     if(force)manualPage=true;
     if(!settings.enabled||(!manualPage&&(hostDisabled()||(!(settings.alwaysHosts||[]).includes(HOST)&&!relevant())))){
       stop();return;
@@ -608,9 +621,9 @@
   function start() {
     if (active) return;
     active = true;
-    analyzer = Dom.create();
+    analyzer = Dom.create(mobile ? {storage:new Map(),exclude:mobile.privateArea} : undefined);
     overlay = createOverlay();
-    document.addEventListener('click', onGuardClick, true);
+    if(!mobile)document.addEventListener('click', onGuardClick, true);
 
     runScan(true);
     timerCheck=setTimeout(()=>evaluatePage(),2800);
@@ -633,7 +646,7 @@
     if(observer)observer.disconnect();
     if(settings.enabled&&!hostDisabled()){
       observer ||= new MutationObserver(scheduleScan);
-      observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['checked','hidden','aria-checked','aria-hidden','type','disabled','class','style','aria-label','autocomplete']});
+      observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['checked','hidden','aria-checked','aria-hidden','type','disabled','class','style','aria-label','autocomplete',...(mobile?['open','inert','aria-expanded']:[])]});
     }
     evaluatePage();
   }
@@ -652,7 +665,7 @@
       switch (msg.type) {
         case 'tl:getState': send(serializable()); return false;
         case 'tl:rescan': evaluatePage(true); send(serializable()); return false;
-        case 'tl:policy': if(!active)evaluatePage(true); runPolicy(true).then(() => send(serializable())); return true;
+        case 'tl:policy': if(mobile){send(serializable());return false;} if(!active)evaluatePage(true); runPolicy(true).then(() => send(serializable())); return true;
         case 'tl:focus':
           if (msg.kind === 'clause') scrollToClause(msg.id); else overlay && overlay.focusFinding(msg.id);
           send({ ok: true }); return false;

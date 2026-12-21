@@ -177,7 +177,7 @@
       const seen = new Set();
       const counts = {};
       function add(type, el, sev, title, detail, extra) {
-        if (!el) return;
+        if (!el || opts.exclude && (el.closest(opts.exclude)||el.querySelector(opts.exclude))) return;
         const key = type + '|' + eid(el);
         if (seen.has(key)) return;
         counts[type] = (counts[type] || 0) + 1;
@@ -192,7 +192,7 @@
       const walker = doc.createTreeWalker(doc.body, 4, {
         acceptNode(n) {
           const p = n.parentElement;
-          if (!p || SKIP_TAGS.has(p.tagName.toUpperCase())) return 2;
+          if (!p || opts.exclude && p.closest(opts.exclude) || SKIP_TAGS.has(p.tagName.toUpperCase())) return 2;
           const len = n.data.length;
           if (len < 4 || len > 600) return 2;
           return /\S/.test(n.data) ? 1 : 2;

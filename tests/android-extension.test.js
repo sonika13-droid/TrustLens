@@ -32,3 +32,49 @@ test('separate reproducible extension trees share code and exclude unrelated ass
     }
   }
 });
+
+const {JSDOM}=require('jsdom');
+async function load(t,html,settings={},failure=false){
+  const dir=require('../tools/extension-build').build('android');
+  const w=new JSDOM('<style>*{opacity:1}</style>'+html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://demo.test/checkout?private=omit'}).window;
+  t.after(()=>w.close());
+  const calls=[],ctx={w,calls};
+  w.HTMLElement.prototype.getBoundingClientRect=()=>({x:0,y:0,left:0,top:0,width:100,height:44,bottom:44,right:100});
+  w.Element.prototype.checkVisibility=function(){return !this.closest('[hidden]')};
+  w.chrome={storage:{local:{get:(d,cb)=>cb(failure?undefined:{...d,...settings})},onChanged:{addListener:f=>ctx.change=f}},
+    runtime:{lastError:failure?{message:'unavailable'}:null,onMessage:{addListener:f=>ctx.listener=f},sendMessage:m=>calls.push(m)}};
+  for(const file of JSON.parse(read(dir,'manifest.json')).content_scripts[0].js)w.eval(read(dir,file).toString());
+  ctx.send=type=>new Promise(r=>ctx.listener({type:'tl:'+type},null,r));
+  await new Promise(r=>setTimeout(r,20)); return ctx;
+}
+const checkout='<h1>Checkout</h1><label><input type=checkbox checked>Add insurance ₹49</label><a href="/terms">Terms and Conditions</a><button>Pay</button>';
+test('Android is advisory only, omits URLs, ignores private input and makes no worker requests',async t=>{
+  const c=await load(t,checkout+'<textarea>Your plan is billed monthly until you cancel.</textarea><div contenteditable=true>Your plan is billed monthly until you cancel.</div><input type=password value="private123">');
+  const s=await c.send('getState');
+  assert.ok(s.active);assert.ok(s.domFindings.some(f=>f.type==='prechecked'));
+  assert.doesNotMatch(JSON.stringify(s),/private123|private=omit|billed monthly/);
+  assert.equal(s.policy.findings.length,0);
+  assert.deepEqual(c.calls,[]);
+  assert.equal(c.w.sessionStorage.length,0);
+});
+test('Android manual scans cannot override disabled sites or failed storage',async t=>{
+  for(const failure of [false,true]){
+    const c=await load(t,checkout,{disabledHosts:['demo.test']},failure);
+    assert.equal((await c.send('rescan')).active,false);
+    assert.equal(c.w.document.querySelector('trustlens-root'),null);
+  }
+});
+test('Android local evidence includes fees, explicit basket additions and visible restricted cancellation',async t=>{
+  const example='<h1>Checkout</h1><button>Pay</button>';
+  const c=await load(t,example+'<p>Processing fee ₹59</p><li>Gift wrap automatically added to your basket ₹29</li><p>You may cancel only by registered post.</p>');
+  const s=await c.send('getState');
+  for(const type of ['extra_fee','basket_extra'])assert.ok(s.domFindings.some(f=>f.type===type&&f.snippet.includes('₹')),type);
+  assert.ok(s.policy.findings.some(f=>f.category==='cancellation_obstruction'));
+  const clean=await load(t,example+'<p>No processing fee ₹59</p><p>Processing fee ₹0.00</p><p>Gift wrap not automatically added to your basket ₹29</p><p hidden>Processing fee ₹59</p>');
+  assert.equal((await clean.send('getState')).domFindings.length,0);
+});
+
+test('separate prices and zero fees do not imply an extra charge',async t=>{
+  const c=await load(t,'<h1>Checkout</h1><button>Pay</button><div><p>Processing fee ₹0</p><p>Order total ₹500</p></div>');
+  assert.equal((await c.send('getState')).domFindings.length,0);
+});
