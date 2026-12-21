@@ -204,3 +204,5 @@ Real offline Chrome models on 12 held-out fictional screenshots reduced characte
 165 Node tests passed, zero failed. Policy evaluation on 30 examples gave micro precision 1.00, recall 0.63 and F1 0.77. Nine Chrome suites passed initially. Inclusion flagged the threshold checkbox size, then passed after enlarging it. Verified the generated HTML against the offline builder. No new dependency, upload of user images, deployment or merge. Before release, arrange independent review, verify the references with native readers and measure on low-memory Android. Keep the frozen set for regression only.
 
 Reapplied ce8701f on integration. Five adaptive checks failed before import. All nine reader and metric checks passed after import.
+
+Supplied policy candidate isolated in tests/candidates. Run node tests/eval.js fixtures/labelled-final.json --claude. Reproduced 19/19 on previously inspected labels. Original engine remains the default to preserve the paper and existing tests. No unseen accuracy claim. Imported plain-language probes passed against the candidate.

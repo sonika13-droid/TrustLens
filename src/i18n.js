@@ -453,7 +453,7 @@
   function readableEnglish(text){
       const words=text.match(/[a-z]{2,}/gi)||[];
       return text.trim().length>=12 && !(/[^\x00-\x7f]/u.test(text.replace(/[^\p{L}\p{M}]/gu,'')) || words.length<3 ||
-         !/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text));
+         !/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|cannot|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text));
   }
   function detectLang() {
     const n = (typeof navigator !== 'undefined' && (navigator.language || '')).slice(0, 2).toLowerCase();
