@@ -208,3 +208,5 @@ Reapplied ce8701f on integration. Five adaptive checks failed before import. All
 Supplied policy candidate isolated in tests/candidates. Run node tests/eval.js fixtures/labelled-final.json --claude. Reproduced 19/19 on previously inspected labels. Original engine remains the default to preserve the paper and existing tests. No unseen accuracy claim. Imported plain-language probes passed against the candidate.
 
 Web and Android reader integration. Added document and topic review, cookie sample, on-device speech controls, native word events, print, selected-text sharing, launcher icons and Back. Retained the existing local prompt bridge, screenshot support, adaptive OCR and warning scope. Restored the English-only scope after a failing access test. Built a separate local test APK, verified v2/v3 signatures and no declared permissions. No device was attached.
+
+Inclusion rerun. A mobile-width overflow in the voice selector reproduced at 320–390 px. Allowed wrapping and bounded the picker. The original inclusion suite now reports no issues across its languages and modes including enlarged text.

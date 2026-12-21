@@ -89,9 +89,9 @@ window.TrustLensReader = (() => {
     const picker=document.createElement('select');
     picker.dataset.voice='';
     const voiceLabel=document.createElement('label');
-    voiceLabel.style.cssText='display:inline-flex;align-items:center;gap:6px;max-width:100%;font:600 14px system-ui;white-space:nowrap';
+    voiceLabel.style.cssText='display:inline-flex;align-items:center;gap:6px;max-width:100%;font:600 14px system-ui;white-space:normal;flex-wrap:wrap;min-width:0';
     voiceLabel.append(lang==='hi'?'आवाज़ चुनें':lang==='kn'?'ಧ್ವನಿ ಆಯ್ಕೆಮಾಡಿ':'Choose voice',picker);
-    picker.style.cssText=speed.style.cssText+';max-width:100%';
+    picker.style.cssText=speed.style.cssText+';max-width:100%;min-width:0;width:min(100%,14rem)';
     function refresh(){
       const options=profiles(lang);
       picker.replaceChildren(...options.map(o=>new Option(o.label,o.id)));

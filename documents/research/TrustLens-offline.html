@@ -285,11 +285,12 @@ header.site :is(.lang,.reader,nav),#settings>*,.summary-only .row>*{max-width:10
 #ocr-threshold{width:max(24px,1.5rem);height:max(24px,1.5rem);vertical-align:middle}
 
 /* Review sections and read-along, shared with the browser extension. Translations pending native review. */
-.results .speech-tools{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--bg);padding:8px 0;margin:12px 0 4px;border-bottom:1px solid var(--line)}
+.results .speech-tools{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--bg);padding:8px 0;margin:12px 0 4px;border-bottom:1px solid var(--line)}
 .results .speech-tools>span{display:contents}
 .results .speech-tools button{min-height:44px;font:inherit;font-weight:700;padding:8px 16px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:var(--card);cursor:pointer}
 .results .speech-tools button.lang-switch{background:var(--card);color:var(--brand)}
-.results .speech-tools select{min-height:44px;font-size:.94em}
+.results .speech-tools>*{max-width:100%;min-width:0}
+.results .speech-tools select{max-width:100%;min-height:44px;font-size:.94em}
 .results .speech-tools [role=status]{flex-basis:100%;color:var(--fg)}
 .results .speech-tools [role=status]:empty{display:none!important}
 .results .speech-tools [role=status] button{margin-top:6px}
@@ -1390,9 +1391,9 @@ window.TrustLensReader = (() => {
     const picker=document.createElement('select');
     picker.dataset.voice='';
     const voiceLabel=document.createElement('label');
-    voiceLabel.style.cssText='display:inline-flex;align-items:center;gap:6px;max-width:100%;font:600 14px system-ui;white-space:nowrap';
+    voiceLabel.style.cssText='display:inline-flex;align-items:center;gap:6px;max-width:100%;font:600 14px system-ui;white-space:normal;flex-wrap:wrap;min-width:0';
     voiceLabel.append(lang==='hi'?'आवाज़ चुनें':lang==='kn'?'ಧ್ವನಿ ಆಯ್ಕೆಮಾಡಿ':'Choose voice',picker);
-    picker.style.cssText=speed.style.cssText+';max-width:100%';
+    picker.style.cssText=speed.style.cssText+';max-width:100%;min-width:0;width:min(100%,14rem)';
     function refresh(){
       const options=profiles(lang);
       picker.replaceChildren(...options.map(o=>new Option(o.label,o.id)));
