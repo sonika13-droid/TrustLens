@@ -17,7 +17,7 @@
 {\small Departmental draft \quad / \quad Technical evaluation and proposed learning study}
 
 \topic{Abstract}
-A shopper who notices a selected extra today may still overlook a renewal tomorrow. TrustLens combines local warnings with fictional purchases that ask learners to explain their choices. We separate the accuracy of a warning from the ability to act independently. On 30 previously inspected English passages, contextual rules recovered 12 of 19 annotated labels with no false positives. A broader experimental screen alerted on 17 of 18 positive passages and four of 12 benign ones. These are different units of analysis. A proposed paired exercise measures unaided decisions before and after practice. Learning, inclusion and avoided losses remain unmeasured.
+A shopper who notices a selected extra today may still overlook a renewal tomorrow. TrustLens combines local warnings with fictional purchases that ask learners to explain their choices. We separate the accuracy of a warning from the ability to act independently. On 30 previously inspected English passages, contextual rules recovered 12 of 19 annotated labels with no false positives. A broader experimental screen alerted on 17 of 18 positive passages and four of 12 benign ones. On 12 frozen fictional screenshots, word error fell from 21.5\% to 7.2\%, but both readers retained only six of ten amounts exactly. A proposed paired exercise measures unaided decisions before and after practice. Learning, inclusion and avoided losses remain unmeasured.
 
 \topic{1 \quad Introduction and societal relevance}
 Consider a shopper buying a bag for 600 rupees. A selected rain cover raises the total to 690. The immediate task is to remove the extra and verify the total. The transferable skill is to inspect future purchases for charges the shopper did not choose. A first-time borrower faces a related question when a processing fee changes the amount received.
@@ -104,9 +104,39 @@ The combined screen found five more positive passages than the rules but also al
 \textbf{Checkout audit.} In a separate simulated DOM audit, detection rose from seven to eight of eight preselected extras. The updated check flagged none of 16 controls. Visibility was assumed. These tests do not estimate prevalence on shopping sites.
 
 \newpage
-\band{03 \quad HUMAN FACTORS \hfill Design and pending evaluation}
+\band{03 \quad SCREENSHOT RECOGNITION \hfill Frozen synthetic evaluation}
+\topic{Reading text before interpreting a payment}
+The reader can miss a charge even if a warning rule works on the correct text. We therefore scored the editable transcription before any manual correction. Twelve fictional Chrome screenshots guided development. We added six low-resolution stress probes during development. A separate set of twelve screenshots was fixed in commit \texttt{8bf119b} before tuning. We locked the reader at \texttt{512cc4b} before scoring it on that set.
+
+\textbf{Method.} We rendered authored English, Hindi and Kannada text, checked the rendered strings and bounds, and hashed the images. Both readers ran the bundled Tesseract models offline in Chrome 159 on Windows. For mixed images we used the original English default and the new experimental three-model option. The new reader keeps word coordinates and raw candidates, checks uncertain lines at another scale and processes long screenshots in overlapping regions. The user must verify amounts and dates before analysis.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Frozen comparison & Original & Adaptive \\
+\midrule
+Character edits / 1,081 code points & 206 (19.1\%) & 43 (4.0\%) \\
+Word edits / 181 words & 39 (21.5\%) & 13 (7.2\%) \\
+Exact financial amounts & 6/10 & 6/10 \\
+Important phrases retained & 12/19 & 14/19 \\
+Missing or badly damaged lines & 9/42 & 3/42 \\
+Mean elapsed time per screenshot & 2.16 s & 1.88 s \\
+Peak sampled browser working set & 754 MiB & 752 MiB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+We used normalized Unicode text with collapsed whitespace and counted edit distance. An amount must retain its original currency and decimal punctuation. A withheld amount counts as missed. A line counts as missing if every output line differs by more than 40\% of its length in edits. Splits and joins affect this proxy. Timings include model startup. Sampled memory includes browser overhead and shared pages. Single runs cannot establish speed or memory gains on phones.
+
+\textbf{What changed.} Two mixed-script pages account for 133 of the 163 fewer character edits. On the scrolling page, the original read 359.25 as 35025. The new reader retained the decimal. On a compressed image, it withheld a previously correct INR 86.90. Both readers lost two rupee-prefixed amounts and rendered a faint 359.25 as two numbers. A Kannada word also regressed. These cases require comparison with the original.
+
+\textbf{Limits.} The splits share templates. Source verification was mechanical. Native review and independent testing on varied phones are pending. On six additional stress examples both versions recovered only one of five amounts. The technical report \texttt{OCR-EVALUATION.md} records per-image evidence and development ablations. These measurements cannot establish consumer outcomes.
+
+\newpage
+\band{04 \quad HUMAN FACTORS \hfill Design and pending evaluation}
 \topic{7 \quad OCR and multilingual limitations}
-A readable sentence can contain a wrong amount. The local Tesseract.js worker uses the selected English, Hindi or Kannada model. The checker asks users to compare digits, decimal points, dates and surrounding conditions with the original. Editing invalidates confirmation. A user who cannot verify a charge should stop and request clearer terms.
+A readable sentence can contain a wrong amount. The local Tesseract.js worker uses a selected language or an experimental combination of all three. The checker asks users to compare digits, decimal points, dates and surrounding conditions with the original. Editing invalidates confirmation. A user who cannot verify a charge should stop and request clearer terms.
 
 Recognition and interpretation have different coverage. The full 15-category checker operates in English. Experimental Hindi and Kannada web checks cover recurring payments, fees and cancellation. Mixed scripts, unfamiliar spellings and low-resolution images can hide risks. Native review is pending. The scored exercise is in English, so it cannot establish comparable learning across languages.
 
@@ -125,7 +155,7 @@ Award one point only when both answers are correct. For each complete pair compu
 One harmless item per set gives a coarse measure. Different difficulty, guessing and familiarity with the interface can change the score. The exercise tests immediate transfer. Retention and financial outcomes would require different studies.
 
 \newpage
-\band{04 \quad INTERPRETATION \hfill Evidence boundaries and sources}
+\band{05 \quad INTERPRETATION \hfill Evidence boundaries and sources}
 \topic{10 \quad Ethics and intended contribution}
 Use fictional purchases and redacted public clauses. Do not collect browsing histories, phone numbers, account information or financial documents. Community reporting is disabled. Demonstrate the standalone route when page permissions are unnecessary. On shared devices clear the exercise and remove downloaded copies separately.
 
