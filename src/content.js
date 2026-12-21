@@ -130,7 +130,7 @@
         .item button,.foot button{background:#374151;color:#f3f4f6;border-color:#4b5563}.foot{border-color:#374151}.panel h4{color:#9ca3af}}
       .warning-card{position:fixed;width:min(340px,calc(100vw - 16px));background:white;color:#16253a;pointer-events:auto;padding:12px;border:2px solid #965000;border-radius:14px;box-shadow:0 6px 24px #10203433;font:15px/1.45 system-ui;overflow:auto;overflow-wrap:anywhere}
       .warning-card p{margin:6px 0}.warning-card button{padding:9px;border:0;border-radius:7px;background:#123c60;color:white;cursor:pointer;font-size:14px;margin:3px}
-      .warning-card .panel{position:static;width:auto;max-height:none;box-shadow:none;margin:0}
+      .panel .item[hidden]{display:none}.warning-card .panel{position:static;width:auto;max-height:none;box-shadow:none;margin:0}
       button:focus-visible{outline:3px solid #e28100;outline-offset:2px}
       @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
     `;
@@ -201,12 +201,13 @@
       return true;
     }
 
+    style.textContent+=".warning-card select{max-width:100%;min-height:44px}.warning-card summary{min-height:44px}";
     const live=h('div',{role:'status','aria-live':'polite','aria-atomic':'true',style:'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'});
     shadow.append(live);
     let shown='',card;
     function place(){
       if(!card||!card.isConnected)return;
-      if(mobile)return mobile.place(card,panelOpen);
+      if(mobile)return mobile.place(card,panelOpen||!!card.querySelector("details[open]"));
       const controls=[...document.querySelectorAll('button,input,select,textarea,[role=button],[role=checkbox],label,a[href]')]
         .filter(el=>!el.matches('a')||COMMIT.test(el.textContent))
         .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<innerHeight);
@@ -234,6 +235,7 @@
       const f=risks.find(r=>!dismissed.has(key(r)));
       const signature=JSON.stringify([L(),risks.map(key),!!f,settings.chip,panelOpen,panelOpen&&state.policy.status]);
       if(shown===signature){schedule();return;}
+      window.TrustLensReader?.stop();
       shown=signature;fabHolder.replaceChildren();card=null;live.textContent='';
       if(!risks.length){host.remove();panelOpen=false;return;}
       if(!host.isConnected)document.documentElement.appendChild(host);
@@ -245,12 +247,41 @@
       const view=h('button',{onclick:()=>{panelOpen=true;renderFab();panelEl?.querySelector('button')?.focus();}},tr('viewDetails'));
       const dismiss=h('button',{'data-dismiss':'',onclick:()=>{risks.forEach(r=>dismissed.add(key(r)));panelOpen=false;renderFab();}},tr('dismiss'));
       card=h('section',{class:'warning-card','aria-label':'TrustLens'},h('strong',{},title),h('q', {style:'display:block'},(f.matched||f.snippet||'').slice(0,100)),h('p',{},why),h('p',{},action),view,dismiss);
+      if(window.TrustLensReader){
+        const audio=window.TrustLensReader?.control(L(),[title,why,action]);
+        const details=h('details',{},h('summary',{style:'padding:10px;cursor:pointer'},tr('listen')),audio);
+        details.ontoggle=()=>{if(!details.open)window.TrustLensReader.stop();schedule();};
+        card.append(details);
+      }
       if(panelOpen){panelEl=buildPanel(currentGrade());card.replaceChildren(panelEl);}
       fabHolder.append(card);place();
       if(!panelOpen)requestAnimationFrame(()=>{if(shown===signature)live.textContent='TrustLens. '+title+'. '+why+' '+action;});
     }
 
+    function reviewFilter(rows,all,sources,topics) {
+      const select=document.createElement('select');
+      select.setAttribute('aria-label',all);
+      select.style.cssText='max-width:100%;min-height:44px;font-size:16px';
+      const first=document.createElement('option');
+      first.textContent=all;first.value='';select.append(first);
+      for(const key of ['source','topic']){
+        const group=document.createElement('optgroup');
+        group.label=key==='source'?sources:topics;
+        for(const name of new Set(rows.map(row=>row[key]))){
+          const option=document.createElement('option');
+          option.textContent=name;option.value=name;option.dataset.key=key;group.append(option);
+        }
+        select.append(group);
+      }
+      select.addEventListener('change',()=>{
+        const key=select.selectedOptions[0]?.dataset.key;
+        for(const row of rows)row.el.hidden=!!key&&row[key]!==select.value;
+      });
+      return select;
+    }
+
     function buildPanel(g) {
+      const rows=[];
       const head = h('header', {}, h('strong', {}, tr('hasWarnings')),
         h('button', { 'aria-label':tr('closeDetails'), onclick: () => { panelOpen = false; renderFab();card?.querySelector('button')?.focus(); }, style: 'background:transparent;color:#fff;border:0;font-size:18px;cursor:pointer' }, '×'));
       head.style.background = '#123c60';
@@ -263,9 +294,14 @@
           h('span', { class: 'dot', style: 'background:' + SEV_COLOR[SEV_NAME[f.severity]] }),
           h('div', {}, h('strong', {}, domT(f)), h('q',{},f.snippet), h('p', {}, I18n.domText(L(),f.type,f.detail)), h('p',{},tr(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')),
             h('button', { onclick: () => focusFinding(f.id) }, tr('showOnPage')))));
+        rows.push({el:panel.lastElementChild,source:tr('domHeading'),topic:domT(f)});
       }
 
       const ps = state.policy;
+      const cookies=[...document.querySelectorAll('p,[role=dialog],aside')].slice(0,120)
+        .filter(el=>el.checkVisibility?.()&&!el.closest('[contenteditable],textarea,[role=textbox]')&&!el.querySelector('[contenteditable],textarea,[role=textbox]'))
+        .flatMap(el=>cookieEvidence(el.innerText.slice(0,1200))).slice(0,6);
+      if(cookies.length)panel.append(h('details',{},h('summary',{},tr('viewDetails')+({en:' · Cookies',hi:' · कुकी',kn:' · ಕುಕೀ'}[L()])),...cookies.map(x=>h('p',{},x))));
       panel.appendChild(h('h4', {}, tr('polHeading') + ' (' + ps.findings.length + ')'));
       if (ps.status === 'loading') panel.appendChild(h('div', { class: 'muted' }, tr('reading')));
       else if (ps.status === 'failed' || ps.status === 'partial') panel.appendChild(h('div', {}, tr('failed')));
@@ -280,12 +316,16 @@
           h('span', { class: 'dot', style: 'background:' + SEV_COLOR[f.severity] }),
           h('div', {}, h('strong', {}, catOf(f).label), h('p', {}, catOf(f).plain), h('q', {}, f.matched), h('p', {}, f.excerpt),
             h('p', {}, h('em', {}, '→ ' + I18n.action(L(),f.category,f.tip))), btn)));
+        rows.push({el:panel.lastElementChild,source:f.sourceId==='page'?tr('pageSource'):f.sourceId==='consent'?tr('consentSource'):f.sourceLabel,topic:catOf(f).label});
+      }
+      if(rows.length>1){
+        head.after(reviewFilter(rows,tr('hasWarnings'),tr('polHeading'),tr('viewDetails')));
       }
       if (ps.findings.length > 12) panel.appendChild(h('div', { class: 'muted' }, '+' + (ps.findings.length - 12) + ' '+tr('morePopup')));
 
       panel.appendChild(h('div', { class: 'foot' },
         h('button', { onclick: () => runScan(true) }, tr('rescan')),
-        h('button', { onclick: () => runPolicy(true) }, tr('readPolicy'))));
+        mobile ? null : h('button', { onclick: () => runPolicy(true) }, tr('readPolicy'))));
       return panel;
     }
 
@@ -315,6 +355,7 @@
       render() { renderBoxes(); renderFab(); },
       focusFinding,
       destroy() {
+        window.TrustLensReader?.stop();
         if(mobile)for(const event of ['resize','scroll'])window.visualViewport?.removeEventListener(event,schedule);
         removeEventListener('scroll', schedule, true); removeEventListener('resize', schedule); host.remove(); boxes.clear(); },
     };
@@ -354,10 +395,60 @@
     return { text, segs };
   }
 
+  function policyParts(label,text) {
+    // A shared URL may have distinct terms and privacy anchors.
+    if (/privacy/i.test(label) && /terms|conditions/i.test(label)) {
+      const heading=/^(?:\d+[.)]?\s*)?privacy(?: policy| notice| and tracking| statement)?\s*$/im.exec(text);
+      if(heading && heading.index>20){
+        const before=text.slice(0,heading.index);
+        if(before.trim().length>20)return [
+          {label:'Terms & Conditions',text:before},
+          {label:'Privacy Policy',text:text.slice(heading.index)}
+        ];
+      }
+    }
+    return [{label,text}];
+  }
+  function cookieEvidence(text){
+    return [...new Set(text.split(/\n|(?<=[.!?])\s+/).map(x=>x.trim())
+      .filter(x=>x.length>16 && /\bcookies?\b/i.test(x)).map(x=>x.slice(0,450)))].slice(0,6);
+  }
+
+  function shopDescriptions(json) {
+    if (!json) return '';
+    const lines = new Set();
+    function readRich(node, depth = 0) {
+      if (depth > 24 || !node) return;
+      if (node.nodeType === 'text' && typeof node.value === 'string') return node.value;
+      if (!Array.isArray(node.content)) return '';
+      const text = node.content.map(child => readRich(child, depth+1)).join('');
+      return text + (node.nodeType === 'paragraph' ? '\n' : '');
+    }
+    try {
+      const initial = JSON.parse(json)?.props?.initialState;
+      const state = typeof initial === 'string' ? JSON.parse(initial) : initial;
+      const entries = state?.reducer?.shopPage?.shopPage?.entries;
+      if (!Array.isArray(entries)) return '';
+      for (const entry of entries) {
+        for (const description of entry?.data?.description || []) {
+          for (const part of description?.fields?.categoryDescriptionText || []) {
+            const fields = part?.fields;
+            for (const value of [fields?.descriptionText, readRich(fields?.richDescription)]) {
+              if (typeof value === 'string' && value.trim()) lines.add(value.trim());
+            }
+          }
+        }
+      }
+      return [...lines].join('\n');
+    } catch { return ''; }
+  }
+
   function htmlToText(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
+    const descriptions=shopDescriptions(doc.querySelector('script#__NEXT_DATA__[type="application/json"]')?.textContent);
     doc.querySelectorAll(EXCLUDE).forEach((e) => e.remove());
-    return flatten(doc.body || doc.documentElement, false).text;
+    const visible=flatten(doc.body || doc.documentElement, false).text;
+    return descriptions&&!visible.includes(descriptions)?visible+'\n'+descriptions:visible;
   }
 
   // ------------------------------------------------------------------ policy discovery
@@ -494,7 +585,8 @@
         if (!r.ok) { sources.push({ id: 'link' + i, label: l.label, url: l.url, error: r.error || 'Could not fetch' }); return; }
         const text = r.pdf ? r.text : htmlToText(r.text);
         if (!r.pdf && text.length < 400) { sources.push({ id: 'link' + i, label: l.label, url: l.url, error: 'Page text not readable (it may load dynamically). Open it and use the popup’s paste box.' }); return; }
-        results.push({ id: 'link' + i, label: l.label, url: l.url, res: Policy.analyze(text), chars: text.length });
+        policyParts(l.label,text).forEach((part,j)=>results.push({id:'link'+i+'-'+j,
+          label:part.label,url:l.url,res:Policy.analyze(part.text),chars:part.text.length}));
       }));
     }
     if (run !== policyRun) return;

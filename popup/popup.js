@@ -41,6 +41,7 @@
 
   // ---- tabs
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+    window.TrustLensReader?.stop();
     document.querySelectorAll('.tabs button').forEach((x) => {x.classList.toggle('on', x === b);x.setAttribute('aria-pressed',String(x===b));});
     for (const n of ['page', 'paste', 'settings']) $('tab-' + n).hidden = n !== b.dataset.tab;
   }));
@@ -50,6 +51,7 @@
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[SEV[f.severity]] }),
       h('div', {}, h('strong', {}, I18n.domTitle(L(), f.type, f.title)), h('b',{class:'severity'},t(SEV[f.severity])), h('p', {}, I18n.domText(L(),f.type,f.detail)),
         f.snippet ? h('q', {}, f.snippet) : null, h('p',{class:'tipline'},t(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')),
+        window.TrustLensReader?.control(L(),[I18n.domTitle(L(),f.type,f.title),I18n.domText(L(),f.type,f.detail),t(mobile?mobile.action(f.type):f.type==='prechecked'?'uncheck':'checkChoice')]),
         !compact ? h('button', { onclick: () => send({ type: 'tl:focus', id: f.id }) }, t('showOnPage')) : null));
   }
   function clauseItem(f, canShow) {
@@ -57,6 +59,7 @@
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[f.severity] }),
       h('div', {}, h('strong', {}, c.label + ' '), h('span', { class: 'sub' }, '(' + t(f.severity) + ')'),
         h('p', {}, c.plain), h('q', {}, f.matched), h('p', {}, f.excerpt), h('div', { class: 'tipline' }, '→ ' + I18n.action(L(),f.category,f.tip)),
+        window.TrustLensReader?.control(L(),[c.label,c.plain,I18n.action(L(),f.category,f.tip)]),
         canShow ? h('button', { onclick: () => send({ type: 'tl:focus', kind: 'clause', id: f.key }) }, t('showInText')) : null));
   }
   function fill(el, nodes, emptyText) {
@@ -65,8 +68,25 @@
     else nodes.forEach((n) => el.append(n));
   }
 
+  function grouped(items, renderItem) {
+    const groups = new Map();
+    for (const item of items) {
+      const key = item.category || item.type;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    }
+    return Array.from(groups.values(), ([first, ...more]) => {
+      const primary = renderItem(first);
+      if (!more.length) return primary;
+      return h('div',{}, primary, h('details',{},
+        h('summary',{style:'cursor:pointer;padding:8px;font-weight:600'},t('viewDetails')+' (+'+more.length+')'),
+        more.map(renderItem)));
+    });
+  }
+
   let refreshTimer;
   function render(s) {
+    window.TrustLensReader?.stop();
     lastState=s;
     clearTimeout(refreshTimer);
     if(mobile){
@@ -101,7 +121,7 @@
     }
     $('draft').disabled=!warnings.length;
     $('domCount').textContent = s.domFindings.length;
-    fill($('domList'), s.domFindings.map(f=>domItem(f)), t('noDom'));
+    fill($('domList'), grouped(s.domFindings,f=>domItem(f)), t('noDom'));
     $('polCount').textContent = s.policy.findings.length;
     const src = $('polSources'); src.textContent = '';
     if (s.policy.status === 'loading') src.append(h('div', {}, t('reading')));

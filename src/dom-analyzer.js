@@ -293,6 +293,8 @@
           continue;
         }
         if (!OPTOUT.test(text) || !isVisible(el)) continue;
+        // Keyboard navigation shortcuts are not consent choices.
+        if (/^skip (?:to (?:the )?(?:main )?(?:content|navigation|menu|footer)|navigation)\b/i.test(text)) continue;
 
         const s = cs(el);
         const fs = parseFloat(s.fontSize) || 14;
@@ -304,7 +306,7 @@
         if (op <= 0.55) reasons.push('faded out');
         if (reasons.length) {
           add('hidden_optout', el, 3, 'Hard-to-see way to say "no"',
-            'The opt-out ("' + text.slice(0, 40) + '") is hidden with ' + reasons.join(' and ') + '. The accept path is made far easier to find.', { snippet: text });
+            'The opt-out is hard to see due to ' + reasons.join(' and ') + '. The accept path is made far easier to find.', { snippet: text });
           continue;
         }
         // lopsided: plain link vs a much bigger primary button nearby
