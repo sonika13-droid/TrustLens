@@ -83,6 +83,69 @@ const server=http.createServer((req,res)=>{
     await sleep(650);assert.equal((await state()).active,false);
     await popup.evaluate(()=>document.querySelector('#rescan').click());await sleep(350);
     assert.ok((await state()).active);
+    // Navigate between fictional states while offline. Compare expected categories, not scores.
+    const cases=[
+      ['prechecked','<label><input checked type=checkbox>Add insurance ₹49</label>'],
+      ['basket_extra','<p>Gift wrap automatically added to your basket ₹29</p>'],
+      ['extra_fee','<small style="font-size:10px">Processing fee ₹35</small>'],
+      ['auto_debit','<p>Your plan is billed monthly until you cancel.</p>'],
+      ['confirmshaming','<button>No, I hate saving money</button>'],
+      ['cancellation_obstruction','<p>You may cancel only by registered post.</p>'],
+      ['data_sharing','<p>Your personal data may be shared with third parties for marketing.</p>'],
+      ['permission_request','<p>Please allow access to your contact list.</p>'],
+      ['hidden_optout','<button style="font-size:9px">No thanks</button>'],
+      ['fake_timer','<p>Offer ends <span class="timer">00:05:00</span></p>'],
+      [null,'<label><input type=checkbox>Add insurance ₹49</label>'],
+      [null,'<p>Processing fee ₹0</p><p>Total ₹500</p>'],
+      [null,'<p>Exercise time remaining <span class="timer">00:05:00</span></p>'],
+      [null,'<p>No gift wrap automatically added to your basket ₹29</p>'],
+      [null,'<p>Your order is ready for pickup.</p>']
+    ];
+    let missed=0,alarms=0,visible=0;
+    for(const [ix,[expected,html]] of cases.entries()){
+      await page.evaluate((html,ix)=>{
+        history.pushState({},'','/example'+ix);
+        document.body.innerHTML='<h1>Checkout</h1>'+html+'<button>Pay</button>';
+      },html,ix);
+      await sleep(expected==='fake_timer'?3700:650);
+      const s=await state();
+      const labels=[...s.domFindings.map(f=>f.type),...s.policy.findings.map(f=>f.category)];
+      if(expected&&!labels.includes(expected))missed++;
+      if(!expected&&labels.length)alarms++;
+      const warning=await card();
+      if(warning?.visible)visible++;
+      console.log(ix,expected,labels,warning?.visible||false);
+    }
+    console.log({missed,alarms,visible});
+    assert.equal(missed+alarms,0);
+    await page.evaluate(()=>{
+      document.body.insertAdjacentHTML('beforeend','<dialog><p>Handling fee ₹33</p><button>Confirm</button></dialog>');
+      document.querySelector('dialog').showModal();
+    });
+    await sleep(650);
+    assert.ok((await state()).domFindings.some(f=>f.type==='extra_fee'));
+    assert.equal((await card()).visible,false);
+    await page.evaluate(()=>{
+      document.querySelector('dialog').close();
+      document.body.insertAdjacentHTML('beforeend','<div style="height:1500px">Products</div><p>Processing fee ₹57</p>');
+      scrollTo(0,document.body.scrollHeight);
+    });
+    await sleep(650);
+    assert.match((await card()).text,/₹57/);
+    for(const lang of ['hi','kn','en']){
+      await popup.select('#lang',lang);
+      await sleep(500);
+      assert.equal(await popup.evaluate(()=>document.documentElement.lang),lang);
+      const text=(await card()).text;
+      assert.match(text,lang==='hi'?/शुल्क/:lang==='kn'?/ಶುಲ್ಕ/:/extra fee/);
+    }
+    for(const width of [320,360,390,412,768]){
+      await popup.setViewport({width,height:750});
+      assert.ok(await popup.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#rescan').offsetHeight>=44));
+    }
+    await page.evaluate(()=>document.body.replaceChildren());
+    await sleep(550);
+    assert.equal(await card(),null);
     assert.ok(hits.every(path=>path==='/'||path==='/favicon.ico'),JSON.stringify(hits));
     assert.deepEqual(errors,[]);
     await browser.uninstallExtension(ext);
