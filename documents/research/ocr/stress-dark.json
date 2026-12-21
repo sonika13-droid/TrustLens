@@ -1,0 +1,73 @@
+{
+  "split": "stress",
+  "version": "current",
+  "variant": "dark",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "7d812ca5dcbed85d528c5adad0a7feb4d26f96d888ba4416bf02ec33f5d4efd7",
+  "manifest": "c79c6175f4583a21761ff48d03c2e9f324444af001f5985bcd8d1860da6a159c",
+  "rows": [
+    {
+      "file": "night.jpg",
+      "text": "Your subscription renews automatically.\nINR 125.00\nCheck the cancellation fee.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6",
+        "line crop / 7"
+      ],
+      "ms": 1883,
+      "peakMiB": 598,
+      "edits": 1,
+      "chars": 78,
+      "wordEdits": 1,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "separated.png",
+      "text": "Your subscription renews automatically.\nINR 185.00\nCheck the cancellation fee.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 11",
+        "line crop / 7"
+      ],
+      "ms": 3217,
+      "peakMiB": 733,
+      "edits": 1,
+      "chars": 78,
+      "wordEdits": 1,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.01282051282051282,
+    "wer": 0.1,
+    "exact": [
+      0,
+      2
+    ],
+    "phrases": [
+      4,
+      4
+    ],
+    "missing": [
+      0,
+      6
+    ],
+    "meanMs": 2550,
+    "peakMiB": 733
+  }
+}

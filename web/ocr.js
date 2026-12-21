@@ -127,11 +127,14 @@ window.TrustLensOCR=(()=>{
       Math.min(a.x+a.w,b.x+b.w)>=Math.max(a.x,b.x);
   }
   function reconcile(rows,other,{extend=false}={}){
-    const result=rows.map(r=>({...r}));
+    const result=rows.map(r=>({...r})),used=new Set();
     for(const b of other){
-      const i=result.findIndex(a=>sameLine(a,b));
-      if(i<0){if(extend)result.push({...b});continue}
-      const a=result[i];
+      // Match each source line at most once. Never merge two rows within a single pass.
+      const candidates=rows.map((a,i)=>({a,i})).filter(({a,i})=>!used.has(i)&&sameLine(a,b));
+      const hit=candidates.find(({a})=>norm(a.text)===norm(b.text))||candidates[0];
+      if(!hit){if(extend)result.push({...b});continue}
+      const {a,i}=hit;
+      used.add(i);
       if(norm(a.text)===norm(b.text))continue;
       // Never resolve a digit disagreement by voting or formatting the number.
       const conflict=a.conflict||((price(a.text)||price(b.text))&&digits(a.text)!==digits(b.text));
@@ -149,7 +152,7 @@ window.TrustLensOCR=(()=>{
       const supported=amount||!!r.text.match(scripts[lang]);
       const keep=supported&&!r.conflict&&r.confidence>=55&&(!price(r.text)||!r.weak);
       const suspect=amount&&/\p{Nd}\s+\p{Nd}/u.test(r.text);
-      if(!keep||suspect||r.weak||r.alternatives||amount&&r.confidence<90)uncertain.push({...r,withheld:!keep});
+      if(!keep||suspect||r.weak||r.alternatives||price(r.text)&&r.h>0&&(r.confidence<90||r.h<12))uncertain.push({...r,withheld:!keep});
       if(!keep)continue;
       accepted.push(r.text);
       if(!amount&&(r.confidence>=75||r.strong>=3))context.push(r.text);
@@ -157,7 +160,7 @@ window.TrustLensOCR=(()=>{
     return {uncertain,text:accepted.join('\n'),valid:validProse(context.join(' '),lang)};
   }
   function aborted(){return new DOMException('Reading cancelled','AbortError')}
-  async function read(file,progress=()=>{},language='eng',onIncomplete=()=>{},{signal,review}={}){
+  async function read(file,progress=()=>{},language='eng',onIncomplete=()=>{},{signal,review,threshold=false}={}){
     if(signal?.aborted)throw aborted();
     if(!Object.hasOwn(scripts,language))throw Error('Unsupported OCR language');
     if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
@@ -216,10 +219,14 @@ window.TrustLensOCR=(()=>{
         const small=local.some(r=>r.h>0&&r.h<14);
         const faint=tile.range>6&&tile.range<100;
         const unclear=local.some(r=>r.weak);
-        if(!first.long&&(sparse||(unclear&&(small||faint||tile.dark||local.length===1))||(!local.length&&tile.range>10))){
-          const enhanced=await frame({enhance:true,zoom:small?3:undefined,binary:faint&&small});
+        // Do not rerun three full models just because the background is dark.
+        const rescue=unclear&&(small||faint||sparse||local.length===1||
+          (tile.dark&&!select(local,language).valid));
+        if(!first.long&&(threshold||rescue||
+            (!local.length&&tile.range>10))){
+          const enhanced=await frame({enhance:true,zoom:small?3:undefined,binary:threshold});
           const mode=sparse||!local.length?11:local.length===1?7:6;
-          const alt=await pass(enhanced,mode,faint&&small?'threshold':'contrast');
+          const alt=await pass(enhanced,mode,threshold?'threshold':'contrast');
           local=reconcile(local,alt,{extend:sparse||!local.length});
         }
         // Re-read only risky prices and small unclear lines. Cap extra work across the entire image.
@@ -230,7 +237,7 @@ window.TrustLensOCR=(()=>{
           const margin=Math.ceil(r.h*.55);
           const top=Math.max(0,Math.floor(r.y-margin));
           const crop={x:0,y:top,w:first.width,h:Math.min(first.height-top,Math.ceil(r.h+2*margin))};
-          const area=await frame({region:crop,zoom:r.h<12?4:2,enhance:true});
+          const area=await frame({region:crop,zoom:r.h<12?4:2,enhance:true,binary:threshold});
           const alt=await pass(area,7,'line crop');
           crops++;
           local=reconcile(local,alt);
@@ -240,6 +247,10 @@ window.TrustLensOCR=(()=>{
       }
 
       const result=select(rows,language);
+      if(language==='mixed'){
+        // Cross-script substitutions can score highly even when the spelling is wrong.
+        for(const r of rows)if(/[\p{Script=Kannada}\p{Script=Devanagari}]/u.test(r.text)&&!result.uncertain.some(u=>u.text===r.text&&u.y===r.y))result.uncertain.push(r);
+      }
       review?.({...result,passes});
       if(!result.valid)throw Error('Unreliable');
       if(result.uncertain.length)onIncomplete();

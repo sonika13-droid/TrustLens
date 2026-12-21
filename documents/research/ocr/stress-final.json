@@ -1,0 +1,158 @@
+{
+  "split": "stress",
+  "version": "current",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "032fa91f500b33a0de8c8c1b55f63a7d611672aef8082aa1ad99cb61d288a8a5",
+  "manifest": "c79c6175f4583a21761ff48d03c2e9f324444af001f5985bcd8d1860da6a159c",
+  "rows": [
+    {
+      "file": "tiny.png",
+      "text": "Your subscription renews automatically.\nCheck fe cancellation fee.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "line crop / 7"
+      ],
+      "ms": 2365,
+      "peakMiB": 593,
+      "edits": 13,
+      "chars": 78,
+      "wordEdits": 3,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 1,
+      "lines": 3
+    },
+    {
+      "file": "compressed.jpg",
+      "text": "",
+      "error": "Unreliable",
+      "partial": false,
+      "passes": [
+        "block / 6",
+        "contrast / 6",
+        "line crop / 7"
+      ],
+      "ms": 3781,
+      "peakMiB": 680,
+      "edits": 78,
+      "chars": 78,
+      "wordEdits": 10,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 2,
+      "missing": 3,
+      "lines": 3
+    },
+    {
+      "file": "night.jpg",
+      "text": "Your subscription renews automatically.\nINR 125.00\nCheck the cancellation fee.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 3126,
+      "peakMiB": 623,
+      "edits": 1,
+      "chars": 78,
+      "wordEdits": 1,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "single.png",
+      "text": "Your subscription renews automatically.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 1335,
+      "peakMiB": 652,
+      "edits": 0,
+      "chars": 39,
+      "wordEdits": 0,
+      "words": 4,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 1
+    },
+    {
+      "file": "separated.png",
+      "text": "Your subscription renews automatically.\nINR 185.00\nCheck the cancellation fee.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 11",
+        "line crop / 7"
+      ],
+      "ms": 5553,
+      "peakMiB": 781,
+      "edits": 1,
+      "chars": 78,
+      "wordEdits": 1,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "spacing.png",
+      "text": "Your subscription renews automatically.\nINR 195.00\nCheck the cancellation fee.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 2480,
+      "peakMiB": 737,
+      "edits": 0,
+      "chars": 78,
+      "wordEdits": 0,
+      "words": 10,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.21678321678321677,
+    "wer": 0.2777777777777778,
+    "exact": [
+      1,
+      5
+    ],
+    "phrases": [
+      9,
+      11
+    ],
+    "missing": [
+      4,
+      16
+    ],
+    "meanMs": 3106.6666666666665,
+    "peakMiB": 781
+  }
+}
