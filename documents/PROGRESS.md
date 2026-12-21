@@ -188,3 +188,7 @@ Android CRX3 packaging and documentation. Added `tools/pack-android.js` (RSA-204
 Verified the released APK and three ZIPs against the v1.2.0 GitHub asset hashes. No changes to the stable release or the separate OCR branch. Removed 118 redundant test trees, an older CRX with the same unpacked files and Finder metadata. Retained one current source directory for each extension target. The Android CRX contains 13 files matching its unpacked tree. SHA-256 is 683b7b0930c61b91e8d855b1b8ba885211070d6cd7fbb6d3c4caf36e667d2a5c.
 
 Recheck passed 163 Node tests and the five-width desktop Chrome extension suite. Ten scripted risk cases showed their expected categories and five benign cases stayed quiet. Frozen policy micro P 1.00, R 0.63, F1 0.77. See the updated [guide and emulated screenshot](guides/ANDROID-EXTENSION.md). User approved a standalone CRX prerelease. Device installation, mobile performance, TalkBack and native review remain pending.
+
+## Integration of supplied Claude sources
+
+Start at e97cacb. Verified main 9b2c281 and OCR ce8701f. Missing deployment exclusion reproduced and fixed before first push. No release or deployment.
