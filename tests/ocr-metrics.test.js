@@ -23,3 +23,16 @@ test('synthetic splits have disjoint, hash-verified images and exact reference p
   }
  }
 });
+
+test('frozen results can be recalculated from both saved drafts',()=>{
+ const truth=JSON.parse(fs.readFileSync(__dirname+'/fixtures/ocr/frozen/truth.json'));
+ for(const version of ['baseline','final']){
+  const report=JSON.parse(fs.readFileSync(__dirname+'/../documents/research/ocr/frozen-'+version+'.json'));
+  assert.equal(report.rows.length,truth.length);
+  report.rows.forEach((row,i)=>{
+   assert.equal(row.file,truth[i].file);
+   for(const [key,value] of Object.entries(score(truth[i],row.text)))assert.deepEqual(row[key],value);
+  });
+  assert.deepEqual(summary(report.rows),report.summary);
+ }
+});
