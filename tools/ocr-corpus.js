@@ -24,30 +24,44 @@ function cases(test){
   ['dark-mixed','mixed',[kn,hi,cancel],[kn,hi,cancel],[],{dark:true,size:21}]
  ];
 }
+// Additional development probes for sparse layout and low-resolution rescue, never pooled with frozen.
+function stress(){
+ const copy=['Your subscription renews automatically.','INR 195.00','Check the cancellation fee.'];
+ const labels=['subscription renews','cancellation fee'];
+ return [
+  ['tiny','eng',copy,labels,['INR 195.00'],{size:8}],
+  ['compressed','eng',copy,labels,['INR 195.00'],{size:10,faint:true,jpeg:true}],
+  ['night','eng',copy,labels,['INR 195.00'],{size:10,dark:true,jpeg:true}],
+  ['single','eng',[copy[0]],[labels[0]],[],{size:8,faint:true}],
+  ['separated','eng',copy,labels,['INR 195.00'],{size:10,step:220,dark:true,stagger:true}],
+  ['spacing','eng',copy,labels,['INR 195.00'],{size:15,step:195,stagger:true}]
+ ];
+}
 (async()=>{
  const browser=await require('puppeteer-core').launch({executablePath:process.env.CHROME,headless:true});
  try{
  const p=await browser.newPage();await p.setOfflineMode(true);
- for(const split of ['development','frozen']){
+ for(const split of (process.argv.includes('--stress')?['stress']:['development','frozen'])){
   const dir=root+'/'+split;
   fs.mkdirSync(dir,{recursive:true});
   const labels=[];
-  for(const [id,lang,lines,phrases,amounts,style] of cases(split==='frozen')){
+  for(const [id,lang,lines,phrases,amounts,style] of (split==='stress'?stress():cases(split==='frozen'))){
     const {size,dpr=1,width=500,step=size*2+10,dark,faint,jpeg}=style;
     const height=step*(lines.length-1)+Math.max(60,3*size);
     await p.setViewport({width,height,deviceScaleFactor:dpr});
     await p.setContent('<body style="margin:0"></body>');
-    const truth=await p.evaluate(({lines,step,size,dark,faint})=>{
+    const truth=await p.evaluate(({lines,step,size,dark,faint,stagger})=>{
       document.body.style.cssText='margin:0;background:'+(dark?'#152236':'white')+';color:'+(dark?'#eaeef3':faint?'#c3c3c3':'#171717');
       return lines.map((text,i)=>{
         const d=document.createElement('div');
         d.style.cssText='position:absolute;white-space:pre;left:16px;top:'+(10+i*step)+'px;font:'+size+'px/1.7 sans-serif';
+        if(stagger&&i%2)d.style.left='280px';
         d.textContent=text;document.body.append(d);
         const r=d.getBoundingClientRect();
         if(r.right>innerWidth||r.bottom>innerHeight)throw Error('Clipped reference '+text);
         return d.innerText;
       });
-    },{lines,step,size,dark,faint});
+    },{lines,step,size,dark,faint,stagger:style.stagger});
     assert.deepEqual(truth,lines);
     for(const a of [...amounts,...phrases])assert.ok(lines.includes(a)||lines.some(s=>s.includes(a)));
     const file=id+(jpeg?'.jpg':'.png');

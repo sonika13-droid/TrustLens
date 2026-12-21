@@ -28,11 +28,27 @@ function summary(rows){
   phrases:[sum('recalled'),sum('phrases')],missing:[sum('missing'),sum('lines')],
   meanMs:sum('ms')/rows.length,peakMiB:Math.max(...rows.map(r=>r.peakMiB))||null};
 }
-async function run(split,version,output){
- assert.ok(['development','frozen'].includes(split));
+// Development-only paired removals. No feature switches are exposed to the web app.
+function ablate(source,variant){
+ const replacements={
+  mono:["language==='mixed'?['eng','hin','kan']:[language]", "language==='mixed'?['eng']:[language]"],
+  untiled:['const long=height>3000','const long=false&&height>3000'],
+  block:['pass(enhanced,mode,','pass(enhanced,6,'],
+  original:['if(!first.long&&(sparse','if(false&&!first.long&&(sparse'],
+  nocrop:['for(const r of targets){','for(const r of []){'],
+  grey:['binary:faint&&small','binary:false'],
+  native:['enhance:true,zoom:small?3:undefined','enhance:false,zoom:small?3:undefined']
+ };
+ if(!variant)return source;
+ const [before,after]=replacements[variant];
+ assert.ok(source.includes(before));return source.replace(before,after);
+}
+async function run(split,version,output,variant,subset){
+ assert.ok(['development','frozen','stress'].includes(split));
  const dir='tests/fixtures/ocr/'+split+'/';
  const truth=fs.readFileSync(dir+'truth.json');
- const code=version==='current'?fs.readFileSync('web/ocr.js','utf8'):cp.execFileSync('git',['show',version+':web/ocr.js'],{encoding:'utf8'});
+ if(variant||subset)assert.notEqual(split,'frozen');
+ const code=ablate(version==='current'?fs.readFileSync('web/ocr.js','utf8'):cp.execFileSync('git',['show',version+':web/ocr.js'],{encoding:'utf8'}),variant);
  const browser=await require('puppeteer-core').launch({executablePath:process.env.CHROME,headless:true});
  const rows=[];
  let sampler;
@@ -48,8 +64,9 @@ async function run(split,version,output){
     'while($null -ne ($line=[Console]::ReadLine())){$total=0;foreach($id in $line.Split(",")){try{$total+=[Diagnostics.Process]::GetProcessById([int]$id).WorkingSet64}catch{}};[Console]::WriteLine($total)}'],{windowsHide:true});
    require('node:readline').createInterface({input:sampler.stdout}).on('line',n=>peak=Math.max(peak,Math.round(Number(n)/1048576)));
   }
-  const report={split,version,chrome:await browser.version(),code:hash(code),manifest:hash(truth),rows};
+  const report={split,version,variant,chrome:await browser.version(),code:hash(code),manifest:hash(truth),rows};
   for(const ref of JSON.parse(truth)){
+    if(subset&&!subset.split(',').includes(ref.file.split('.')[0]))continue;
     const buf=fs.readFileSync(dir+ref.file);assert.equal(hash(buf),ref.sha256);
     peak=0;
     const timer=sampler&&setInterval(async()=>{
@@ -76,4 +93,4 @@ async function run(split,version,output){
  }finally{sampler?.stdin.end();await browser.close()}
 }
 if(require.main===module)run(...process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1});
-module.exports={score,summary};
+module.exports={score,summary,run};

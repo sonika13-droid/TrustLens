@@ -1,0 +1,295 @@
+{
+  "split": "development",
+  "version": "current",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "48dfdeb7188467ed8550d2c4a74dea170557f80436ddce6e6b3c938b78466ebc",
+  "manifest": "ab44c68956dacfa474db6f64122a5fbc2c75fe670f90fe5b49eed007d0ab93d8",
+  "rows": [
+    {
+      "file": "bill.png",
+      "text": "Your plan is billed monthly.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "line crop / 7"
+      ],
+      "ms": 1007,
+      "peakMiB": 586,
+      "edits": 11,
+      "chars": 39,
+      "wordEdits": 2,
+      "words": 7,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "hindi.png",
+      "text": "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "line crop / 7"
+      ],
+      "ms": 1066,
+      "peakMiB": 574,
+      "edits": 11,
+      "chars": 49,
+      "wordEdits": 2,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "kannada.png",
+      "text": "",
+      "error": "Unreliable",
+      "partial": false,
+      "passes": [
+        "block / 6",
+        "alternate scale / 6"
+      ],
+      "ms": 920,
+      "peakMiB": 610,
+      "edits": 36,
+      "chars": 36,
+      "wordEdits": 5,
+      "words": 5,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 2,
+      "lines": 2
+    },
+    {
+      "file": "dark.png",
+      "text": "Order summary\nYour plan is billed monthly.\nINR 74.50\nCancel before the trial ends.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6",
+        "contrast / 6",
+        "line crop / 7"
+      ],
+      "ms": 2985,
+      "peakMiB": 696,
+      "edits": 0,
+      "chars": 82,
+      "wordEdits": 0,
+      "words": 14,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 4
+    },
+    {
+      "file": "sparse.png",
+      "text": "Order summary\nINR 74.50\nCancel before the trial ends.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6",
+        "contrast / 11",
+        "line crop / 7"
+      ],
+      "ms": 1917,
+      "peakMiB": 595,
+      "edits": 0,
+      "chars": 53,
+      "wordEdits": 0,
+      "words": 9,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "small.png",
+      "text": "Cancel before the trial ends.\nYour plan is billed monthly.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6",
+        "line crop / 7"
+      ],
+      "ms": 1417,
+      "peakMiB": 597,
+      "edits": 7,
+      "chars": 65,
+      "wordEdits": 1,
+      "words": 11,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 3
+    },
+    {
+      "file": "line.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 624,
+      "peakMiB": 596,
+      "edits": 1,
+      "chars": 30,
+      "wordEdits": 1,
+      "words": 4,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 1
+    },
+    {
+      "file": "faint.jpg",
+      "text": "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6",
+        "line crop / 7"
+      ],
+      "ms": 1671,
+      "peakMiB": 595,
+      "edits": 7,
+      "chars": 45,
+      "wordEdits": 1,
+      "words": 9,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "mixed.png",
+      "text": "Your plan is billed monthly.\nहर महीने आपके खाते से पैसे काटे जाएंगे\nಪ್ರತಿ SONY) ಹಣ ಕಡಿತವಾಗುತ್ತದೆ\nINR 74.50",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 3472,
+      "peakMiB": 716,
+      "edits": 6,
+      "chars": 107,
+      "wordEdits": 1,
+      "words": 19,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 3,
+      "missing": 0,
+      "lines": 4
+    },
+    {
+      "file": "scroll.png",
+      "text": "Your item 1 is ready for pickup.\nYour item 2 is ready for pickup.\nYour item 3 is ready for pickup.\nYour item 4 is ready for pickup.\nYour item 5 is ready for pickup.\nYour plan is billed monthly.\n249.00\nYour item 6 is ready for pickup.\nYour item 7 is ready for pickup.\nYour item 8 is ready for pickup.\nYour item 9 is ready for pickup.\nYour item 10 is ready for pickup.\nCancel before the trial ends.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6",
+        "block / 6",
+        "line crop / 7",
+        "block / 6"
+      ],
+      "ms": 4272,
+      "peakMiB": 618,
+      "edits": 0,
+      "chars": 396,
+      "wordEdits": 0,
+      "words": 81,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 13
+    },
+    {
+      "file": "low.jpg",
+      "text": "Order summary\nCancel before the trial ands\nINR 74 50",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6"
+      ],
+      "ms": 1454,
+      "peakMiB": 621,
+      "edits": 3,
+      "chars": 53,
+      "wordEdits": 3,
+      "words": 9,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "dark-mixed.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ\nहर महीने आपके खाते से पैसे काटे जाएंगे\nCancel before the trial ends.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6"
+      ],
+      "ms": 8079,
+      "peakMiB": 717,
+      "edits": 1,
+      "chars": 98,
+      "wordEdits": 1,
+      "words": 17,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 2,
+      "phrases": 3,
+      "missing": 0,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.0788224121557455,
+    "wer": 0.08717948717948718,
+    "exact": [
+      4,
+      10
+    ],
+    "phrases": [
+      14,
+      19
+    ],
+    "missing": [
+      6,
+      42
+    ],
+    "meanMs": 2407,
+    "peakMiB": 717
+  }
+}

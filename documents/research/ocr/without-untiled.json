@@ -1,0 +1,50 @@
+{
+  "split": "development",
+  "version": "current",
+  "variant": "untiled",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "6dca1fbc7fd778c3a9c19e085515502b6513b644a07eed0d732d7b0f0a2d909c",
+  "manifest": "ab44c68956dacfa474db6f64122a5fbc2c75fe670f90fe5b49eed007d0ab93d8",
+  "rows": [
+    {
+      "file": "scroll.png",
+      "text": "Your tem 1 is ready for pickup.\nYour tem 2 is ready for pickup.\nYour item 3 is ready for pickup.\nYour item 4 is ready for pickup.\nYour item 5 is ready for pickup.\nYour plan is billed monthly.\n249.00\nYour item 6 is ready for pickup.\nYour item 7 is ready for pickup.\nYour tem 8 is ready for pickup.\nYour item 8 is ready for pickup.\nYour item 10 is ready for pickup.\nCancel before the trial ends.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 11"
+      ],
+      "ms": 23317,
+      "peakMiB": 662,
+      "edits": 4,
+      "chars": 396,
+      "wordEdits": 4,
+      "words": 81,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 13
+    }
+  ],
+  "summary": {
+    "cer": 0.010101010101010102,
+    "wer": 0.04938271604938271,
+    "exact": [
+      1,
+      1
+    ],
+    "phrases": [
+      2,
+      2
+    ],
+    "missing": [
+      0,
+      13
+    ],
+    "meanMs": 23317,
+    "peakMiB": 662
+  }
+}

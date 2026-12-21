@@ -1,21 +1,50 @@
 // Decode the bundled runtime only on demand. Pixels never go to an API.
 window.TrustLensOCR=(()=>{
-  async function prepare({data:{file,assets,language,retry=false}}){
+  // This function is serialized into a disposable pixel worker. Keep it self-contained.
+  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary}}){
     try{
       const bitmap=await createImageBitmap(file);
-      const {width:w,height:h}=bitmap;
-      if(w*h>16000000||Math.min(w,h)<24)throw Error();
-      // Preserve Kannada glyphs at native resolution when the input is already large.
-      const native=language==='kan'&&w>=1000;
-      const scale=Math.min(native!==retry?1:2,3000/Math.max(w,h));
-      const canvas=new OffscreenCanvas(Math.round(w*scale),Math.round(h*scale));
+      const {width,height}=bitmap;
+      if(width*height>16000000||Math.min(width,height)<24)throw Error();
+      const long=height>3000&&height>width*2;
+      const tileHeight=long?Math.min(2200,Math.max(1400,Math.ceil(height/6)+160)):height;
+      if(long&&height>12000)throw Error();
+      const {x,y,w,h}=region||{x:0,y:0,w:width,h:tileHeight};
+      const native=language==='kan'&&width>=1000;
+      const scale=Math.min(zoom||(native!==retry?1:2),3000/Math.max(w,h),Math.sqrt(3500000/(w*h)));
+      const canvas=new OffscreenCanvas(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));
       const ctx=canvas.getContext('2d');
       ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-      const bytes=s=>Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-      const image=await (await canvas.convertToBlob()).arrayBuffer();
-      const main=bytes(assets.main),runtime=bytes(assets.worker);
-      postMessage({scale,x:0,y:0,image:new Uint8Array(image),main,runtime},[image,main.buffer,runtime.buffer]);
+      if(region||long)ctx.drawImage(bitmap,x,y,w,h,0,0,canvas.width,canvas.height);
+      else ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      bitmap.close();
+      // Encode the untouched candidate before pixel readback changes GPU rasterisation.
+      const source=enhance?null:await canvas.convertToBlob();
+      const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),p=pixels.data;
+      let total=0,lo=255,hi=0;
+      for(let i=0;i<p.length;i+=4){
+        const g=(77*p[i]+150*p[i+1]+29*p[i+2])>>8;
+        total+=g;lo=Math.min(lo,g);hi=Math.max(hi,g);
+        if(enhance)p[i]=g;
+      }
+      const dark=total/(p.length/4)<120,range=hi-lo;
+      if(enhance){
+        for(let i=0;i<p.length;i+=4){
+          let value=(dark?hi-p[i]:p[i]-lo)*255/Math.max(1,range);
+          if(binary)value=value<155?0:255;
+          p[i]=p[i+1]=p[i+2]=value;
+        }
+        ctx.putImageData(pixels,0,0);
+      }
+      const image=await (source||await canvas.convertToBlob()).arrayBuffer();
+      const result={scale,x,y,w,h,width,height,long,dark,range,image:new Uint8Array(image)};
+      const transfer=[image];
+      if(initial){
+        const bytes=s=>Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+        result.main=bytes(assets.main);result.runtime=bytes(assets.worker);
+        transfer.push(result.main.buffer,result.runtime.buffer);
+      }
+      postMessage(result,transfer);
     }catch{postMessage(null);}
   }
   async function decode(file,assets,language,options,signal){
@@ -28,7 +57,7 @@ window.TrustLensOCR=(()=>{
         timer=setTimeout(()=>reject(Error('Decode timeout')),20000);
         thread.onerror=reject;
         thread.onmessage=e=>e.data?resolve(e.data):reject(Error('Decode failed'));
-        thread.postMessage({file,language,...options,assets:{main:assets.main,worker:assets.worker}});
+        thread.postMessage({file,language,...options,assets:options.initial&&{main:assets.main,worker:assets.worker}});
       });
     }finally{signal.removeEventListener("abort",stop);clearTimeout(timer);thread?.terminate();URL.revokeObjectURL(src);}
   }
@@ -75,7 +104,7 @@ window.TrustLensOCR=(()=>{
       return {text:group.map(w=>w.text).join(' '),x,y,
         w:Math.max(...group.map(t=>t.x+t.w))-x,h:Math.max(...group.map(t=>t.y+t.h))-y,
         confidence:group.reduce((n,w)=>n+w.confidence,0)/group.length,
-        weak:group.some(w=>!(w.confidence>=75))};
+        strong:group.filter(w=>w.confidence>=85).length,weak:group.some(w=>!(w.confidence>=75))};
     }).sort(order);
     return {mode,raw:data.text||rows.map(r=>r.text).join('\n'),words,rows};
   }
@@ -89,16 +118,41 @@ window.TrustLensOCR=(()=>{
       /\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(text);
     return (text.match(scripts[lang])||[]).length>=6&&text.split(/\s+/).length>=2;
   }
+  const price=s=>numeric(s)||/\p{Sc}|\bINR\b|\p{Nd}+[,.]\p{Nd}+/u.test(s);
+  const digits=s=>(s.match(/\p{Nd}+(?:[.,]\p{Nd}+)*/gu)||[]).join('|');
+  function sameLine(a,b){
+    if(!a.h||!b.h||!a.w||!b.w)return false;
+    const h=Math.min(a.h,b.h);
+    return Math.abs((a.y+a.h/2)-(b.y+b.h/2))<h*.68&&
+      Math.min(a.x+a.w,b.x+b.w)>=Math.max(a.x,b.x);
+  }
+  function reconcile(rows,other,{extend=false}={}){
+    const result=rows.map(r=>({...r}));
+    for(const b of other){
+      const i=result.findIndex(a=>sameLine(a,b));
+      if(i<0){if(extend)result.push({...b});continue}
+      const a=result[i];
+      if(norm(a.text)===norm(b.text))continue;
+      // Never resolve a digit disagreement by voting or formatting the number.
+      const conflict=a.conflict||((price(a.text)||price(b.text))&&digits(a.text)!==digits(b.text));
+      const choose=!conflict&&a.weak&&b.confidence>a.confidence+5&&b.text.length>=a.text.length*.75;
+      const win=choose?b:a,lose=choose?a:b;
+      result[i]={...win,conflict,alternatives:[...new Set([...(a.alternatives||[]),lose.text])]};
+    }
+    return result.sort(order);
+  }
+  function norm(s){return s.normalize('NFC').replace(/\s+/gu,' ').trim()}
   function select(rows,lang){
     const accepted=[],uncertain=[],context=[];
     for(const r of rows){
       const amount=numeric(r.text);
       const supported=amount||!!r.text.match(scripts[lang]);
-      const keep=supported&&!r.conflict&&r.confidence>=55&&(!amount||!r.weak);
-      if(!keep||r.weak)uncertain.push({...r,withheld:!keep});
+      const keep=supported&&!r.conflict&&r.confidence>=55&&(!price(r.text)||!r.weak);
+      const suspect=amount&&/\p{Nd}\s+\p{Nd}/u.test(r.text);
+      if(!keep||suspect||r.weak||r.alternatives||amount&&r.confidence<90)uncertain.push({...r,withheld:!keep});
       if(!keep)continue;
       accepted.push(r.text);
-      if(!amount&&r.confidence>=75)context.push(r.text);
+      if(!amount&&(r.confidence>=75||r.strong>=3))context.push(r.text);
     }
     return {uncertain,text:accepted.join('\n'),valid:validProse(context.join(' '),lang)};
   }
@@ -147,9 +201,44 @@ window.TrustLensOCR=(()=>{
         passes.push(result);
         return result.rows;
       }
-      let rows=await pass(first,6,'block');
-      if(language==='kan'&&!select(rows,language).valid)
-        rows=await pass(await frame({retry:true}),6,'alternate scale');
+      let crops=0;
+      let rows=[];
+      const step=first.h-160;
+      for(let y=0;;y+=step){
+        const region=first.long?{x:0,y,w:first.width,h:Math.min(first.h,first.height-y)}:undefined;
+        const tile=y?await frame({region}):first;
+        let local=await pass(tile,6,'block');
+        if(language==='kan'&&!select(local,language).valid&&!first.long){
+          const retry=await pass(await frame({retry:true}),6,'alternate scale');
+          local=select(retry,language).valid?reconcile(retry,local):local;
+        }
+        const sparse=local.length>1&&local.some((r,i)=>i&&r.y-local[i-1].y>Math.max(60,r.h*4));
+        const small=local.some(r=>r.h>0&&r.h<14);
+        const faint=tile.range>6&&tile.range<100;
+        const unclear=local.some(r=>r.weak);
+        if(!first.long&&(sparse||(unclear&&(small||faint||tile.dark||local.length===1))||(!local.length&&tile.range>10))){
+          const enhanced=await frame({enhance:true,zoom:small?3:undefined,binary:faint&&small});
+          const mode=sparse||!local.length?11:local.length===1?7:6;
+          const alt=await pass(enhanced,mode,faint&&small?'threshold':'contrast');
+          local=reconcile(local,alt,{extend:sparse||!local.length});
+        }
+        // Re-read only risky prices and small unclear lines. Cap extra work across the entire image.
+        const targets=local.filter(r=>r.h>0&&(price(r.text)&&(r.weak||r.h<11||(!faint&&r.confidence<93))||r.h<12&&r.weak))
+          .sort((a,b)=>Number(price(b.text))-Number(price(a.text)));
+        for(const r of targets){
+          if(crops>=2||passes.length>=8)break;
+          const margin=Math.ceil(r.h*.55);
+          const top=Math.max(0,Math.floor(r.y-margin));
+          const crop={x:0,y:top,w:first.width,h:Math.min(first.height-top,Math.ceil(r.h+2*margin))};
+          const area=await frame({region:crop,zoom:r.h<12?4:2,enhance:true});
+          const alt=await pass(area,7,'line crop');
+          crops++;
+          local=reconcile(local,alt);
+        }
+        rows=rows.length?reconcile(rows,local,{extend:true}):local;
+        if(!first.long||y+tile.h>=first.height)break;
+      }
+
       const result=select(rows,language);
       review?.({...result,passes});
       if(!result.valid)throw Error('Unreliable');

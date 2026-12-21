@@ -1,0 +1,99 @@
+[
+  {
+    "file": "tiny.png",
+    "lang": "eng",
+    "lines": [
+      "Your subscription renews automatically.",
+      "INR 195.00",
+      "Check the cancellation fee."
+    ],
+    "phrases": [
+      "subscription renews",
+      "cancellation fee"
+    ],
+    "amounts": [
+      "INR 195.00"
+    ],
+    "sha256": "3bcdca4c430bc03a508ecad2e455ea8b020f1d2f5bc06725c9b78da88da046ba"
+  },
+  {
+    "file": "compressed.jpg",
+    "lang": "eng",
+    "lines": [
+      "Your subscription renews automatically.",
+      "INR 195.00",
+      "Check the cancellation fee."
+    ],
+    "phrases": [
+      "subscription renews",
+      "cancellation fee"
+    ],
+    "amounts": [
+      "INR 195.00"
+    ],
+    "sha256": "bf5e5c2d4e0796a4b1ad7bea17fd46619ec9e10092edd43f6ba37b37ae8c48b0"
+  },
+  {
+    "file": "night.jpg",
+    "lang": "eng",
+    "lines": [
+      "Your subscription renews automatically.",
+      "INR 195.00",
+      "Check the cancellation fee."
+    ],
+    "phrases": [
+      "subscription renews",
+      "cancellation fee"
+    ],
+    "amounts": [
+      "INR 195.00"
+    ],
+    "sha256": "3b8e1212c8c4e25741e3523836c1a7c79966c7c3207bc0dc0bb57cd092a93b08"
+  },
+  {
+    "file": "single.png",
+    "lang": "eng",
+    "lines": [
+      "Your subscription renews automatically."
+    ],
+    "phrases": [
+      "subscription renews"
+    ],
+    "amounts": [],
+    "sha256": "e416fac37176ba88ca7a8bbf57b8a9ac5b34fa8942c7d9eeca3ff1bf8d66f156"
+  },
+  {
+    "file": "separated.png",
+    "lang": "eng",
+    "lines": [
+      "Your subscription renews automatically.",
+      "INR 195.00",
+      "Check the cancellation fee."
+    ],
+    "phrases": [
+      "subscription renews",
+      "cancellation fee"
+    ],
+    "amounts": [
+      "INR 195.00"
+    ],
+    "sha256": "72b78b684dc0b74f8842d2bc3d5105e6cfce7c9b1a152b44d12d15635c8e1d08"
+  },
+  {
+    "file": "spacing.png",
+    "lang": "eng",
+    "lines": [
+      "Your subscription renews automatically.",
+      "INR 195.00",
+      "Check the cancellation fee."
+    ],
+    "phrases": [
+      "subscription renews",
+      "cancellation fee"
+    ],
+    "amounts": [
+      "INR 195.00"
+    ],
+    "sha256": "5050e13c5d9fdf5626a52745bc7e5e6b3668f0c28d4dcedb021073d01cca06ee"
+  }
+]

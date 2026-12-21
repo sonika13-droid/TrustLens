@@ -1,0 +1,71 @@
+{
+  "split": "development",
+  "version": "current",
+  "variant": "mono",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "41bd438b03ebd0cc4105736ad70363c4e01ed4ee31f80929b36076b36c2ad193",
+  "manifest": "ab44c68956dacfa474db6f64122a5fbc2c75fe670f90fe5b49eed007d0ab93d8",
+  "rows": [
+    {
+      "file": "mixed.png",
+      "text": "Your plan is billed monthly.\nINR 74.50",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 2943,
+      "peakMiB": 635,
+      "edits": 69,
+      "chars": 107,
+      "wordEdits": 12,
+      "words": 19,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 3,
+      "missing": 2,
+      "lines": 4
+    },
+    {
+      "file": "dark-mixed.png",
+      "text": "Cancel before the trial ends.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6"
+      ],
+      "ms": 7239,
+      "peakMiB": 662,
+      "edits": 69,
+      "chars": 98,
+      "wordEdits": 12,
+      "words": 17,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 1,
+      "phrases": 3,
+      "missing": 2,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.6731707317073171,
+    "wer": 0.6666666666666666,
+    "exact": [
+      1,
+      1
+    ],
+    "phrases": [
+      2,
+      6
+    ],
+    "missing": [
+      4,
+      7
+    ],
+    "meanMs": 5091,
+    "peakMiB": 662
+  }
+}

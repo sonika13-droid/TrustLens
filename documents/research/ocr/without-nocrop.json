@@ -1,0 +1,114 @@
+{
+  "split": "development",
+  "version": "current",
+  "variant": "nocrop",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "9b2ca2f5810f0ba4a7bdf3bf49b650a976d0f4c015c49c6993b41e4f6167a14b",
+  "manifest": "ab44c68956dacfa474db6f64122a5fbc2c75fe670f90fe5b49eed007d0ab93d8",
+  "rows": [
+    {
+      "file": "bill.png",
+      "text": "Your plan is billed monthly.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 4322,
+      "peakMiB": 608,
+      "edits": 11,
+      "chars": 39,
+      "wordEdits": 2,
+      "words": 7,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "hindi.png",
+      "text": "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 2597,
+      "peakMiB": 594,
+      "edits": 11,
+      "chars": 49,
+      "wordEdits": 2,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "small.png",
+      "text": "Cancel before the trial ends.\nYour plan is billed monthly.\n240.00",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6"
+      ],
+      "ms": 3301,
+      "peakMiB": 662,
+      "edits": 1,
+      "chars": 65,
+      "wordEdits": 1,
+      "words": 11,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "low.jpg",
+      "text": "Order summary\nCancel befora the trial ands",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "threshold / 6"
+      ],
+      "ms": 3679,
+      "peakMiB": 667,
+      "edits": 13,
+      "chars": 53,
+      "wordEdits": 4,
+      "words": 9,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.17475728155339806,
+    "wer": 0.24324324324324326,
+    "exact": [
+      0,
+      4
+    ],
+    "phrases": [
+      3,
+      4
+    ],
+    "missing": [
+      3,
+      10
+    ],
+    "meanMs": 3474.75,
+    "peakMiB": 667
+  }
+}
