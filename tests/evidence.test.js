@@ -91,3 +91,15 @@ test('known misses give a manual check for each affected category even without M
  assert.equal(d.querySelectorAll('.tablewrap[tabindex="0"][aria-label]').length,1);
  assert.equal(d.querySelectorAll('meter').length,9);
 });
+
+test('OCR evidence separates word improvement from unchanged amount recovery',async t=>{
+ const w=new JSDOM(require('../tools/offline').build(),{url:'file:///app.html#research',runScripts:'dangerously'}).window;
+ t.after(()=>w.close());w.scrollTo=()=>{};
+ for(const lang of ['en','hi','kn']){
+  const picker=w.document.getElementById('lang');picker.value=lang;picker.dispatchEvent(new w.Event('change'));
+  await new Promise(r=>setImmediate(r));
+  const result=w.document.querySelector('[data-evidence=engineering] [data-ocr-results]');
+  assert.ok(result);
+  for(const key of ['12','19.1%','4.0%','21.5%','7.2%','6/10','14/19','3/42'])assert.ok(result.textContent.includes(key),key);
+ }
+});
