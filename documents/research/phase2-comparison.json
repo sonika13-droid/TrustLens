@@ -1,0 +1,3237 @@
+{
+  "kind": "Regression and whitespace stress only. No independent human labels.",
+  "hashes": {
+    "default": "de9f4f7dd9a9c3bacde8f1d9638fb402c8b47961291aa39ee6b56a7d447c8858",
+    "claude": "1fef5528d393db47404d3a294416afb948582955205f82b8b5ea9bfd064c56f8"
+  },
+  "sets": {
+    "dev": {
+      "digest": "8b6e18dbc48e4ae7f4ef725a73aaa65f795fd94ea654b0211e787cacbd77eb9c",
+      "original": {
+        "default": {
+          "n": 53,
+          "tp": 36,
+          "fp": 0,
+          "fn": 0,
+          "benign": 20,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sale": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "auto_debit": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "high_cost": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "arbitration_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            }
+          },
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "claude": {
+          "n": 53,
+          "tp": 36,
+          "fp": 0,
+          "fn": 0,
+          "benign": 20,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sale": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "auto_debit": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "high_cost": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "arbitration_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            }
+          },
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        }
+      },
+      "columns40": {
+        "default": {
+          "n": 53,
+          "tp": 22,
+          "fp": 0,
+          "fn": 14,
+          "benign": 20,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 3,
+              "precision": 1,
+              "recall": 0.25,
+              "f1": 0.4
+            },
+            "data_sale": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "auto_debit": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.75,
+              "f1": 0.8571
+            },
+            "high_cost": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "tracking_retention": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "liability_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            }
+          },
+          "precision": 1,
+          "recall": 0.6111,
+          "f1": 0.7586
+        },
+        "claude": {
+          "n": 53,
+          "tp": 22,
+          "fp": 0,
+          "fn": 14,
+          "benign": 20,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 3,
+              "precision": 1,
+              "recall": 0.25,
+              "f1": 0.4
+            },
+            "data_sale": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "auto_debit": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.75,
+              "f1": 0.8571
+            },
+            "high_cost": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "tracking_retention": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "liability_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            }
+          },
+          "precision": 1,
+          "recall": 0.6111,
+          "f1": 0.7586
+        }
+      },
+      "wrapped": {
+        "default": {
+          "n": 53,
+          "tp": 1,
+          "fp": 0,
+          "fn": 35,
+          "benign": 20,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1,
+              "recall": 0.3333,
+              "f1": 0.5
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "tracking_retention": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.0278,
+          "f1": 0.0541
+        },
+        "claude": {
+          "n": 53,
+          "tp": 1,
+          "fp": 0,
+          "fn": 35,
+          "benign": 20,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1,
+              "recall": 0.3333,
+              "f1": 0.5
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "tracking_retention": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.0278,
+          "f1": 0.0541
+        }
+      }
+    },
+    "heldout": {
+      "digest": "ce1f663ecd245b060941c2a3ca714e0d654e67d3893b74cae8e0bd81f3be191b",
+      "original": {
+        "default": {
+          "n": 40,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "benign": 17,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sale": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "auto_debit": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "high_cost": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "arbitration_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            }
+          },
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "claude": {
+          "n": 40,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "benign": 17,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sale": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "auto_debit": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "high_cost": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "arbitration_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            }
+          },
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        }
+      },
+      "columns40": {
+        "default": {
+          "n": 40,
+          "tp": 11,
+          "fp": 1,
+          "fn": 13,
+          "benign": 17,
+          "benignAlerts": 1,
+          "per": {
+            "contact_access": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.5,
+              "recall": 0.5,
+              "f1": 0.5
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "tracking_retention": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 0.9167,
+          "recall": 0.4583,
+          "f1": 0.6111
+        },
+        "claude": {
+          "n": 40,
+          "tp": 11,
+          "fp": 1,
+          "fn": 13,
+          "benign": 17,
+          "benignAlerts": 1,
+          "per": {
+            "contact_access": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.5,
+              "recall": 0.5,
+              "f1": 0.5
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "tracking_retention": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 0.9167,
+          "recall": 0.4583,
+          "f1": 0.6111
+        }
+      },
+      "wrapped": {
+        "default": {
+          "n": 40,
+          "tp": 1,
+          "fp": 0,
+          "fn": 23,
+          "benign": 17,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "tracking_retention": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.0417,
+          "f1": 0.08
+        },
+        "claude": {
+          "n": 40,
+          "tp": 1,
+          "fp": 0,
+          "fn": 23,
+          "benign": 17,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "tracking_retention": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.0417,
+          "f1": 0.08
+        }
+      }
+    },
+    "test": {
+      "digest": "2e6eea848bc76dabf32198d41945b828d2a9a66692c034a03bd1bf4b80b79261",
+      "original": {
+        "default": {
+          "n": 36,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0,
+          "benign": 15,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sale": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "auto_debit": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "high_cost": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            }
+          },
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "claude": {
+          "n": 36,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0,
+          "benign": 15,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sale": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "auto_debit": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "high_cost": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            }
+          },
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        }
+      },
+      "columns40": {
+        "default": {
+          "n": 36,
+          "tp": 12,
+          "fp": 0,
+          "fn": 11,
+          "benign": 15,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "high_cost": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.5217,
+          "f1": 0.6857
+        },
+        "claude": {
+          "n": 36,
+          "tp": 12,
+          "fp": 0,
+          "fn": 11,
+          "benign": 15,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "high_cost": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.5217,
+          "f1": 0.6857
+        }
+      },
+      "wrapped": {
+        "default": {
+          "n": 36,
+          "tp": 0,
+          "fp": 0,
+          "fn": 23,
+          "benign": 15,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "non_refundable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "tracking_retention": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": null,
+          "recall": 0,
+          "f1": 0
+        },
+        "claude": {
+          "n": 36,
+          "tp": 0,
+          "fp": 0,
+          "fn": 23,
+          "benign": 15,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "non_refundable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "tracking_retention": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": null,
+          "recall": 0,
+          "f1": 0
+        }
+      }
+    },
+    "final": {
+      "digest": "03bc838d59eb94b07880fab0546532d6633d8a6b3bb013782f75bc89a722328e",
+      "original": {
+        "default": {
+          "n": 30,
+          "tp": 12,
+          "fp": 0,
+          "fn": 7,
+          "benign": 12,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "high_cost": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.6316,
+          "f1": 0.7742
+        },
+        "claude": {
+          "n": 30,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0,
+          "benign": 12,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "harassment_recovery": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sale": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "auto_debit": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "high_cost": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "data_sharing": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "sensitive_data": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "perpetual_license": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "unilateral_changes": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "cancellation_obstruction": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            }
+          },
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        }
+      },
+      "columns40": {
+        "default": {
+          "n": 30,
+          "tp": 5,
+          "fp": 0,
+          "fn": 14,
+          "benign": 12,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.2632,
+          "f1": 0.4167
+        },
+        "claude": {
+          "n": 30,
+          "tp": 6,
+          "fp": 0,
+          "fn": 13,
+          "benign": 12,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "non_refundable": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "tracking_retention": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "liability_waiver": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1,
+              "recall": 1,
+              "f1": 1
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": 1,
+          "recall": 0.3158,
+          "f1": 0.48
+        }
+      },
+      "wrapped": {
+        "default": {
+          "n": 30,
+          "tp": 0,
+          "fp": 0,
+          "fn": 19,
+          "benign": 12,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "non_refundable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "tracking_retention": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": null,
+          "recall": 0,
+          "f1": 0
+        },
+        "claude": {
+          "n": 30,
+          "tp": 0,
+          "fp": 0,
+          "fn": 19,
+          "benign": 12,
+          "benignAlerts": 0,
+          "per": {
+            "contact_access": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "harassment_recovery": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sale": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "auto_debit": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "high_cost": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "non_refundable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "data_sharing": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "sensitive_data": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "perpetual_license": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "unilateral_changes": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "cancellation_obstruction": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "arbitration_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "tracking_retention": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "liability_waiver": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            },
+            "consent_override": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "precision": null,
+              "recall": 0,
+              "f1": 0
+            }
+          },
+          "precision": null,
+          "recall": 0,
+          "f1": 0
+        }
+      }
+    }
+  }
+}

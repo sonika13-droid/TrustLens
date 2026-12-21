@@ -218,3 +218,5 @@ Phase 1 handoff. See [integration guide](guides/PHASE-1-INTEGRATION.md) for deci
 Phase 2 on feature/phase-2-regional from fb00ae9. Excluded deployment after confirming the missing guard. Preserve the two English engines, adapt the local regional checker, and evaluate without tuning on final.
 
 Phase 2 regional integration. Two live and two paste probes failed before wiring. Shared local Hindi, Kannada and Hinglish checks for fees, recurring deductions and cancellation, plus regional checkout and insurance cues. Targeted reruns passed. No new permissions. Native review pending.
+
+Independent scorer compared both fixed English engines on 159 previously available rows. Both matched all 83 labels on the three development sets. Final default 12/19 and Claude 19/19. At 40-column hard breaks these fell to 5/19 and 6/19. No new human labels. Keep the default unchanged.
