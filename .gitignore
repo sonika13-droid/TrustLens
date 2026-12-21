@@ -11,3 +11,6 @@ data/
 web/shared/
 
 /TrustLens-share.apk
+
+*.pem
+*.crx

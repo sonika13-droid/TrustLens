@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "feature/android-chromium-extension": false,
       "fix/phone-validation": false,
       "fix/android-and-warning-access": false,
       "phase-1/ocr-mobile-reliability": false,

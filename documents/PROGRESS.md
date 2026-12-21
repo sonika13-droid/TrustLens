@@ -172,3 +172,7 @@ One fictional Kannada image failed at native size. One alternate scale recovered
 Physical Android API 37 smoke checks with fictional examples. Version 1.1 reproduced status bar overlap. Version 1.2 confirmed inset WebView bounds, mixed English warning, recovered Kannada OCR and recurring warning after confirmation, blank rejection, local Hindi and Kannada voice discovery and start/stop audio events. No human speech quality or TalkBack assessment. Release remains local. 155 tests and 10 Chrome suites passed. Regression micro precision 1.00 and recall 0.63 on 30 examples.
 
 Release v1.2.0 through a40eee2 approved for main, Vercel and public GitHub Release downloads. Separate review found no blockers. Rerun passed 155 tests. Rebuilt APK code, manifest, resources and assets match the phone-tested build. Test signatures differ. Keep the installed 1.2 if already present. The website uses local browser voices only.
+
+## Android Chromium experiment
+
+Phases 1–2 on feature/android-chromium-extension from released 9b2c281. Baseline Node 24.17.0 passed 155 tests and ten desktop Chrome suites. Frozen policy micro P 1.00 R 0.63 F1 0.77. Microsoft documents Android extension APIs but Canary CRX loading needs a device check. No ADB device attached. Approved reduced Android manifest. Two failing package tests now pass. Separate allowlisted trees, automatic deployment excluded. Do not install this intermediate build until advisory-only behavior is verified.
