@@ -1,0 +1,96 @@
+{
+  "split": "development",
+  "version": "current",
+  "variant": "native",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "f6d89e7d09db00646361fe7bd6065a512337a70ae088862e6b3f24c63d020db6",
+  "manifest": "ab44c68956dacfa474db6f64122a5fbc2c75fe670f90fe5b49eed007d0ab93d8",
+  "rows": [
+    {
+      "file": "small.png",
+      "text": "Cancel before the trial ends.\nYour plan is billed monthly.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6",
+        "line crop / 7",
+        "line crop / 7"
+      ],
+      "ms": 5945,
+      "peakMiB": 599,
+      "edits": 7,
+      "chars": 65,
+      "wordEdits": 1,
+      "words": 11,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 3
+    },
+    {
+      "file": "low.jpg",
+      "text": "Order summary\nCancel befora the trial ands\nINR 74 50",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "threshold / 6"
+      ],
+      "ms": 3307,
+      "peakMiB": 649,
+      "edits": 4,
+      "chars": 53,
+      "wordEdits": 4,
+      "words": 9,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "dark-mixed.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ\nहर महीने आपके खाते से पैसे काटे जाएंगे\nCancel before the trial ends.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6"
+      ],
+      "ms": 21420,
+      "peakMiB": 762,
+      "edits": 1,
+      "chars": 98,
+      "wordEdits": 1,
+      "words": 17,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 2,
+      "phrases": 3,
+      "missing": 0,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.05555555555555555,
+    "wer": 0.16216216216216217,
+    "exact": [
+      0,
+      2
+    ],
+    "phrases": [
+      3,
+      5
+    ],
+    "missing": [
+      1,
+      9
+    ],
+    "meanMs": 10224,
+    "peakMiB": 762
+  }
+}

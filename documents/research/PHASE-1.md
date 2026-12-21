@@ -1,5 +1,7 @@
 # TrustLens • Evidence roadmap and reliability audit
 
+This historical audit describes the earlier reader. See the [paired screenshot evaluation](OCR-EVALUATION.md) for the current pipeline, price errors and remaining validation.
+
 Can a first-time digital consumer recognise and avoid an unwanted financial commitment independently after using TrustLens?
 
 ## Starting point

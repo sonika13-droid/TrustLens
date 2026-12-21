@@ -192,3 +192,15 @@ Recheck passed 163 Node tests and the five-width desktop Chrome extension suite.
 ## Integration of supplied Claude sources
 
 Start at e97cacb. Verified main 9b2c281 and OCR ce8701f. Missing deployment exclusion reproduced and fixed before first push. No release or deployment.
+
+OCR research branch from 9b2c281. Offline Chrome tests reproduced withheld rupee amounts in three languages. Freeze two 12-image synthetic splits with DOM transcription checks and PNG or JPEG hashes before tuning. No human labels or device data. Score editable output before corrections, with rejected pages counted as empty.
+
+## Adaptive screenshot research on research/adaptive-ocr
+
+8bf119b froze the images. 8c3631a added structured OCR and mixed recognition. de24bf6 records development comparisons. 512cc4b locked the reader. 6817505 archives frozen results. b7ddf99 adds region review, uncertainty, cancellation and regenerated offline assets. See the [evaluation](research/OCR-EVALUATION.md) and [paper](research/TrustLens.pdf).
+
+Real offline Chrome models on 12 held-out fictional screenshots reduced character error from 19.1% to 4.0% and word error from 21.5% to 7.2%. Two mixed cases accounted for most of the change. Exact amounts stayed at 6/10. Six additional development stress cases regressed from 19.6% to 21.7% character error. Wrong amounts can survive. Always verify the source before confirming.
+
+165 Node tests passed, zero failed. Policy evaluation on 30 examples gave micro precision 1.00, recall 0.63 and F1 0.77. Nine Chrome suites passed initially. Inclusion flagged the threshold checkbox size, then passed after enlarging it. Verified the generated HTML against the offline builder. No new dependency, upload of user images, deployment or merge. Before release, arrange independent review, verify the references with native readers and measure on low-memory Android. Keep the frozen set for regression only.
+
+Reapplied ce8701f on integration. Five adaptive checks failed before import. All nine reader and metric checks passed after import.

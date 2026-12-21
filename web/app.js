@@ -201,12 +201,13 @@
       'I compared the text with the image, including amounts, decimal points and dates.',
       'मैंने रकम, दशमलव और तारीखों सहित टेक्स्ट का चित्र से मिलान किया है।',
       'ಮೊತ್ತ, ದಶಮಾಂಶ ಮತ್ತು ದಿನಾಂಕಗಳೂ ಸೇರಿದಂತೆ ಪಠ್ಯವನ್ನು ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿದ್ದೇನೆ.'));
-    const uncertain=()=>tr('Text may be incomplete. Some lines were skipped. Check amounts, currency and decimal points against the image.',
-      'टेक्स्ट अधूरा हो सकता है। कुछ पंक्तियाँ छूट गईं। रकम, मुद्रा और दशमलव का मूल चित्र से मिलान करें।',
-      'ಪಠ್ಯ ಅಪೂರ್ಣವಾಗಿರಬಹುದು. ಕೆಲವು ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ. ಮೊತ್ತ, ಕರೆನ್ಸಿ ಮತ್ತು ದಶಮಾಂಶಗಳನ್ನು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ.');
+    const uncertain=()=>tr('Text may be incomplete. Some words may be uncertain or missing. Check amounts, currency and decimal points against the image.',
+      'टेक्स्ट अधूरा हो सकता है। कुछ शब्द छूट सकते हैं या गलत हो सकते हैं। रकम, मुद्रा और दशमलव का मूल चित्र से मिलान करें।',
+      'ಪಠ್ಯ ಅಪೂರ್ಣವಾಗಿರಬಹುದು. ಕೆಲವು ಪದಗಳು ತಪ್ಪಿರಬಹುದು ಅಥವಾ ಬಿಟ್ಟಿರಬಹುದು. ಮೊತ್ತ, ಕರೆನ್ಸಿ ಮತ್ತು ದಶಮಾಂಶಗಳನ್ನು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ.');
     const picker=h('select',{id:'ocr-language','aria-describedby':'photo-help'},
       h('option',{value:'eng',lang:'en'},'English'),h('option',{value:'hin',lang:'hi'},'हिन्दी'),
-      h('option',{value:'kan',lang:'kn'},'ಕನ್ನಡ'));
+      h('option',{value:'kan',lang:'kn'},'ಕನ್ನಡ'),
+      h('option',{value:'mixed'},tr('Mixed · Experimental','मिश्रित · प्रयोगात्मक','ಮಿಶ್ರ · ಪ್ರಾಯೋಗಿಕ')));
     const reviewOnly=()=>tr('Review the extracted text. No warning check was run. Full analysis is English only. Verify the text for the experimental check.',
       'निकाला गया टेक्स्ट जाँचें। चेतावनियों की जाँच नहीं हुई। प्रयोगात्मक जाँच से पहले टेक्स्ट मिलाएँ।',
       'ತೆಗೆದ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ. ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ. ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆಗೆ ಮೊದಲು ಪಠ್ಯ ಹೋಲಿಸಿ.');
@@ -227,13 +228,72 @@
     function offerRegional(){
       regional.hidden=!/[\p{Script=Devanagari}\p{Script=Kannada}]/u.test(ta.value);
     }
+    const threshold=h('input',{id:'ocr-threshold',type:'checkbox'});
+    const thresholdLabel=h('label',{for:'ocr-threshold'},threshold,' ',tr(
+      'Compare a black-and-white pass on the next image · Experimental. Fine punctuation may disappear.',
+      'अगले चित्र का श्वेत-श्याम पाठ भी मिलाएँ · प्रयोगात्मक। छोटे बिंदु छूट सकते हैं।',
+      'ಮುಂದಿನ ಚಿತ್ರದ ಕಪ್ಪು ಬಿಳಿ ಓದನ್ನೂ ಹೋಲಿಸಿ · ಪ್ರಾಯೋಗಿಕ. ಸಣ್ಣ ಚುಕ್ಕೆಗಳು ಕಾಣದಿರಬಹುದು.'));
+    const log=h('div',{id:'ocr-review-log',class:'private-source no-speech'});
+    let controller,record,original;
+    const cancel=h('button',{id:'ocr-cancel',type:'button',hidden:true,onclick:()=>{
+      clear();status.textContent=tr('Reading cancelled.','पढ़ना रद्द हुआ।','ಓದುವುದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.');photo.focus();
+    }},tr('Cancel reading','पढ़ना रोकें','ಓದುವುದನ್ನು ನಿಲ್ಲಿಸಿ'));
+    function forget(){
+      controller?.abort();controller=null;
+      original=record=null;log.replaceChildren();
+    }
+    function inspect(file,report){
+      original=file;record=report;log.replaceChildren();
+      const preview=h('canvas',{hidden:true});
+      async function highlight(box){
+        const bitmap=await createImageBitmap(file);
+        try{
+          if(record!==report||!preview.isConnected)return;
+          const y=Math.max(0,box.y-box.h-12),height=Math.min(bitmap.height-y,box.h*3+24);
+          const scale=Math.min(1,900/bitmap.width,500/height);
+          preview.width=Math.ceil(bitmap.width*scale);preview.height=Math.ceil(height*scale);
+          const g=preview.getContext('2d');
+          g.drawImage(bitmap,0,y,bitmap.width,height,0,0,preview.width,preview.height);
+          g.strokeStyle='#eb5500';g.lineWidth=2;
+          g.strokeRect(box.x*scale-2,(box.y-y)*scale-2,box.w*scale+4,box.h*scale+4);
+          preview.hidden=false;preview.scrollIntoView?.({block:'nearest'});
+        }finally{bitmap.close()}
+      }
+      const checks=[...report.uncertain];
+      for(const pass of report.passes){
+        if(!pass.mode.startsWith('block'))continue;
+        for(const row of pass.rows||[]){
+          if(!/\p{Sc}|\bINR\b|\p{Nd}+[.,]\p{Nd}+|^\p{Nd}+$/u.test(row.text))continue;
+          if(!checks.some(c=>c.text===row.text&&c.y===row.y))checks.push({...row,amount:true});
+        }
+      }
+      if(checks.length){
+        log.append(h('strong',{},tr('Compare with the original before typing corrections. Never infer a missing price.',
+          'सुधारने से पहले मूल चित्र से मिलाएँ। छूटी रकम का अनुमान न लगाएँ।',
+          'ತಿದ್ದುವ ಮೊದಲು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ. ಕಾಣದ ಮೊತ್ತವನ್ನು ಊಹಿಸಬೇಡಿ.')));
+        for(const box of checks){
+          const label=box.amount?tr('Verify amount','रकम जाँचें','ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ'):box.conflict?tr('Conflicting numbers','अलग-अलग अंक','ಸಂಖ್ಯೆಗಳು ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ'):
+            box.withheld?tr('Withheld','हटाया गया','ಕೈಬಿಡಲಾಗಿದೆ'):tr('Check wording','शब्द जाँचें','ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ');
+          const words=[box.text,...box.alternatives||[]].join(' ↔ ');
+          log.append(h('p',{},h('strong',{},label+' · '),words,' ',
+            h('button',{type:'button',onclick:()=>highlight(box).catch(()=>{preview.hidden=true;})},
+            tr('Show region','चित्र में देखें','ಚಿತ್ರದಲ್ಲಿ ನೋಡಿ'))));
+        }
+      }
+      log.append(preview);
+      const raw=h('details',{},h('summary',{},tr('Original OCR readings and word confidence','मूल OCR और शब्दों का विश्वास स्तर','ಮೂಲ OCR ಮತ್ತು ಪದದ ವಿಶ್ವಾಸ ಮಟ್ಟ')));
+      for(const pass of report.passes)raw.append(h('pre',{},pass.mode+'\n'+pass.raw+'\n'+
+        pass.words.map(w=>w.text+' ['+Math.round(w.confidence)+']').join(' ')));
+      log.append(raw);
+    }
     function busy(value){
+      cancel.hidden=!value;threshold.disabled=value;
       if(ta.isConnected)langSel.disabled=value;
       regional.hidden=true;pending=value;picker.disabled=value;ta.disabled=value;analyse.disabled=value;
       ta.setAttribute('aria-busy',String(value));
     }
     function clear(){
-      resetError();
+      forget();resetError();
       review.hidden=true;verify.checked=false;
       retryFile=null;ticket++;screenshot=false;busy(false);ta.removeAttribute('lang');photo.value='';ta.value='';
       out.replaceChildren();status.textContent='';
@@ -241,19 +301,21 @@
     photo.onchange=()=>readImage(photo.files[0]);
     async function readImage(file){
       if(!file)return;
-      retryFile=null;
+      forget();controller=new AbortController();retryFile=null;
       resetError();
       const task=++ticket;
       review.hidden=true;verify.checked=false;
       let incomplete=false;
       const code=picker.value;
       sourceLanguage=code;
-      ta.lang={eng:'en',hin:'hi',kan:'kn'}[code];
+      ta.lang={eng:'en',hin:'hi',kan:'kn',mixed:'und'}[code];
       screenshot=true;busy(true);ta.value='';out.replaceChildren();
       status.textContent=tr('Reading on this device…','इस डिवाइस पर पढ़ा जा रहा है…','ಈ ಸಾಧನದಲ್ಲಿ ಓದಲಾಗುತ್ತಿದೆ…');
       try{
         const label=status.textContent;
-        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code,()=>{incomplete=true;});
+        const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code,()=>{incomplete=true;},{
+          signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,report);}
+        });
         if(ticket!==task || !photo.isConnected)return;
         partialRead=incomplete;
         ta.value=text;
@@ -278,7 +340,7 @@
     };
     ta.oninput=()=>{
       retryFile=null;resetError();out.replaceChildren();verify.checked=false;offerRegional();
-      if(!pending&&!ta.value){screenshot=false;review.hidden=true;ta.removeAttribute('lang');status.textContent='';}
+      if(!pending&&!ta.value){forget();screenshot=false;review.hidden=true;ta.removeAttribute('lang');status.textContent='';}
       else if(!pending&&!screenshot)status.textContent='';
     };
     function showResult(){
@@ -336,23 +398,25 @@
         'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಮೂರು ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆಗಳಿಗೆ ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡ ಪಠ್ಯ ಅಂಟಿಸಿ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ.')),
       h('section',{class:'card capture private-source'},
         languageControl, h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ')),
-        h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Crop to a few lines in one language. Pictures stay on this device. Layout and checkbox states are not analysed.',
-          'PNG, JPEG या WebP · अधिकतम 8 MB। एक भाषा की कुछ पंक्तियाँ क्रॉप करें। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
-          'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಒಂದೇ ಭಾಷೆಯ ಕೆಲವು ಸಾಲುಗಳನ್ನು ಕ್ರಾಪ್ ಮಾಡಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
-        photo,status),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
+        h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Choose Mixed for multiple scripts. A short crop is usually clearer. Pictures stay on this device. Layout and checkbox states are not analysed.',
+          'PNG, JPEG या WebP · अधिकतम 8 MB। कई लिपियों के लिए मिश्रित चुनें। छोटा चित्र अधिक स्पष्ट हो सकता है। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
+          'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಹಲವು ಲಿಪಿಗಳಿದ್ದರೆ ಮಿಶ್ರ ಆಯ್ಕೆಮಾಡಿ. ಕೆಲವು ಸಾಲುಗಳಿಗೆ ಕತ್ತರಿಸಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
+        thresholdLabel,photo,status,cancel,log),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
       h('div', { class: 'row' }, analyse, h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
         regional,h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
     // Transfer only the current check across a language switch. Never persist the draft.
-    form.snapshot=()=>({text:ta.value,code:picker.value,screenshot,sourceLanguage,partialRead,
+    form.dispose=()=>{ticket++;forget();};
+    form.snapshot=()=>({original,record,text:ta.value,code:picker.value,screenshot,sourceLanguage,partialRead,
       verified:verify.checked,checked:!!out.querySelector('.result-listen'),retryFile});
     if(previous){
+      if(previous.record)inspect(previous.original,previous.record);
       ta.value=previous.text;
       picker.value=previous.code;
       ({screenshot,sourceLanguage,partialRead,retryFile}=previous);
       offerRegional();
       if(screenshot){
         review.hidden=false;verify.checked=previous.verified;
-        ta.lang={eng:'en',hin:'hi',kan:'kn'}[sourceLanguage];
+        ta.lang={eng:'en',hin:'hi',kan:'kn',mixed:'und'}[sourceLanguage];
         status.textContent=(partialRead?uncertain()+' ':'')+reviewOnly();
       }
       if(previous.checked)run();
@@ -692,6 +756,14 @@
       h('p',{},tr('Phase 4 baseline · 130 automated tests passed. The standalone file and cached app worked offline in Chrome.',
         'चरण 4 में 130 स्वचालित परीक्षण सफल हुए। एकल फ़ाइल और कैश किया ऐप Chrome में ऑफ़लाइन चले।',
         'ಹಂತ 4 ರಲ್ಲಿ 130 ಸ್ವಯಂಚಾಲಿತ ಪರೀಕ್ಷೆಗಳು ಯಶಸ್ವಿಯಾದವು. ಪ್ರತ್ಯೇಕ ಫೈಲ್ ಮತ್ತು ಕ್ಯಾಶ್ ಮಾಡಿದ ಆ್ಯಪ್ Chrome ನಲ್ಲಿ ಆಫ್‌ಲೈನ್ ಕೆಲಸ ಮಾಡಿದವು.')),
+      h('div',{'data-ocr-results':''},
+        h('h3',{},tr('Offline OCR · 12 fictional screenshots','ऑफ़लाइन OCR · 12 काल्पनिक स्क्रीनशॉट','ಆಫ್‌ಲೈನ್ OCR · 12 ಕಾಲ್ಪನಿಕ ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳು')),
+        h('p',{},tr('In a frozen Chrome test, character error fell from 19.1% to 4.0% and word error from 21.5% to 7.2%. Exact amounts stayed at 6/10. Check every price against the original.',
+          'Chrome के तय परीक्षण में अक्षर त्रुटि 19.1% से 4.0% और शब्द त्रुटि 21.5% से 7.2% हुई। सही रकम दोनों बार 6/10 रही। हर रकम मूल चित्र से मिलाएँ।',
+          'Chrome ಪರೀಕ್ಷೆಯಲ್ಲಿ ಅಕ್ಷರ ದೋಷ 19.1% ರಿಂದ 4.0% ಕ್ಕೆ ಮತ್ತು ಪದ ದೋಷ 21.5% ರಿಂದ 7.2% ಕ್ಕೆ ಇಳಿಯಿತು. ಸರಿಯಾದ ಮೊತ್ತ ಎರಡೂ ಬಾರಿ 6/10. ಪ್ರತಿ ಮೊತ್ತವನ್ನು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ.')),
+        h('p',{},tr('Key phrases found rose from 12/19 to 14/19. Missing or badly damaged lines fell from 9/42 to 3/42. Most gains came from two mixed-script examples. Results on real phones may differ.',
+          'ज़रूरी वाक्यांश 12/19 से बढ़कर 14/19 मिले। छूटी या बहुत गलत पंक्तियाँ 9/42 से घटकर 3/42 हुईं। अधिकतर सुधार दो मिश्रित लिपि के चित्रों में था। फ़ोन पर नतीजे अलग हो सकते हैं।',
+          'ಮುಖ್ಯ ಪದಗುಚ್ಛಗಳು 12/19 ರಿಂದ 14/19 ಕ್ಕೆ ಏರಿದವು. ತಪ್ಪಿದ ಅಥವಾ ಹೆಚ್ಚು ದೋಷವಿದ್ದ ಸಾಲುಗಳು 9/42 ರಿಂದ 3/42 ಕ್ಕೆ ಇಳಿದವು. ಹೆಚ್ಚಿನ ಸುಧಾರಣೆ ಎರಡು ಮಿಶ್ರ ಲಿಪಿ ಚಿತ್ರಗಳಲ್ಲಿ ಕಂಡುಬಂದಿದೆ. ಫೋನ್‌ನಲ್ಲಿ ಫಲಿತಾಂಶ ಬದಲಾಗಬಹುದು.'))),
       h('p',{class:'topic'},tr('Screenshot test · The reader kept 249.50 on a separate line. All three language models misread ₹1,249.50 in another image. The app withheld that amount and warned about missing text. Always compare the original.',
         'स्क्रीनशॉट परीक्षण में अलग पंक्ति का 249.50 पढ़ा गया। दूसरी तस्वीर में तीनों भाषाओं में ₹1,249.50 गलत पढ़ा गया। ऐप ने रकम हटाकर अधूरे टेक्स्ट की चेतावनी दी। मूल चित्र से मिलाएँ।',
         'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಪ್ರತ್ಯೇಕ ಸಾಲಿನ 249.50 ಉಳಿಯಿತು. ಮತ್ತೊಂದು ಚಿತ್ರದಲ್ಲಿ ಮೂರೂ ಭಾಷೆಗಳಲ್ಲಿ ₹1,249.50 ತಪ್ಪಾಗಿ ಓದಲಾಯಿತು. ಆ್ಯಪ್ ಆ ಮೊತ್ತ ಬಿಟ್ಟು ಅಪೂರ್ಣ ಪಠ್ಯದ ಎಚ್ಚರಿಕೆ ನೀಡಿತು. ಮೂಲದೊಂದಿಗೆ ಹೋಲಿಸಿ.')));
@@ -779,6 +851,7 @@
     document.documentElement.lang = lang;
     window.TrustLensAccess?.applyLang?.(lang);
     document.querySelectorAll('nav a').forEach((a) => { a.textContent = w(a.dataset.route); a.classList.toggle('on', a.dataset.route === route); a.toggleAttribute('aria-current', a.dataset.route === route); });
+    main.querySelector('.summary-only')?.dispose?.();
     main.textContent = '';
     const page = await routes[route](previous);
     if (id !== (location.hash || '#home').slice(1)) return;

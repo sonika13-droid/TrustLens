@@ -1,0 +1,280 @@
+{
+  "split": "development",
+  "version": "current",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "7ee140460965873bd5e2795775419b95b4b07019901d369994a7cea31d7daaef",
+  "manifest": "ab44c68956dacfa474db6f64122a5fbc2c75fe670f90fe5b49eed007d0ab93d8",
+  "rows": [
+    {
+      "file": "bill.png",
+      "text": "Your plan is billed monthly.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 913,
+      "peakMiB": 601,
+      "edits": 11,
+      "chars": 39,
+      "wordEdits": 2,
+      "words": 7,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "hindi.png",
+      "text": "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 1089,
+      "peakMiB": 593,
+      "edits": 11,
+      "chars": 49,
+      "wordEdits": 2,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "kannada.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಗಳು ಕಾಣ ಕಡಿತವಾಗುತ್ತದೆ\n249.00",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "alternate scale / 6"
+      ],
+      "ms": 1769,
+      "peakMiB": 627,
+      "edits": 3,
+      "chars": 36,
+      "wordEdits": 2,
+      "words": 5,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 2
+    },
+    {
+      "file": "dark.png",
+      "text": "Order summary\nYour plan is billed monthly.\nINR 74.50\nCancel before the trial ends.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 2235,
+      "peakMiB": 706,
+      "edits": 0,
+      "chars": 82,
+      "wordEdits": 0,
+      "words": 14,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 4
+    },
+    {
+      "file": "sparse.png",
+      "text": "Order summary\nINR 74.50\nCancel before the trial ends.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 1413,
+      "peakMiB": 633,
+      "edits": 0,
+      "chars": 53,
+      "wordEdits": 0,
+      "words": 9,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "small.png",
+      "text": "Cancel before the trial ends.\nYour plan is billed monthly.\n240.00",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 1203,
+      "peakMiB": 590,
+      "edits": 1,
+      "chars": 65,
+      "wordEdits": 1,
+      "words": 11,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "line.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 715,
+      "peakMiB": 587,
+      "edits": 1,
+      "chars": 30,
+      "wordEdits": 1,
+      "words": 4,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 1
+    },
+    {
+      "file": "faint.jpg",
+      "text": "हर महीने आपके खाते से पैसे काटे जाएंगे\n249.00",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 1133,
+      "peakMiB": 584,
+      "edits": 0,
+      "chars": 45,
+      "wordEdits": 0,
+      "words": 9,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 2
+    },
+    {
+      "file": "mixed.png",
+      "text": "Your plan is billed monthly.\nहर महीने आपके खाते से पैसे काटे जाएंगे\nಪ್ರತಿ SONY) ಹಣ ಕಡಿತವಾಗುತ್ತದೆ\nINR 74.50",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 4368,
+      "peakMiB": 672,
+      "edits": 6,
+      "chars": 107,
+      "wordEdits": 1,
+      "words": 19,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 3,
+      "missing": 0,
+      "lines": 4
+    },
+    {
+      "file": "scroll.png",
+      "text": "Your tem 1 is ready for pickup.\nYour tem 2 is ready for pickup.\nYour item 3 is ready for pickup.\nYour item 4 is ready for pickup.\nYour item 5 is ready for pickup.\nYour plan is billed monthly.\n249.00\nYour item 6 is ready for pickup.\nYour item 7 is ready for pickup.\nYour tem 8 is ready for pickup.\nYour item 8 is ready for pickup.\nYour item 10 is ready for pickup.\nCancel before the trial ends",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 2587,
+      "peakMiB": 667,
+      "edits": 5,
+      "chars": 396,
+      "wordEdits": 5,
+      "words": 81,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 13
+    },
+    {
+      "file": "low.jpg",
+      "text": "Order summary\nCancel befora the trial ands\nINR 74 50",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 1031,
+      "peakMiB": 625,
+      "edits": 4,
+      "chars": 53,
+      "wordEdits": 4,
+      "words": 9,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "dark-mixed.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ\nहर महीने आपके खाते से पैसे काटे जाएंगे\nCancel before the trial ends.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 5406,
+      "peakMiB": 714,
+      "edits": 1,
+      "chars": 98,
+      "wordEdits": 1,
+      "words": 17,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 2,
+      "phrases": 3,
+      "missing": 0,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.04083570750237417,
+    "wer": 0.09743589743589744,
+    "exact": [
+      6,
+      10
+    ],
+    "phrases": [
+      13,
+      19
+    ],
+    "missing": [
+      2,
+      42
+    ],
+    "meanMs": 1988.5,
+    "peakMiB": 714
+  }
+}

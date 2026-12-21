@@ -1,0 +1,203 @@
+[
+  {
+    "file": "bill.png",
+    "lang": "eng",
+    "lines": [
+      "Your plan is billed monthly.",
+      "₹ 1,249.50"
+    ],
+    "phrases": [
+      "Your plan is billed monthly."
+    ],
+    "amounts": [
+      "₹ 1,249.50"
+    ],
+    "sha256": "e8db8048a60fada116330a401613ad762f5c4540bcce8e4de9a4ec960994c4c0"
+  },
+  {
+    "file": "hindi.png",
+    "lang": "hin",
+    "lines": [
+      "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "₹ 1,249.50"
+    ],
+    "phrases": [
+      "हर महीने आपके खाते से पैसे काटे जाएंगे"
+    ],
+    "amounts": [
+      "₹ 1,249.50"
+    ],
+    "sha256": "c4964b74a4ba2493758b901bdc9f1fb077df34ec441e913c24247839add791e6"
+  },
+  {
+    "file": "kannada.png",
+    "lang": "kan",
+    "lines": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ",
+      "249.00"
+    ],
+    "phrases": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ"
+    ],
+    "amounts": [
+      "249.00"
+    ],
+    "sha256": "888488f31f82541675c5fd235984113fba49b5f03b3a1fe1d2b4fca840947526"
+  },
+  {
+    "file": "dark.png",
+    "lang": "eng",
+    "lines": [
+      "Order summary",
+      "Your plan is billed monthly.",
+      "INR 74.50",
+      "Cancel before the trial ends."
+    ],
+    "phrases": [
+      "Cancel before the trial ends.",
+      "Your plan is billed monthly."
+    ],
+    "amounts": [
+      "INR 74.50"
+    ],
+    "sha256": "6a31148cfb5d7467c6bcb936f9bb219c84611545728637fa42c6322725840d1e"
+  },
+  {
+    "file": "sparse.png",
+    "lang": "eng",
+    "lines": [
+      "Order summary",
+      "INR 74.50",
+      "Cancel before the trial ends."
+    ],
+    "phrases": [
+      "Order summary",
+      "Cancel before the trial ends."
+    ],
+    "amounts": [
+      "INR 74.50"
+    ],
+    "sha256": "235b77313be462bf35eec03930979603e5e753627af4eb72700ac48afe2ad379"
+  },
+  {
+    "file": "small.png",
+    "lang": "eng",
+    "lines": [
+      "Cancel before the trial ends.",
+      "Your plan is billed monthly.",
+      "249.00"
+    ],
+    "phrases": [
+      "Your plan is billed monthly."
+    ],
+    "amounts": [
+      "249.00"
+    ],
+    "sha256": "be84047aeef596b307461312a313ce6ad1af86a8eb3016a1eeec6c97eff06d1e"
+  },
+  {
+    "file": "line.png",
+    "lang": "kan",
+    "lines": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ."
+    ],
+    "phrases": [
+      "ಪ್ರತಿ ತಿಂಗಳು"
+    ],
+    "amounts": [],
+    "sha256": "2a7771f8ef5288daf2dbf3b76272bbf4ecb9f79bfde3944a3831d65afe714f78"
+  },
+  {
+    "file": "faint.jpg",
+    "lang": "hin",
+    "lines": [
+      "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "249.00"
+    ],
+    "phrases": [
+      "हर महीने आपके खाते से पैसे काटे जाएंगे"
+    ],
+    "amounts": [
+      "249.00"
+    ],
+    "sha256": "5ccc17c46696173db18dd3dd70a1d11212524125643475da59a855bea9f725cf"
+  },
+  {
+    "file": "mixed.png",
+    "lang": "mixed",
+    "lines": [
+      "Your plan is billed monthly.",
+      "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ",
+      "INR 74.50"
+    ],
+    "phrases": [
+      "Your plan is billed monthly.",
+      "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ"
+    ],
+    "amounts": [
+      "INR 74.50"
+    ],
+    "sha256": "17e9df6cedb486fe2717929c59446eb07d6a7143688e8a98259fea0f97b3ead3"
+  },
+  {
+    "file": "scroll.png",
+    "lang": "eng",
+    "lines": [
+      "Your item 1 is ready for pickup.",
+      "Your item 2 is ready for pickup.",
+      "Your item 3 is ready for pickup.",
+      "Your item 4 is ready for pickup.",
+      "Your item 5 is ready for pickup.",
+      "Your plan is billed monthly.",
+      "249.00",
+      "Your item 6 is ready for pickup.",
+      "Your item 7 is ready for pickup.",
+      "Your item 8 is ready for pickup.",
+      "Your item 9 is ready for pickup.",
+      "Your item 10 is ready for pickup.",
+      "Cancel before the trial ends."
+    ],
+    "phrases": [
+      "Your plan is billed monthly.",
+      "Cancel before the trial ends."
+    ],
+    "amounts": [
+      "249.00"
+    ],
+    "sha256": "450306116a1e037d45705a3005e7e79dde183df5535e41686981ab30e8539fa1"
+  },
+  {
+    "file": "low.jpg",
+    "lang": "eng",
+    "lines": [
+      "Order summary",
+      "Cancel before the trial ends.",
+      "INR 74.50"
+    ],
+    "phrases": [
+      "Cancel before the trial ends."
+    ],
+    "amounts": [
+      "INR 74.50"
+    ],
+    "sha256": "01c21bdbfeb440c33566c681a1ad9aa200da6cbf7ea2501357ebfff9902cfcdd"
+  },
+  {
+    "file": "dark-mixed.png",
+    "lang": "mixed",
+    "lines": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ",
+      "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "Cancel before the trial ends."
+    ],
+    "phrases": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ",
+      "हर महीने आपके खाते से पैसे काटे जाएंगे",
+      "Cancel before the trial ends."
+    ],
+    "amounts": [],
+    "sha256": "ea81d479fd9341067e403c889cc5ad5f45d24463524965cc67d75ab70f0a42b3"
+  }
+]

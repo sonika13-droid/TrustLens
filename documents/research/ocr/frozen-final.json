@@ -1,0 +1,287 @@
+{
+  "split": "frozen",
+  "version": "512cc4b",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "032fa91f500b33a0de8c8c1b55f63a7d611672aef8082aa1ad99cb61d288a8a5",
+  "manifest": "ddfc2b185f535fe40276d5fa5030872357f05975a9e9fa90e47597379bc09558",
+  "rows": [
+    {
+      "file": "bill.png",
+      "text": "You will be charged every month.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "line crop / 7"
+      ],
+      "ms": 1184,
+      "peakMiB": 614,
+      "edits": 11,
+      "chars": 43,
+      "wordEdits": 2,
+      "words": 8,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "hindi.png",
+      "text": "हर माह आपके खाते से शुल्क काटा जाएगा",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "line crop / 7"
+      ],
+      "ms": 1130,
+      "peakMiB": 646,
+      "edits": 11,
+      "chars": 47,
+      "wordEdits": 2,
+      "words": 10,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 2
+    },
+    {
+      "file": "kannada.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಗಳು ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ\n359.25",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 808,
+      "peakMiB": 675,
+      "edits": 1,
+      "chars": 39,
+      "wordEdits": 1,
+      "words": 5,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 2
+    },
+    {
+      "file": "dark.png",
+      "text": "Plan details\nYou will be charged every month.\nINR 86.90\nCancel before the renewal date.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 1634,
+      "peakMiB": 682,
+      "edits": 0,
+      "chars": 87,
+      "wordEdits": 0,
+      "words": 15,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 4
+    },
+    {
+      "file": "sparse.png",
+      "text": "Plan details\nINR 86.90\nCancel before the renewal date.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 849,
+      "peakMiB": 700,
+      "edits": 0,
+      "chars": 54,
+      "wordEdits": 0,
+      "words": 9,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "small.png",
+      "text": "Cancel before the renewal date.\nYou will be charged every month.\n359.25",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "line crop / 7"
+      ],
+      "ms": 870,
+      "peakMiB": 714,
+      "edits": 0,
+      "chars": 71,
+      "wordEdits": 0,
+      "words": 12,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "line.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಗಳು ಸೇವಾ ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 7"
+      ],
+      "ms": 1028,
+      "peakMiB": 719,
+      "edits": 1,
+      "chars": 38,
+      "wordEdits": 1,
+      "words": 5,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 1
+    },
+    {
+      "file": "faint.jpg",
+      "text": "हर माह आपके खाते से शुल्क काटा जाएगा\n359 25",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 891,
+      "peakMiB": 662,
+      "edits": 1,
+      "chars": 43,
+      "wordEdits": 2,
+      "words": 9,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 1,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 2
+    },
+    {
+      "file": "mixed.png",
+      "text": "You will be charged every month.\nहर माह आपके खाते से शुल्क काटा जाएगा\nಪ್ರತಿ SONY) ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ\nINR 86.90",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 4201,
+      "peakMiB": 752,
+      "edits": 6,
+      "chars": 112,
+      "wordEdits": 1,
+      "words": 20,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 3,
+      "missing": 0,
+      "lines": 4
+    },
+    {
+      "file": "scroll.png",
+      "text": "Delivery option 1 is available.\nDelivery option 2 is available.\nDelivery option 3 is available.\nDelivery option 4 is available.\nDelivery option 5 is available.\nYou will be charged every month.\n359.25\nDelivery option 6 is available.\nDelivery option 7 is available.\nDelivery option 8 is available.\nDelivery option 9 is available.\nDelivery option 10 is available.\nCancel before the renewal date.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "block / 6",
+        "block / 6"
+      ],
+      "ms": 3846,
+      "peakMiB": 751,
+      "edits": 0,
+      "chars": 392,
+      "wordEdits": 0,
+      "words": 62,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 13
+    },
+    {
+      "file": "low.jpg",
+      "text": "Plan details\nCancel befora the renewal date.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6",
+        "line crop / 7"
+      ],
+      "ms": 1467,
+      "peakMiB": 734,
+      "edits": 11,
+      "chars": 54,
+      "wordEdits": 3,
+      "words": 9,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 1,
+      "lines": 3
+    },
+    {
+      "file": "dark-mixed.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಗಳು ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ\nहर माह आपके खाते से शुल्क काटा जाएगा\nCancel before the renewal date.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6"
+      ],
+      "ms": 4616,
+      "peakMiB": 735,
+      "edits": 1,
+      "chars": 101,
+      "wordEdits": 1,
+      "words": 17,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 2,
+      "phrases": 3,
+      "missing": 0,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.039777983348751156,
+    "wer": 0.0718232044198895,
+    "exact": [
+      6,
+      10
+    ],
+    "phrases": [
+      14,
+      19
+    ],
+    "missing": [
+      3,
+      42
+    ],
+    "meanMs": 1877,
+    "peakMiB": 752
+  }
+}

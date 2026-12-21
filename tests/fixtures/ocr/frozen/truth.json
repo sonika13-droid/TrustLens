@@ -1,0 +1,203 @@
+[
+  {
+    "file": "bill.png",
+    "lang": "eng",
+    "lines": [
+      "You will be charged every month.",
+      "₹ 2,735.40"
+    ],
+    "phrases": [
+      "You will be charged every month."
+    ],
+    "amounts": [
+      "₹ 2,735.40"
+    ],
+    "sha256": "7b64108261a35f8f65d8b8e6fa63dbe6229b100391f2c111a5ac63878fe339cc"
+  },
+  {
+    "file": "hindi.png",
+    "lang": "hin",
+    "lines": [
+      "हर माह आपके खाते से शुल्क काटा जाएगा",
+      "₹ 2,735.40"
+    ],
+    "phrases": [
+      "हर माह आपके खाते से शुल्क काटा जाएगा"
+    ],
+    "amounts": [
+      "₹ 2,735.40"
+    ],
+    "sha256": "7c2c656e8c9341748460f79664a162921d1455d1918e66660b55f471d39d1c58"
+  },
+  {
+    "file": "kannada.png",
+    "lang": "kan",
+    "lines": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ",
+      "359.25"
+    ],
+    "phrases": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ"
+    ],
+    "amounts": [
+      "359.25"
+    ],
+    "sha256": "339f9f6f7240b8f30bd19075caf84fe0a1603c9e8625f6c9f8bb395d30a7da0a"
+  },
+  {
+    "file": "dark.png",
+    "lang": "eng",
+    "lines": [
+      "Plan details",
+      "You will be charged every month.",
+      "INR 86.90",
+      "Cancel before the renewal date."
+    ],
+    "phrases": [
+      "Cancel before the renewal date.",
+      "You will be charged every month."
+    ],
+    "amounts": [
+      "INR 86.90"
+    ],
+    "sha256": "3ea02fae642702c8c73f8111e6bb2e82594841486f777f64dde3697358a8d3ec"
+  },
+  {
+    "file": "sparse.png",
+    "lang": "eng",
+    "lines": [
+      "Plan details",
+      "INR 86.90",
+      "Cancel before the renewal date."
+    ],
+    "phrases": [
+      "Plan details",
+      "Cancel before the renewal date."
+    ],
+    "amounts": [
+      "INR 86.90"
+    ],
+    "sha256": "3fbf1d4a913a4c4b6e3f5f0404b9de90608d3e91a9ba5a7aa1106f23840bbe38"
+  },
+  {
+    "file": "small.png",
+    "lang": "eng",
+    "lines": [
+      "Cancel before the renewal date.",
+      "You will be charged every month.",
+      "359.25"
+    ],
+    "phrases": [
+      "You will be charged every month."
+    ],
+    "amounts": [
+      "359.25"
+    ],
+    "sha256": "a1674013d1e0f166adb7f515fe76b5339f71f0b9145cc6439379ad7b4c025c8c"
+  },
+  {
+    "file": "line.png",
+    "lang": "kan",
+    "lines": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಸೇವಾ ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ."
+    ],
+    "phrases": [
+      "ಪ್ರತಿ ತಿಂಗಳು"
+    ],
+    "amounts": [],
+    "sha256": "e169b687d7dd54dfa4e77f0c6f2bbf4e7dd6d3b69bcc8fcc0d95290eb615cd98"
+  },
+  {
+    "file": "faint.jpg",
+    "lang": "hin",
+    "lines": [
+      "हर माह आपके खाते से शुल्क काटा जाएगा",
+      "359.25"
+    ],
+    "phrases": [
+      "हर माह आपके खाते से शुल्क काटा जाएगा"
+    ],
+    "amounts": [
+      "359.25"
+    ],
+    "sha256": "8d9f684660ff674e3a895ce610dc7487f22e2430852b94c6a3a2eb20f8455c61"
+  },
+  {
+    "file": "mixed.png",
+    "lang": "mixed",
+    "lines": [
+      "You will be charged every month.",
+      "हर माह आपके खाते से शुल्क काटा जाएगा",
+      "ಪ್ರತಿ ತಿಂಗಳು ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ",
+      "INR 86.90"
+    ],
+    "phrases": [
+      "You will be charged every month.",
+      "हर माह आपके खाते से शुल्क काटा जाएगा",
+      "ಪ್ರತಿ ತಿಂಗಳು ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ"
+    ],
+    "amounts": [
+      "INR 86.90"
+    ],
+    "sha256": "8aebecfb453b7c9627ec610732a1fb32f2768ebdf0688e2a430f4b6c8a162b42"
+  },
+  {
+    "file": "scroll.png",
+    "lang": "eng",
+    "lines": [
+      "Delivery option 1 is available.",
+      "Delivery option 2 is available.",
+      "Delivery option 3 is available.",
+      "Delivery option 4 is available.",
+      "Delivery option 5 is available.",
+      "You will be charged every month.",
+      "359.25",
+      "Delivery option 6 is available.",
+      "Delivery option 7 is available.",
+      "Delivery option 8 is available.",
+      "Delivery option 9 is available.",
+      "Delivery option 10 is available.",
+      "Cancel before the renewal date."
+    ],
+    "phrases": [
+      "You will be charged every month.",
+      "Cancel before the renewal date."
+    ],
+    "amounts": [
+      "359.25"
+    ],
+    "sha256": "fc2120df15869cbf6e0fee5353e741d61928cbe968dcb63d24a7b512da36e981"
+  },
+  {
+    "file": "low.jpg",
+    "lang": "eng",
+    "lines": [
+      "Plan details",
+      "Cancel before the renewal date.",
+      "INR 86.90"
+    ],
+    "phrases": [
+      "Cancel before the renewal date."
+    ],
+    "amounts": [
+      "INR 86.90"
+    ],
+    "sha256": "607bb5c3566eb206d1304185cc4c165e56ad6f4d66a756438312407361fb1067"
+  },
+  {
+    "file": "dark-mixed.png",
+    "lang": "mixed",
+    "lines": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ",
+      "हर माह आपके खाते से शुल्क काटा जाएगा",
+      "Cancel before the renewal date."
+    ],
+    "phrases": [
+      "ಪ್ರತಿ ತಿಂಗಳು ಶುಲ್ಕ ಕಡಿತವಾಗುತ್ತದೆ",
+      "हर माह आपके खाते से शुल्क काटा जाएगा",
+      "Cancel before the renewal date."
+    ],
+    "amounts": [],
+    "sha256": "bb25d253b0f7272dd7097425df16810b8f8c97ff22bd5b0481cc48040153ebc8"
+  }
+]

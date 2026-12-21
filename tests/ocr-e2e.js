@@ -165,6 +165,27 @@ const {pathToFileURL}=require('node:url');
         console.log(code,digits.length?'amount retained':'amount withheld with warning');
       }
       await bill.close();
+      const fixture=name=>path.resolve(__dirname,'fixtures/ocr/development',name);
+      const photo=await page.$('#photo');
+      await page.select('#ocr-language','mixed');
+      await photo.uploadFile(fixture('mixed.png'));
+      await page.waitForSelector('#ocr-review-log button',{timeout:65000});
+      const mixed=await page.$eval('textarea',el=>el.value);
+      assert.match(mixed,/billed monthly/);
+      assert.match(mixed,/\p{Script=Kannada}/u);assert.match(mixed,/\p{Script=Devanagari}/u);
+      assert.ok(!await page.$('.finding'));
+      await page.click('#ocr-review-log button');
+      await page.waitForSelector('#ocr-review-log canvas:not([hidden])');
+      await page.select('#ocr-language','eng');
+      await photo.uploadFile(fixture('scroll.png'));
+      await page.waitForSelector('#ocr-cancel:not([hidden])');
+      await page.click('#ocr-cancel');
+      assert.equal(await page.$eval('textarea',el=>el.value),'');
+      assert.equal(await page.$eval('#ocr-review-log',el=>el.childElementCount),0);
+      await page.click('#ocr-threshold');
+      await photo.uploadFile(fixture('low.jpg'));
+      await page.waitForFunction(()=>document.getElementById('ocr-review-log').textContent.includes('threshold /'),{timeout:65000});
+      assert.ok(!await page.$('.finding'));
       assert.deepEqual(requests,[]);
       await page.close();
     }

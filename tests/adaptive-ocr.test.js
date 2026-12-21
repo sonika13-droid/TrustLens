@@ -1,0 +1,88 @@
+// Controlled TSV and UI tests. Real model scores come from tools/ocr-eval.js.
+const test=require('node:test'),assert=require('node:assert/strict');
+const {JSDOM}=require('jsdom');
+const fs=require('node:fs');
+function setup(t,results){
+ const {window:w}=new JSDOM('',{runScripts:'outside-only',url:'file:///test.html'});
+ t.after(()=>w.close());
+ w.URL.createObjectURL=()=>'blob:test';w.URL.revokeObjectURL=()=>{};
+ w.TrustLensOCRAssets={lang:'test',hin:'test',kan:'test'};
+ const langs=[],psms=[];
+ let stops=0;
+ w.Tesseract={createWorker:async lang=>{
+   langs.push(lang);
+   return {setParameters:async o=>psms.push(o.tessedit_pageseg_mode),terminate:async()=>stops++,
+   recognize:async()=>{const rows=results.shift()||[];
+     return {data:{text:rows.map(r=>r[0]).join('\n'),tsv:rows.map(([s,c,y],i)=>[5,1,1,1,i,1,12,y,140,14,c,s].join('\t')).join('\n')}}}};
+ }};
+ w.eval(fs.readFileSync('web/ocr.js','utf8'));
+ const file=new w.File(['x'],'f.png',{type:'image/png'});
+ return {w,langs,psms,stops:()=>stops,read:(opts,lang='eng')=>w.TrustLensOCR.read(file,()=>{},lang,()=>{},opts)};
+}
+const line=['Your plan is billed monthly.',96,40];
+test('short labels survive in reading order, raw amounts and low confidence remain inspectable',async t=>{
+ const rows=[line,['Order summary',90,8],['₹ 89.10',21,80]];
+ const {read}=setup(t,[rows,rows,rows]);let r;
+ const text=await read({review:data=>r=data});
+ assert.equal(text,'Order summary\n'+line[0]);
+ assert.match(r.passes[0].raw,/₹ 89.10/);
+ assert.equal(r.passes[0].words.find(w=>w.y===80).confidence,21);
+ assert.ok(r.uncertain.some(x=>x.text==='₹ 89.10'));
+});
+test('mixed runs only the three packaged languages and retains distinct script lines',async t=>{
+ const rows=[line,['हर महीने पैसे काटे जाएंगे',90,65],['ಪ್ರತಿ ತಿಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ',90,98]];
+ const {read,langs}=setup(t,[rows,rows]);
+ const s=await read({},'mixed');
+ assert.equal(s,rows.map(r=>r[0]).join('\n'));assert.equal(langs.join('+'),'eng+hin+kan');
+});
+test('pre-cancelled work does not start Tesseract',async t=>{
+ const {w,read,langs}=setup(t,[[line]]);
+ const c=new w.AbortController();c.abort();
+ await assert.rejects(read({signal:c.signal}),{name:'AbortError'});assert.equal(langs.length,0);
+});
+test('conflicting prices are withheld from analysis and candidates are shown',async t=>{
+ const {read}=setup(t,[[line,['240.00',91,80]],[line,['249.00',97,80]],[['249.00',97,80]]]);
+ let report;
+ const s=await read({review:r=>report=r});
+ assert.doesNotMatch(s,/\d/);assert.ok(report.uncertain.some(x=>x.conflict));
+ assert.match(JSON.stringify(report),/249\.00/);
+});
+
+test('cancel in flight stops the worker and suppresses late results',async t=>{
+ const {read,w,stops}=setup(t,[]);
+ let start;const ready=new Promise(r=>start=r);
+ const original=w.Tesseract.createWorker;
+ w.Tesseract.createWorker=async lang=>({...await original(lang),recognize:async()=>{start();return new Promise(()=>{});}});
+ const c=new w.AbortController();const task=read({signal:c.signal});
+ await ready;c.abort();await assert.rejects(task,{name:'AbortError'});assert.equal(stops(),1);
+});
+test('mixed review shows uncertainty, raw readings and cancel, then forgets the photo',async t=>{
+ const w=new JSDOM(require('../tools/offline').build(),{url:'file:///check.html#check',runScripts:'dangerously'}).window;
+ t.after(()=>w.close());w.scrollTo=()=>{};await new Promise(r=>setImmediate(r));
+ const $=s=>w.document.querySelector(s);
+ const photo=$('#photo');Object.defineProperty(photo,'files',{value:[new w.File(['x'],'bill.png',{type:'image/png'})]});
+ assert.ok($('#ocr-language option[value="mixed"]'));
+ $('#ocr-language').value='mixed';
+ assert.equal($('#ocr-threshold').checked,false);
+ $('#ocr-threshold').click();
+ let signal;
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
+   signal=opts.signal;assert.equal(opts.threshold,true);
+   return new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(Error())));
+ };
+ const task=photo.onchange();assert.equal($('#ocr-cancel').hidden,false);
+ $('#ocr-cancel').click();await task;assert.ok(signal.aborted);assert.equal($('textarea').disabled,false);
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
+   warn();opts.review({passes:[{mode:'block',raw:'raw 29.00',words:[],rows:[{text:'INR 125.00',confidence:96}]}],
+     uncertain:[{text:'29.00',alternatives:['2.90'],conflict:true,withheld:true,x:0,y:0,w:10,h:10}]});
+   return 'Your plan is billed monthly. धन्यवाद';
+ };
+ await photo.onchange();
+ assert.match($('#ocr-review-log').textContent,/INR 125/);
+ assert.match($('#ocr-review-log').textContent,/raw 29\.00/);
+ assert.match($('#ocr-review-log').textContent,/2\.90/);
+ $('.summary-only button.btn').click();assert.ok(!$('.finding'));
+ $('#verify-ocr').click();$('.summary-only button.btn').click();assert.ok($('.finding'));
+ $('.summary-only .row button:last-child').click();
+ assert.equal($('#ocr-review-log').textContent,'');
+});

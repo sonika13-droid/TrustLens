@@ -1,0 +1,50 @@
+{
+  "split": "development",
+  "version": "current",
+  "variant": "grey",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "3701a17afc3edd707d3ff0637e74a5d61e7da180adccebdebdb5802a0b8fa4d7",
+  "manifest": "ab44c68956dacfa474db6f64122a5fbc2c75fe670f90fe5b49eed007d0ab93d8",
+  "rows": [
+    {
+      "file": "low.jpg",
+      "text": "Order summary\nCancel befora the trial ands\nINR 74 50",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "threshold / 6"
+      ],
+      "ms": 4333,
+      "peakMiB": 605,
+      "edits": 4,
+      "chars": 53,
+      "wordEdits": 4,
+      "words": 9,
+      "exact": 0,
+      "amounts": 1,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 3
+    }
+  ],
+  "summary": {
+    "cer": 0.07547169811320754,
+    "wer": 0.4444444444444444,
+    "exact": [
+      0,
+      1
+    ],
+    "phrases": [
+      0,
+      1
+    ],
+    "missing": [
+      0,
+      3
+    ],
+    "meanMs": 4333,
+    "peakMiB": 605
+  }
+}

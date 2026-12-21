@@ -1,0 +1,72 @@
+{
+  "split": "development",
+  "version": "current",
+  "variant": "block",
+  "chrome": "Chrome/159.0.8154.108",
+  "code": "6f4939a6f5c4367635a0ca1fcb6394b30211e2c428735b6bad98a22967fc7758",
+  "manifest": "ab44c68956dacfa474db6f64122a5fbc2c75fe670f90fe5b49eed007d0ab93d8",
+  "rows": [
+    {
+      "file": "sparse.png",
+      "text": "Order summary\nINR 74.50\nCancel before the trial ends.",
+      "error": "",
+      "partial": false,
+      "passes": [
+        "block / 6",
+        "contrast / 6"
+      ],
+      "ms": 7343,
+      "peakMiB": 644,
+      "edits": 0,
+      "chars": 53,
+      "wordEdits": 0,
+      "words": 9,
+      "exact": 1,
+      "amounts": 1,
+      "recalled": 2,
+      "phrases": 2,
+      "missing": 0,
+      "lines": 3
+    },
+    {
+      "file": "line.png",
+      "text": "ಪ್ರತಿ ತಿ೦ಂಗಳು ಹಣ ಕಡಿತವಾಗುತ್ತದೆ.",
+      "error": "",
+      "partial": true,
+      "passes": [
+        "block / 6",
+        "contrast / 6"
+      ],
+      "ms": 5957,
+      "peakMiB": 662,
+      "edits": 1,
+      "chars": 30,
+      "wordEdits": 1,
+      "words": 4,
+      "exact": 0,
+      "amounts": 0,
+      "recalled": 0,
+      "phrases": 1,
+      "missing": 0,
+      "lines": 1
+    }
+  ],
+  "summary": {
+    "cer": 0.012048192771084338,
+    "wer": 0.07692307692307693,
+    "exact": [
+      1,
+      1
+    ],
+    "phrases": [
+      2,
+      3
+    ],
+    "missing": [
+      0,
+      4
+    ],
+    "meanMs": 6650,
+    "peakMiB": 662
+  }
+}
