@@ -236,3 +236,5 @@ Phase 4 Android linked terms. Added explicit same-origin checks for up to two st
 Phase 4 verification. All 11 Chrome suites passed, including offline OCR and a desktop rerun after the discovery fix. [Android guide](guides/ANDROID-EXTENSION.md) includes physical Edge checks still pending. Hindi and Kannada copy awaits native review.
 
 Phase 5. Chrome CRX3 packing now verifies the pinned publisher, extension ID and RSA signature. Verified the prior local file and a new 78,951-byte build. SHA-256 matched on Windows and USB-connected Android. 215 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
+
+Phase 5 [physical Edge results](guides/ANDROID-EXTENSION.md). All 11 Chrome suites passed. Samsung Android 17 Edge Canary 162 verified warning placement, single practice tap, dismissal, new risk, clean state, popup, linked cancellation and 2x page scale. No local English voice exposed. TalkBack, physical regional checks, persistence and performance remain pending. No merge or deployment.
