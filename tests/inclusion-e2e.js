@@ -32,6 +32,10 @@ const {resolve}=require('node:path');
         const lum=c=>c.match(/\d+/g).slice(0,3).map(n=>n/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
           .reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0);
         const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+        const stop=q('#stop'),hidden=stop.hidden;
+        stop.hidden=false;
+        if(ratio(css('#stop').color,css('#stop').backgroundColor)<4.5)errors.push('Stop contrast');
+        stop.hidden=hidden;
         const field=css('textarea');
         const boundary=ratio(field.borderColor,field.backgroundColor);
         if(boundary<3)errors.push('field outline '+boundary.toFixed(2));
