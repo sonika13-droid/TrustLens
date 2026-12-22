@@ -262,3 +262,5 @@ Release 1.3 integrates the mobile redesign, regional OCR retry and screenshot ex
 2026-12-22 — [Ten public terms pages](guides/PUBLIC-PAGES.md) completed on desktop Chrome using the Android build. Five required manual scans at the observation point. Selected sample only.
 
 2026-12-22 — Blue palette and directional slides. Fixed 320px overflow and motion replay after preference changes. Web, motion and cache reruns passed. Samsung SM-M356B first blue APK transcribed the Hindi, Kannada and three-script fixtures with both 249 values preserved. Synthetic checks only.
+
+Samsung follow-up — final local test APK SHA-256 222148ba4627acdb2aa1a681546896ea4d90836a478baaeb5e0dfe8c609dad26 installed. Home → Money → Spot tricks → Practise → Home displayed expected headings. OCR fixtures ran before the final layout fix. 221 unit tests passed, frozen P 1.00 R 0.63 F1 0.77. Across runs 13 browser suites passed including the corrected web and motion reruns. Edge 162 showed the fictional ₹49 selection above Pay with runtime 1.0.0. Exclude this observation from 1.3.0 evidence.
