@@ -114,6 +114,10 @@
     $('topWarnings').replaceChildren(...warnings.sort((a,b)=>rank(b)-rank(a)).slice(0,2)
       .map(f=>f.category?clauseItem(f,false):domItem(f,true)));
     $('rescan').disabled=tabId==null||!settings.enabled||!!mobile&&(!host||settings.disabledHosts.includes(host));
+    if(mobile){
+      $('checkLinked').disabled=$('rescan').disabled||policy==='loading';
+      $('checkLinked').textContent=t(policy==='loading'?'reading':'checkLinked');
+    }
     $('readPolicy').disabled=!s||$('rescan').disabled||policy==='loading';
     $('rescan').classList.toggle('primary',!warnings.length);
     $('scanDetails').classList.toggle('priority',!!warnings.length);
@@ -234,6 +238,16 @@
       document.documentElement.classList.add('android');
       $('optAuto').closest('label').hidden=$('optGuard').closest('label').hidden=$('readPolicy').hidden=true;
       $('gauge').append(h('p',{id:'mobileScope'}));
+      const check=h('button',{id:'checkLinked','data-i18n':'checkLinked','aria-describedby':'mobileScope'});
+      check.disabled=true;
+      check.onclick=async()=>{
+        check.disabled=true;
+        check.textContent=t('reading');
+        $('gradeLabel').textContent=t('reading');
+        render(await send({type:'tl:linked'}));
+        $('scanDetails').open=true;
+      };
+      $('rescan').after(check);
       $('siteOn').disabled=$('rescan').disabled=true;
     }
     settings = Object.assign({}, DEFAULTS, await new Promise((r) => chrome.storage.local.get(DEFAULTS, r)));

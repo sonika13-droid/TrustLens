@@ -26,13 +26,14 @@ window.TrustLensAndroid = (()=>{
   }
   // Android-only copy. Hindi and Kannada are pending native review.
   const copy={
-    en:['Check the extra fee','Check the added item','This fee may change what you pay or receive.','An added item can increase your total.','Compare the fee with the final total.','Remove the item if you did not choose it.','Current page only. Open linked terms yourself.','Preselected option','This selection could add a cost or share data.'],
-    hi:['अतिरिक्त शुल्क जाँचें','जोड़ी गई वस्तु जाँचें','शुल्क से भुगतान या मिलने वाली राशि बदल सकती है।','जोड़ी गई वस्तु से कुल कीमत बढ़ सकती है।','शुल्क और अंतिम राशि मिलाएँ।','अगर आपने नहीं चुना तो वस्तु हटाएँ।','केवल यह पेज। लिंक की शर्तें स्वयं खोलें।','पहले से चुना विकल्प','इससे खर्च बढ़ सकता है या डेटा साझा हो सकता है।'],
-    kn:['ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಪರಿಶೀಲಿಸಿ','ಸೇರಿಸಿದ ವಸ್ತು ಪರಿಶೀಲಿಸಿ','ಶುಲ್ಕದಿಂದ ಪಾವತಿ ಅಥವಾ ಸಿಗುವ ಮೊತ್ತ ಬದಲಾಗಬಹುದು.','ಸೇರಿಸಿದ ವಸ್ತುವಿನಿಂದ ಒಟ್ಟು ಬೆಲೆ ಏರಬಹುದು.','ಶುಲ್ಕ ಮತ್ತು ಒಟ್ಟು ಮೊತ್ತ ಹೋಲಿಸಿ.','ನೀವು ಆಯ್ಕೆ ಮಾಡದ ವಸ್ತುವನ್ನು ತೆಗೆದುಹಾಕಿ.','ಈ ಪುಟ ಮಾತ್ರ. ಲಿಂಕ್‌ನ ಷರತ್ತುಗಳನ್ನು ನೀವೇ ತೆರೆಯಿರಿ.','ಮೊದಲೇ ಆಯ್ಕೆಯಾದ ಆಯ್ಕೆ','ವೆಚ್ಚ ಹೆಚ್ಚಬಹುದು ಅಥವಾ ಮಾಹಿತಿ ಹಂಚಿಕೆಯಾಗಬಹುದು.']
+    en:['Check the extra fee','Check the added item','This fee may change what you pay or receive.','An added item can increase your total.','Compare the fee with the final total.','Remove the item if you did not choose it.','Automatic checks stay on this page. Tapping Check linked terms requests up to two English pages from this site without cookies.','Preselected option','This selection could add a cost or share data.'],
+    hi:['अतिरिक्त शुल्क जाँचें','जोड़ी गई वस्तु जाँचें','शुल्क से भुगतान या मिलने वाली राशि बदल सकती है।','जोड़ी गई वस्तु से कुल कीमत बढ़ सकती है।','शुल्क और अंतिम राशि मिलाएँ।','अगर आपने नहीं चुना तो वस्तु हटाएँ।','स्वचालित जाँच केवल इस पेज पर है। लिंक की शर्तें जाँचने पर इसी साइट से बिना कुकी के अधिकतम दो अंग्रेज़ी पेज मँगाए जाएँगे।','पहले से चुना विकल्प','इससे खर्च बढ़ सकता है या डेटा साझा हो सकता है।'],
+    kn:['ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಪರಿಶೀಲಿಸಿ','ಸೇರಿಸಿದ ವಸ್ತು ಪರಿಶೀಲಿಸಿ','ಶುಲ್ಕದಿಂದ ಪಾವತಿ ಅಥವಾ ಸಿಗುವ ಮೊತ್ತ ಬದಲಾಗಬಹುದು.','ಸೇರಿಸಿದ ವಸ್ತುವಿನಿಂದ ಒಟ್ಟು ಬೆಲೆ ಏರಬಹುದು.','ಶುಲ್ಕ ಮತ್ತು ಒಟ್ಟು ಮೊತ್ತ ಹೋಲಿಸಿ.','ನೀವು ಆಯ್ಕೆ ಮಾಡದ ವಸ್ತುವನ್ನು ತೆಗೆದುಹಾಕಿ.','ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ ಈ ಪುಟಕ್ಕೆ ಮಾತ್ರ. ಲಿಂಕ್ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಿದಾಗ ಇದೇ ಸೈಟ್‌ನಿಂದ ಕುಕೀಗಳಿಲ್ಲದೆ ಎರಡು ಇಂಗ್ಲಿಷ್ ಪುಟಗಳವರೆಗೆ ತರಲಾಗುತ್ತದೆ.','ಮೊದಲೇ ಆಯ್ಕೆಯಾದ ಆಯ್ಕೆ','ವೆಚ್ಚ ಹೆಚ್ಚಬಹುದು ಅಥವಾ ಮಾಹಿತಿ ಹಂಚಿಕೆಯಾಗಬಹುದು.']
   };
   const i=window.TrustLensI18n;
   for(const [lang,words] of Object.entries(copy)){
-    Object.assign(i.UI[lang],{extra_feeAction:words[4],basket_extraAction:words[5],localPage:words[6]});
+    Object.assign(i.UI[lang],{extra_feeAction:words[4],basket_extraAction:words[5],localPage:words[6],
+      checkLinked:{en:'Check linked terms',hi:'लिंक की शर्तें जाँचें',kn:'ಲಿಂಕ್ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'}[lang]});
   }
   for(const [method,offset] of [['domTitle',0],['domText',2]]){
     const original=i[method];
@@ -93,5 +94,34 @@ window.TrustLensAndroid = (()=>{
     wrap.addEventListener('click',schedule);
     return wrap;
   }
-  return {privateArea,visible,clause,extras,action,place,reader};
+  // Only allow public policy paths, never arbitrary page-selected endpoints.
+  function allowed(u){
+    return /^https?:$/.test(u.protocol)&&u.origin===location.origin&&!u.username&&!u.password&&
+      !u.href.includes('?')&&!u.hash&&u.href!==location.href.split('#')[0]&&
+      /^\/(?:legal\/)?(?:terms(?:-of-(?:use|service)|-and-conditions)?|privacy(?:-policy)?)(?:\.html?|\/)?$/i.test(u.pathname);
+  }
+  async function fetchTerms(url,signal){
+    try{
+      if(!allowed(new URL(url)))return {ok:false};
+      const r=await fetch(url,{signal,mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'});
+      const mime=r.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+      const limit=512*1024;
+      if(r.status!==200||!['text/html','text/plain'].includes(mime)||Number(r.headers.get('content-length'))>limit){
+        await r.body?.cancel();return {ok:false};
+      }
+      const stream=r.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+      let size=0,text='';
+      try{
+        while(true){
+          const {done,value}=await stream.read();
+          if(done)break;
+          size+=value.byteLength;
+          if(size>limit)throw Error();
+          text+=decoder.decode(value,{stream:true});
+        }
+        return {ok:true,text:text+decoder.decode(),plain:mime==='text/plain'};
+      }finally{await stream.cancel()}
+    }catch{return {ok:false}}
+  }
+  return {privateArea,visible,clause,extras,action,place,reader,allowed,fetchTerms};
 })();

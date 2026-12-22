@@ -2,9 +2,16 @@
 const assert=require('node:assert/strict'),http=require('node:http'),puppeteer=require('puppeteer-core');
 const {build}=require('../tools/extension-build');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const hits=[];
+const hits=[],headers=[];
 const server=http.createServer((req,res)=>{
   hits.push(req.url);
+  if(['/terms','/privacy'].includes(req.url))headers.push(!!(req.headers.cookie||req.headers.referer));
+  if(req.url==='/terms'){
+    res.setHeader('Content-Type','text/html');
+    res.end('<img src="/unexpected"><p>'+ 'You may cancel only by registered post. '.repeat(14)+'</p>');
+    return;
+  }
+  if(req.url==='/privacy'){res.writeHead(302,{Location:'/unexpected'});res.end();return;}
   res.setHeader('Content-Type','text/html; charset=utf-8');
   res.end(require('node:fs').readFileSync(__dirname+'/../demo/mobile-checkout.html'));
 });
@@ -183,6 +190,24 @@ const server=http.createServer((req,res)=>{
     await sleep(550);
     assert.equal(await card(),null);
     assert.ok(hits.every(path=>path==='/'||path==='/favicon.ico'),JSON.stringify(hits));
+    await page.setOfflineMode(false);
+    await page.evaluate(()=>{
+      document.cookie='fictional=check';
+      document.body.innerHTML='<h1>Checkout</h1><button>Pay</button><a href="/terms">Terms</a><a href="/privacy">Privacy</a>';
+    });
+    await sleep(650);
+    await popup.reload();
+    await popup.waitForSelector('#checkLinked:not(:disabled)',{timeout:3000});
+    assert.ok(!hits.includes('/terms'));
+    await popup.evaluate(()=>document.querySelector('#checkLinked').click());
+    await sleep(900);
+    console.log('Linked',hits,headers,await popup.evaluate(()=>document.querySelector('#polSources').textContent));
+    await popup.waitForFunction(()=>document.querySelector('#polSources').textContent.includes('Policy unavailable'),{timeout:12000,polling:100});
+    const linked=(await state()).policy;
+    assert.equal(linked.status,'partial');
+    assert.ok(linked.findings.some(f=>f.category==='cancellation_obstruction'));
+    assert.deepEqual(hits.filter(x=>!['/','/favicon.ico'].includes(x)).sort(),['/privacy','/terms']);
+    assert.deepEqual(headers,[false,false]);
     assert.deepEqual(errors,[]);
     await browser.uninstallExtension(ext);
     console.log('Unpacked Chrome checks passed');

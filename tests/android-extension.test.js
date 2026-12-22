@@ -106,3 +106,51 @@ test('regional gate, visible wording and local controls work together',async t=>
  const hidden=await load(t,'<h1>Checkout</h1><button>Pay</button><p hidden>प्रोसेसिंग शुल्क ₹५०</p><div contenteditable>Har mahine ₹249 katega</div>');
  assert.equal((await hidden.send('getState')).domFindings.length,0);
 });
+
+test('Android linked checks are explicit, scoped and omit credentials and URLs',async t=>{
+  const c=await load(t,checkout+'<a href="/terms#x">Terms</a><a href="/privacy">Privacy</a>');
+  const calls=[];
+  c.w.TextDecoder=TextDecoder;
+  c.w.fetch=async(url,opts)=>{
+    calls.push(url);
+    assert.equal(opts.mode,'same-origin');
+    assert.equal(opts.credentials,'omit');
+    assert.equal(opts.referrerPolicy,'no-referrer');
+    assert.equal(opts.redirect,'error');
+    return new Response(url.endsWith('/privacy')?'short':'You may cancel only by registered post. '.repeat(14));
+  };
+  await c.send('rescan');
+  assert.equal(calls.length,0);
+  assert.equal(typeof c.w.TrustLensAndroid.fetchTerms,'function');
+  const s=await c.send('linked');
+  assert.equal(s.policy.status,'partial');
+  assert.equal(s.policy.score,null);
+  assert.ok(s.policy.findings.some(f=>f.category==='cancellation_obstruction'));
+  assert.doesNotMatch(JSON.stringify(s),/https:|private=omit/);
+  assert.equal(calls.length,2);
+});
+test('Android rejects unsafe or hidden links and respects Never',async t=>{
+  for(const disabled of [false,true]){
+    const c=await load(t,disabled?checkout:checkout.replace('/terms','/terms?q=1')+
+      '<a href="https://other.test/privacy">Privacy</a><a href="/logout">Terms</a><a hidden href="/terms">Terms</a>',
+      {disabledHosts:disabled?['demo.test']:[]});
+    let calls=0;c.w.fetch=()=>calls++;
+    assert.equal(typeof c.w.TrustLensAndroid.fetchTerms,'function');
+    const s=await c.send('linked');
+    assert.equal(calls,0);
+    assert.equal(s.policy.status,disabled?'unchecked':'failed');
+  }
+});
+test('Android refuses oversized, partial, unsupported and unreadable linked responses',async t=>{
+  const c=await load(t,checkout);
+  const text='You may cancel only by registered post. '.repeat(14);
+  for(const response of [new Response(text.repeat(1000)),new Response(text,{status:206}),
+    new Response(text,{headers:{'Content-Type':'application/pdf'}}),new Response('short'),
+    new Response('अंग्रेज़ी नहीं '.repeat(60)),new Response(Uint8Array.of(255),{headers:{'Content-Type':'text/plain'}})]){
+    c.w.fetch=async()=>response;
+    const {policy}=await c.send('linked');
+    assert.equal(policy.status,'failed');
+    assert.equal(policy.score,null);
+    assert.equal(policy.findings.length,0);
+  }
+});

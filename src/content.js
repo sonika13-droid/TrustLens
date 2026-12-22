@@ -462,29 +462,35 @@
   const POLICY_LINK = /\b(terms|conditions|t\s?&\s?c|privacy|policy|policies|user agreement|eula|tos|legal|loan agreement|key facts?|kfs)\b/i;
   const CONSENT_RE = /\b(?:billed|charged|debited)\s+(?:monthly|annually|weekly)|\b(?:automatic(?:ally)?\s+(?:renew|charge|debit)|recurring (?:fee|charge|payment))|\b(?:i|we)\s+(?:hereby\s+)?(?:agree|accept|consent|authori[sz]e|allow|confirm)\b|\bby\s+(?:clicking|continuing|signing|registering|proceeding|tapping|submitting)\b/i;
 
-  function findPolicyLinks(skipped) {
+  function findPolicyLinks(skipped,mobile) {
     const out = [], seen = new Set();
     for (const a of document.querySelectorAll('a[href]')) {
+      if(mobile&&!mobile.visible(a))continue;
       const label = (a.textContent || '').trim().slice(0, 80);
       const href = a.getAttribute('href') || '';
       if (!/^(https?:|\/|\.|[a-z0-9_-]+(\/|\.|$))/i.test(href) || /^(mailto|tel|javascript|#)/i.test(href)) continue;
       if (!(POLICY_LINK.test(label) || /\/(terms|privacy|policy|conditions|legal|tos|kfs)\b/i.test(href))) continue;
       let u;
-      try { u = new URL(href, location.href); } catch (e) { continue; }
+      try { u = new URL(href, mobile?document.baseURI:location.href); } catch (e) { continue; }
       if (!/^https?:$/.test(u.protocol)) continue;
       if(u.origin!==location.origin || u.username || u.password || u.search){
-        skipped?.push({label:tr('polHeading'),error:tr('failed')});
+        if(!mobile||!skipped.length)skipped?.push({label:tr('polHeading'),error:tr('failed')});
         continue;
       }
       u.hash = '';
       if (u.href === location.href.split('#')[0] || seen.has(u.href)) continue;
       seen.add(u.href);
-      out.push({ url: u.href, label: label || u.pathname });
+      if(mobile&&!mobile.allowed(u)){
+        if(!skipped.length)skipped.push({label:tr('polHeading'),error:tr('failed')});
+        continue;
+      }
+      out.push({ url: u.href, label: mobile?(/privacy/i.test(u.pathname)?"Privacy":"Terms"):label || u.pathname });
     }
     // keep a spread: prefer privacy + terms first
     out.sort((a, b) => score(b) - score(a));
     function score(l) { return (/privacy/i.test(l.label + l.url) ? 2 : 0) + (/terms|condition|agreement/i.test(l.label + l.url) ? 2 : 0) + (/\/(terms|privacy)/i.test(l.url) ? 1 : 0); }
-    return out.slice(0, 3);
+    if(mobile&&out.length>2)skipped.push({label:tr('polHeading'),error:tr('failed')});
+    return out.slice(0, mobile?2:3);
   }
 
   function consentText() {
@@ -562,9 +568,10 @@
     });
   }
 
-  let policyRun = 0;
+  let policyRun = 0, linkedRequest;
   async function runPolicy(force) {
     if (!active) return;
+    linkedRequest?.abort();
     const run = ++policyRun;
     state.policy = { status: 'loading', sources: [], findings: [], score: null, grade: null };
     overlay && overlay.render();
@@ -584,19 +591,32 @@
     if (inline && !pageFlat) results.push({ id: 'consent', label: 'Consent text on this page', url: location.href, res: Policy.analyze(inline), chars: inline.length });
 
     // 3. linked policies (only when it looks like a consent moment, or the user asked)
-    if (!mobile && !pageFlat && (force || (settings.autoPolicy && hasConsentContext()))) {
-      const links = findPolicyLinks(sources);
+    if (mobile ? force : !pageFlat && (force || (settings.autoPolicy && hasConsentContext()))) {
+      const links = findPolicyLinks(sources,mobile);
+      const controller=mobile?(linkedRequest=new AbortController()):null;
+      const deadline=mobile?setTimeout(()=>controller.abort(),10000):null;
+      if(mobile&&!links.length&&!sources.length)sources.push({label:tr('polHeading'),error:tr('failed')});
       await Promise.all(links.map(async (l, i) => {
-        const r = await bgFetch(l.url);
+        const r = mobile?await mobile.fetchTerms(l.url,controller.signal):await bgFetch(l.url);
         if (run !== policyRun) return;
+        if(mobile){
+          let text='';
+          try{if(r.ok)text=r.plain?r.text:htmlToText(r.text)}catch{}
+          const label=l.label,id='link'+i;
+          if(text.trim().length<400||!I18n.readableEnglish(text))sources.push({id,label,error:tr('failed')});
+          else results.push({id,label,res:Policy.analyze(text),chars:text.length});
+          return;
+        }
         if (!r.ok) { sources.push({ id: 'link' + i, label: l.label, url: l.url, error: r.error || 'Could not fetch' }); return; }
         const text = r.pdf ? r.text : htmlToText(r.text);
         if (!r.pdf && text.length < 400) { sources.push({ id: 'link' + i, label: l.label, url: l.url, error: 'Page text not readable (it may load dynamically). Open it and use the popup’s paste box.' }); return; }
         policyParts(l.label,text).forEach((part,j)=>results.push({id:'link'+i+'-'+j,
           label:part.label,url:l.url,res:Policy.analyze(part.text),chars:part.text.length}));
       }));
+      if(mobile)clearTimeout(deadline);
     }
     if (run !== policyRun) return;
+    if(mobile&&route!==location.href){scheduleScan();return;}
 
     const findings = [];
     for (const r of results) {
@@ -744,7 +764,7 @@
   function stop() {
     if (!active) return;
     active = false;
-    clearTimeout(timerCheck); policyRun++; previousConsent='';
+    linkedRequest?.abort();clearTimeout(timerCheck); policyRun++; previousConsent='';
     state.domFindings=[];state.domScore=0;
     state.policy={status:'unchecked',sources:[],findings:[],score:null,grade:null};
     document.removeEventListener('click', onGuardClick, true);
@@ -778,6 +798,11 @@
       switch (msg.type) {
         case 'tl:getState': send(serializable()); return false;
         case 'tl:rescan': evaluatePage(true); send(serializable()); return false;
+        case 'tl:linked':
+          if(!mobile||!ready||!settings.enabled||hostDisabled()||state.policy.status==='loading'){send(serializable());return false;}
+          if(!active)evaluatePage(true);
+          runPolicy(true).then(()=>send(serializable()));
+          return true;
         case 'tl:policy': if(mobile){send(serializable());return false;} if(!active)evaluatePage(true); runPolicy(true).then(() => send(serializable())); return true;
         case 'tl:focus':
           if (msg.kind === 'clause') scrollToClause(msg.id); else overlay && overlay.focusFinding(msg.id);
