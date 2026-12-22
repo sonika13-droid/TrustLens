@@ -1,6 +1,6 @@
 # TrustLens consumer and technical threat model
 
-Scope covers the Phase 2 branch. This is a source review and a proposed checklist, not a security certification. Use fictional data throughout. A warning identifies a cue. It cannot establish intent, legality or site authenticity.
+Scope includes the Phase 4 Android linked terms changes. This is a source review and a proposed checklist, not a security certification. Use fictional data throughout. A warning identifies a cue. It cannot establish intent, legality or site authenticity.
 
 ## What a learner should do
 
@@ -23,7 +23,7 @@ Evidence resides in src/dom-analyzer.js, src/policy-engine.js and src/regional.j
 | --- | --- | --- |
 | Host page and advisory | src/content.js uses a closed shadow root. src/android.js considers controls when placing the card. | Pages can remove or imitate a card. At 200% zoom ensure Pay and Cancel remain reachable and check findings independently in the extension popup. |
 | Untrusted quotes | Treat every quote as data across the popup, card, offline view and draft. | Verify fictional text containing angle brackets and quotes remains literal on every surface. Shadow isolation alone cannot guarantee safe rendering. |
-| Linked terms | src/background.js checks origin, rejects query strings and redirects, and omits credentials and referrers. tools/extension-build.js removes Android background fetching. | Desktop requests reveal a visit to the origin. The private-host check permits the same hostname. Verify unavailable links remain visibly unchecked and Android performs no automatic terms request. |
+| Linked terms | src/background.js checks origin, rejects query strings and redirects, and omits credentials and referrers. tools/extension-build.js removes Android background fetching. | Android uses an [explicit same-origin check](ANDROID-EXTENSION.md) without new permissions. Both platforms reveal a request to the origin. The private-host check permits the same hostname. Verify unavailable links remain visibly unchecked and Android performs no automatic terms request. |
 | Form contents | src/android.js excludes several editable and hidden areas from its text collection. | Exclusions do not cover every custom widget. Verify fictional input markers stay out of evidence, drafts and stored state on both platforms. |
 | Android package | tools/pack-android.js keeps the signing key outside Git. tests/crx.test.js rejects malformed examples. | Before distribution verify the package signature against a trusted publisher key and compare the release digest independently. Record physical Edge and TalkBack results separately. |
 | Images and PDFs | web/ocr.js sets decode and recognition timers. src/background.js limits download size to 3 MiB and sets a fetch timeout. | These limits do not bound peak memory. Check cancellation, unreadable files and recovery on a low-memory phone. Compare decimals and currencies against the original before analysis. |

@@ -232,3 +232,5 @@ Phase 3 Android browser extension. Exposed one-tap reading on the card and group
 Phase 3 verification. All 11 Chrome suites passed including offline OCR. See [Android reader checks](guides/ANDROID-EXTENSION.md) for outstanding physical Edge, zoom and TalkBack testing.
 
 Phase 4 Android linked terms. Added explicit same-origin checks for up to two standard links. No new permissions. Chrome touch emulation verified no automatic requests, no cookies or referrer, a blocked redirect and partial results. Fixed an isolated desktop discovery regression. 213 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
+
+Phase 4 verification. All 11 Chrome suites passed, including offline OCR and a desktop rerun after the discovery fix. [Android guide](guides/ANDROID-EXTENSION.md) includes physical Edge checks still pending. Hindi and Kannada copy awaits native review.

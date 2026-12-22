@@ -14,6 +14,16 @@ The reader requests a matching local English, Hindi or Kannada voice. If none is
 
 **Physical Edge checks still required** — With a fictional fee, test each installed voice offline on both surfaces. Confirm that only the warning title, explanation and action are spoken. Verify that the quoted fee and page text are omitted. Check missing voices, TalkBack navigation, 200% zoom, stop on dismissal and access to Pay and Cancel. Record actual results separately from simulated speech.
 
+### Check linked terms on demand
+
+Open the extension popup on a fictional checkout and tap **Check linked terms**. Automatic checks and **Scan this page** stay on the page. Only the linked check requests documents from the site. It needs connectivity and the site can observe the request, including the IP address. The extension asks the browser to omit credentials and referrers. Requests do not send the checkout text to a TrustLens service.
+
+The Android content script checks up to two visible links with standard terms or privacy paths on the same scheme, host and port. Examples include /terms, /legal/terms-of-service and /privacy-policy. Fragments share one request. Query strings, embedded credentials, redirects and other origins are excluded. No background worker, additional permissions or PDF reader are required.
+
+Open details to see which checks completed. Only UTF-8 English HTML or plain text of at least 400 trimmed characters and at most 512 KiB per response is considered. The request deadline is 10 seconds. Short, translated or script-rendered policies may be missed. A response passing these checks can still omit content. If a check is incomplete, read the original terms yourself. Results are temporary and may clear when the page changes.
+
+On physical Edge, verify a standard link, a redirect, offline mode, a disabled site and a checkout with no eligible link. Confirm that no automatic request occurs and that failed checks never receive a score.
+
 ## 1. Architecture & Shared Codebase
 
 Instead of maintaining a separate browser or duplicating the detection engines, [tools/extension-build.js](../../tools/extension-build.js) generates isolated `desktop` and `android` extension directories from the same source files under `data/extensions/` (gitignored):
@@ -141,4 +151,4 @@ Perform on a test phone using fictional checkout/lending pages only. Record devi
 
 - **Reducing screenshot OCR dependence:** On mobile, taking screenshots, switching apps, and running OCR introduces friction and transcription errors (especially on small rupee amounts or mixed scripts). Inspecting live mobile DOM text directly lets consumers see warnings in place before tapping "Pay" or "I Agree".
 - **Intended benefit vs. measured outcomes:** All current results reflect automated unit tests and desktop Chrome touch emulation on fictional pages. Real-world comprehension, usability for first-time borrowers, and physical Android performance remain **intended benefits** until verified with consented participants and real devices.
-- **Known limitations:** English-only detection rules (`hi`/`kn` UI translations await native review); no cross-origin linked policy fetching in the Android build (`host_permissions` omitted); dependence on build-specific developer options for local installation.
+- **Known limitations:** Full English policy detection with limited regional page cues (`hi`/`kn` UI translations await native review); no cross-origin linked policy fetching in the Android build (`host_permissions` omitted); dependence on build-specific developer options for local installation.
