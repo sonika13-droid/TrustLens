@@ -47,12 +47,12 @@
   }
   const heroArt = () => svg('0 0 180 120', 'hero-svg', [
     ['rect', { x: 14, y: 12, width: 152, height: 96, rx: 14, fill: 'rgba(255,255,255,0.08)', stroke: 'rgba(255,255,255,0.22)', 'stroke-width': 1.5 }],
-    ['rect', { x: 28, y: 26, width: 72, height: 10, rx: 5, fill: '#9CE4C6' }],
+    ['rect', { x: 28, y: 26, width: 72, height: 10, rx: 5, fill: '#b5d5ff' }],
     ['rect', { x: 28, y: 44, width: 102, height: 7, rx: 3.5, fill: 'rgba(255,255,255,0.45)' }],
     ['rect', { x: 28, y: 58, width: 88, height: 7, rx: 3.5, fill: 'rgba(255,255,255,0.35)' }],
     ['rect', { x: 28, y: 76, width: 64, height: 16, rx: 6, fill: '#FDE68A' }],
-    ['circle', { cx: 132, cy: 68, r: 22, fill: '#0B3B36', stroke: '#B7F5D6', 'stroke-width': 3 }],
-    ['path', { d: 'M124 68l5 5 11-11', fill: 'none', stroke: '#B7F5D6', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]
+    ['circle', { cx: 132, cy: 68, r: 22, fill: '#101c50', stroke: '#ffd278', 'stroke-width': 3 }],
+    ['path', { d: 'M124 68l5 5 11-11', fill: 'none', stroke: '#ffd278', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]
   ]);
   const dropArt = () => svg('0 0 36 36', 'drop-svg', [
     ['rect', { x: 6, y: 4, width: 20, height: 28, rx: 4, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }],
@@ -1093,6 +1093,7 @@
   const money=()=>window.TrustLensSimulators(h,lang,checklist,'money');
   const traps=()=>window.TrustLensSimulators(h,lang,checklist,'traps');
   const routes = { home, money, traps, literacy, practice, research, registry, check, learn, about };
+  let currentRoute;
   async function render(previous) {
     Reader()?.stop();
     langSel.disabled=false;
@@ -1106,7 +1107,14 @@
     main.textContent = '';
     const page = await routes[route](previous);
     if (id !== (location.hash || '#home').slice(1)) return;
+    main.classList.remove('slide-next','slide-back');
     main.replaceChildren(page);
+    if(currentRoute && currentRoute!==route && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !document.body.matches('.senior, .contrast')){
+      const pages=Object.keys(routes);
+      void main.offsetWidth;
+      main.classList.add(pages.indexOf(route)>pages.indexOf(currentRoute)?'slide-next':'slide-back');
+    }
+    currentRoute=route;
     document.title='TrustLens · '+(route==='literacy'?'Learning check':w(route));
     document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.route===route)a.setAttribute('aria-current','page');});
     if (!window.__first) { window.__first = true; } else main.focus({ preventScroll: true });

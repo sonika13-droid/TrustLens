@@ -1,5 +1,5 @@
-:root{--bg:#fbfbfd;--fg:#111827;--mut:#5b6472;--line:#e3e6ec;--card:#fff;--brand:#1d4ed8;--brand2:#4338ca;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--sev:#7f1d1d;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1420;--fg:#eef1f6;--mut:#a3adbd;--line:#273043;--card:#151d2c;--brand:#7aa2ff;--brand2:#a5b4fc;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--sev:#fca5a5}}
+:root{--bg:#fbfbfd;--fg:#111827;--mut:#5b6472;--line:#e3e6ec;--card:#fff;--brand:#1d4ed8;--brand2:#4338ca;--ok:#244ac2;--warn:#b45309;--bad:#b91c1c;--sev:#7f1d1d;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1420;--fg:#eef1f6;--mut:#a3adbd;--line:#273043;--card:#151d2c;--brand:#7aa2ff;--brand2:#a5b4fc;--ok:#98bcff;--warn:#fbbf24;--bad:#f87171;--sev:#fca5a5}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Kannada",sans-serif}
@@ -97,8 +97,8 @@ footer.site{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,40px);c
 @media print{.sim-links{display:none!important}}
 
 /* Consumer learning centre */
-:root{--brand:#086654;--brand2:#8a4b06;--bg:#f5f7f4;--fg:#142e2a;--mut:#475f59;--line:#cfddd7;--card:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--brand:#7ee2c3;--brand2:#ffbe6a;--bg:#0d1d1d;--fg:#eef6f3;--mut:#b3cac3;--line:#35524d;--card:#142b29;color-scheme:dark}}
+:root{--brand:#2345aa;--brand2:#8a4b06;--bg:#f5f7f4;--fg:#142e2a;--mut:#475f59;--line:#cfddd7;--card:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--brand:#94baff;--brand2:#ffbe6a;--bg:#0d1d1d;--fg:#eef6f3;--mut:#b3cac3;--line:#35524d;--card:#142b29;color-scheme:dark}}
 body{font-size:1rem;line-height:1.6;overflow-wrap:anywhere}
 body[data-size=large]{font-size:1.18rem}
 body.senior,body[data-size=largest]{font-size:1.34rem}
@@ -132,25 +132,25 @@ main>*{max-width:100%}
 main h1{font-size:clamp(2em,4vw,3em);letter-spacing:-.035em;line-height:1.16}
 main h2{font-size:1.5em;letter-spacing:-.02em}
 main .lead{font-size:1.125em}
-.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr);align-items:center;gap:38px;background:#103d38;color:#fff;padding:clamp(24px,4vw,52px);border-radius:26px}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr);align-items:center;gap:38px;background:#172b72;color:#fff;padding:clamp(24px,4vw,52px);border-radius:26px}
 .hero h1{font-size:clamp(2em,4.8vw,3.65em);max-width:18ch;line-height:1.09}
-.hero .lead{color:#e0f5ec;max-width:47ch}
+.hero .lead{color:#e3ebff;max-width:47ch}
 .kicker{font-size:.84em;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);font-weight:750;margin:0 0 12px}
-.hero .kicker{color:#9ce4c6}
+.hero .kicker{color:#b5d5ff}
 .btn{min-height:46px;font-size:1em;padding:10px 17px}
-.hero .btn{background:#b7f5d6;color:#0b342e}
-.hero .ghost{background:transparent;color:#fff;border-color:#b7d6cd}
+.hero .btn{background:#ffd278;color:#141f47}
+.hero .ghost{background:transparent;color:#fff;border-color:#b7cbff}
 .hero .row{margin:22px 0 0}
-.ticket{background:#fffaf1;color:#16392f;border-radius:8px;padding:26px;transform:rotate(3deg);box-shadow:9px 12px 0 #082e2b;max-width:322px;width:100%;justify-self:center}
+.ticket{background:#fffaf1;color:#17234e;border-radius:8px;padding:26px;transform:rotate(3deg);box-shadow:9px 12px 0 #101d4b;max-width:322px;width:100%;justify-self:center}
 .ticket small{font-weight:750;letter-spacing:.12em}
 .ticket p{display:flex;gap:8px;justify-content:space-between}
 .ticket p:last-of-type{border-top:2px dashed #9faea8;padding-top:10px;font-weight:bold}
 .ticket .cost{background:#ffdfad;padding:7px;margin-inline:-7px;border-radius:5px}
-.ticket a{color:#105949;font-weight:700}
+.ticket a{color:#2446a2;font-weight:700}
 .choice{display:grid;gap:8px;align-content:start;color:var(--fg);text-decoration:none;padding:24px}
 .choice:hover,.choice:focus-visible{border-color:var(--brand)}
 .choice strong{font-size:1.23em;color:var(--brand)}
-.choice .step{justify-self:start;font-weight:750;border-radius:50%;padding:7px 10px;color:#135344;background:#daf5e5}
+.choice .step{justify-self:start;font-weight:750;border-radius:50%;padding:7px 10px;color:#213585;background:#e1e9ff}
 .choice:nth-child(2) .step{background:#fff0cd;color:#774507}
 .choice:last-child .step{background:#e7e9ff;color:#393d82}
 .welcome>.note{margin-top:24px}
@@ -296,14 +296,14 @@ body.contrast .results .speech-tools button.lang-switch{background:#000;color:#f
 
 /* Warm civic-tech editorial theme & accessible micro-interactions */
 :root{
-  --bg:#FAF9F6;
+  --bg:#f5f7ff;
   --fg:#18181B;
   --mut:#52525B;
-  --line:#E5E2D9;
+  --line:#dce2f3;
   --card:#FFFFFF;
-  --brand:#0F766E;
+  --brand:#244ac2;
   --brand2:#1D4ED8;
-  --ok:#15803D;
+  --ok:#244ac2;
   --warn:#B45309;
   --bad:#DC2626;
   --sev:#991B1B;
@@ -312,14 +312,14 @@ body.contrast .results .speech-tools button.lang-switch{background:#000;color:#f
 }
 @media(prefers-color-scheme:dark){
   :root{
-    --bg:#111315;
+    --bg:#0c1226;
     --fg:#F4F4F5;
     --mut:#A1A1AA;
-    --line:#2E3238;
-    --card:#1A1D21;
-    --brand:#2DD4BF;
+    --line:#324263;
+    --card:#151f3c;
+    --brand:#98bcff;
     --brand2:#93C5FD;
-    --ok:#4ADE80;
+    --ok:#98bcff;
     --warn:#FBBF24;
     --bad:#F87171;
     --sev:#FCA5A5;
@@ -357,7 +357,7 @@ body.contrast #stop:not([hidden]){background:#ffed53;color:#000;border-color:#ff
 #local-voices li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.88em}
 
 /* Hero & custom SVG illustrations */
-.hero{background:linear-gradient(135deg,#0B3B36 0%,#114B44 58%,#133A52 100%);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow-md)}
+.hero{background:linear-gradient(135deg,#101c50 0%,#203c99 58%,#4730a0 100%);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow-md)}
 .hero-visual{display:grid;gap:14px;justify-items:center}
 .hero-svg{width:100%;max-width:220px;height:auto;display:block}
 .ticket{border:1px solid #E5DFCE;box-shadow:8px 10px 0 rgba(8,46,43,.45);transition:transform 180ms ease-out}
@@ -382,10 +382,13 @@ body.contrast #stop:not([hidden]){background:#ffed53;color:#000;border-color:#ff
 .drop-svg{flex:none;width:36px;height:36px;color:var(--brand)}
 .capture.is-scanning{border-style:solid;border-color:var(--brand);animation:tl-pulse 1.4s ease-in-out infinite}
 
-/* Staggered fade-up reveals */
-main>*>section,main>*>.grid>.card{animation:tl-fade-up .26s ease-out both}
-main>*>.grid>.card:nth-child(2){animation-delay:45ms}
-main>*>.grid>.card:nth-child(3){animation-delay:90ms}
+/* Keep the header still and slide only the new page. */
+@media screen and (prefers-reduced-motion:no-preference){
+  body:not(.senior):not(.contrast) main.slide-next{animation:slide-next 220ms cubic-bezier(.2,.7,.2,1)}
+  body:not(.senior):not(.contrast) main.slide-back{animation:slide-back 220ms cubic-bezier(.2,.7,.2,1)}
+}
+@keyframes slide-next{from{opacity:.5;transform:translateX(min(3vw,22px))}to{opacity:1;transform:none}}
+@keyframes slide-back{from{opacity:.5;transform:translateX(max(-3vw,-22px))}to{opacity:1;transform:none}}
 
 /* Trust footer banner */
 footer.site{background:var(--card);text-align:left}
@@ -396,7 +399,6 @@ footer.site{background:var(--card);text-align:left}
 
 @keyframes tl-wave{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.25)}}
 @keyframes tl-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 28%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--brand) 0%,transparent)}}
-@keyframes tl-fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
 /* Disable decorative animations in Senior mode or reduced motion */
 body.senior *,body.senior *::before,body.senior *::after,
@@ -408,3 +410,5 @@ body.senior .choice.card:hover,body.senior .sim-links a:hover,body.senior .btn:h
   *,*::before,*::after{animation:none!important;transition:none!important}
   .choice.card:hover,.sim-links a:hover,.btn:hover,.ticket:hover{transform:none!important}
 }
+
+.route-frame{overflow-x:clip}
