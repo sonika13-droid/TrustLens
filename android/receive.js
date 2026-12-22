@@ -24,6 +24,7 @@
       if(ok)u.onend();else u.onerror();
     }
   };
+  document.getElementById('photo')?.dispatchEvent(new Event('native-ready'));
   const install=document.createElement('button');
   install.type='button';
   const label=()=>{install.textContent=({hi:'ऑफ़लाइन आवाज़ें जोड़ें',kn:'ಆಫ್‌ಲೈನ್ ಧ್ವನಿಗಳನ್ನು ಸೇರಿಸಿ'})[document.getElementById('lang')?.value]||'Install offline voices';};

@@ -383,3 +383,17 @@ test('landmark names follow interface language and speech omits private regional
  $('textarea').value='हर महीने 875 रुपये काटे जाएंगे।';$('textarea').dispatchEvent(new w.Event('input'));
  $('#regional').click();$('#listen').click();assert.match(spoken,/भुगतान/);assert.doesNotMatch(spoken,/875/);
 });
+test('Android photo limits appear after bridge injection and survive a language change',async t=>{
+ const {w,$}=await page(t,'check');
+ assert.match($('#photo-help').textContent,/8 MB/);
+ w.prompt=()=>'';
+ w.eval(read('android/receive.js'));
+ for(const lang of ['en','hi','kn']){
+   $('#lang').value=lang;
+   $('#lang').dispatchEvent(new w.Event('change'));
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.match($('#photo-help').textContent,/40 MiB/);
+   assert.match($('#photo-help').textContent,/HEIC/);
+   assert.match($('#photo').accept,/image\/avif/);
+ }
+});

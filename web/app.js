@@ -353,6 +353,19 @@
     const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});
+    const photoHelp=h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Choose Mixed for multiple scripts. A short crop is usually clearer. Pictures stay on this device. Layout and checkbox states are not analysed.',
+          'PNG, JPEG या WebP · अधिकतम 8 MB। कई लिपियों के लिए मिश्रित चुनें। छोटा चित्र अधिक स्पष्ट हो सकता है। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
+          'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಹಲವು ಲಿಪಿಗಳಿದ್ದರೆ ಮಿಶ್ರ ಆಯ್ಕೆಮಾಡಿ. ಕೆಲವು ಸಾಲುಗಳಿಗೆ ಕತ್ತರಿಸಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.'));
+    // The Android bridge may arrive after the first render.
+    function nativePhotos(){
+      photo.accept='image/png,image/jpeg,image/webp,image/heic,image/heif,image/avif';
+      photoHelp.textContent=tr(
+        'Photos up to 40 MiB and 120 MP. HEIC, HEIF and AVIF require device support. Crop for clearer text. Images stay on this device. Only text is checked.',
+        '40 MiB और 120 MP तक की फ़ोटो। HEIC, HEIF और AVIF के लिए डिवाइस का समर्थन ज़रूरी है। साफ़ पाठ के लिए क्रॉप करें। चित्र इसी डिवाइस पर रहते हैं। केवल पाठ जाँचा जाता है।',
+        '40 MiB ಮತ್ತು 120 MP ವರೆಗಿನ ಫೋಟೋಗಳು. HEIC, HEIF ಮತ್ತು AVIF ಗೆ ಸಾಧನದ ಬೆಂಬಲ ಬೇಕು. ಸ್ಪಷ್ಟ ಪಠ್ಯಕ್ಕಾಗಿ ಕತ್ತರಿಸಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.');
+    }
+    if(window.TrustLensNative)nativePhotos();
+    else photo.addEventListener('native-ready',nativePhotos,{once:true});
     let pending=false, ticket=0, screenshot=false, partialRead=false, sourceLanguage='eng';
     const verify=h('input',{type:'checkbox',id:'verify-ocr','aria-describedby':'ocr-status'});
     const review=h('label',{class:'ocr-review',hidden:true},verify,tr(
@@ -573,9 +586,7 @@
         'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಮೂರು ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆಗಳಿಗೆ ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡ ಪಠ್ಯ ಅಂಟಿಸಿ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ.')),
       h('section',{class:'card capture private-source'},
         languageControl, h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ')),
-        h('p',{id:'photo-help'},tr('PNG, JPEG or WebP · 8 MB maximum. Choose Mixed for multiple scripts. A short crop is usually clearer. Pictures stay on this device. Layout and checkbox states are not analysed.',
-          'PNG, JPEG या WebP · अधिकतम 8 MB। कई लिपियों के लिए मिश्रित चुनें। छोटा चित्र अधिक स्पष्ट हो सकता है। चित्र इसी डिवाइस पर रहते हैं। लेआउट या चेकबॉक्स की स्थिति नहीं जाँची जाती।',
-          'PNG, JPEG ಅಥವಾ WebP · ಗರಿಷ್ಠ 8 MB. ಹಲವು ಲಿಪಿಗಳಿದ್ದರೆ ಮಿಶ್ರ ಆಯ್ಕೆಮಾಡಿ. ಕೆಲವು ಸಾಲುಗಳಿಗೆ ಕತ್ತರಿಸಿ. ಚಿತ್ರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ. ಲೇಔಟ್ ಮತ್ತು ಚೆಕ್‌ಬಾಕ್ಸ್ ಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುವುದಿಲ್ಲ.')),
+        photoHelp,
         thresholdLabel,photo,status,cancel,log),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
       h('div', { class: 'row' }, analyse, h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
         h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = cookieSample; run(false, 'cookies'); } }, tr('Try a cookie notice sample', 'कुकी सूचना का उदाहरण आज़माएँ', 'ಕುಕೀ ಸೂಚನೆಯ ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ')),

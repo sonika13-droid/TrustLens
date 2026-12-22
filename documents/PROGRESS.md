@@ -242,3 +242,5 @@ Phase 5 [physical Edge results](guides/ANDROID-EXTENSION.md). All 11 Chrome suit
 Claude 1.3 integration. Adapted bounded Android photo import and header-based web checks. Kept Phase 5 runtime, permissions, adaptive OCR and speech. Two focused tests failed before implementation and now pass. Local APK compiled, signature checked and embedded assets matched the rebuilt sources. Physical photo import untested.
 
 Claude 1.3 verification. 217 Node tests passed, 0 failed. All 11 Chrome suites passed, including real local OCR in standalone and cached pages. Frozen policy P 1.00 R 0.63 F1 0.77. Offline page and service-worker digest verified. Both 1.3 APKs passed signature verification but use different certificates. Keep the integrated APK local. See SETUP.md for untested Android photo cases. New Hindi and Kannada error messages await native review. No accuracy improvement measured.
+
+Samsung 1.3 test found an incorrect web-only photo limit in the Android checker. Updated formats and limit on native bridge injection and language changes. Focused test reproduced the mismatch and passed after correction.
