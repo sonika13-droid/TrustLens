@@ -47,6 +47,7 @@
   }));
 
   // ---- rendering
+  const reader=lines=>mobile?mobile.reader(L(),lines):window.TrustLensReader?.control(L(),lines);
   function domItem(f,compact=false) {
     const [title,why,step]=window.TrustLensRegional?.explain(L(),f)||[
       I18n.domTitle(L(),f.type,f.title),I18n.domText(L(),f.type,f.detail),
@@ -55,7 +56,7 @@
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[SEV[f.severity]] }),
       h('div', {}, h('strong', {}, title), h('b',{class:'severity'},t(SEV[f.severity])), h('p', {}, why),
         f.snippet ? h('q', {}, f.snippet) : null, h('p',{class:'tipline'},step),
-        window.TrustLensReader?.control(L(),[title,why,step]),
+        reader([title,why,step]),
         !compact ? h('button', { onclick: () => send({ type: 'tl:focus', id: f.id }) }, t('showOnPage')) : null));
   }
   function clauseItem(f, canShow) {
@@ -63,7 +64,7 @@
     return h('div', { class: 'item' }, h('span', { class: 'dot', style: 'background:' + COLOR[f.severity] }),
       h('div', {}, h('strong', {}, c.label + ' '), h('span', { class: 'sub' }, '(' + t(f.severity) + ')'),
         h('p', {}, c.plain), h('q', {}, f.matched), h('p', {}, f.excerpt), h('div', { class: 'tipline' }, '→ ' + I18n.action(L(),f.category,f.tip)),
-        window.TrustLensReader?.control(L(),[c.label,c.plain,I18n.action(L(),f.category,f.tip)]),
+        reader([c.label,c.plain,I18n.action(L(),f.category,f.tip)]),
         canShow ? h('button', { onclick: () => send({ type: 'tl:focus', kind: 'clause', id: f.key }) }, t('showInText')) : null));
   }
   function fill(el, nodes, emptyText) {

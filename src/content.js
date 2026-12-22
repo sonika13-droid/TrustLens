@@ -209,7 +209,10 @@
     let shown='',card;
     function place(){
       if(!card||!card.isConnected)return;
-      if(mobile)return mobile.place(card,panelOpen||!!card.querySelector("details[open]"));
+      if(mobile){
+        const expanded=card.querySelector('details[open], [data-read-warning] [role=status]:not(:empty), [data-read-warning] button:nth-child(2):not([hidden])');
+        return mobile.place(card,panelOpen||!!expanded);
+      }
       const controls=[...document.querySelectorAll('button,input,select,textarea,[role=button],[role=checkbox],label,a[href]')]
         .filter(el=>!el.matches('a')||COMMIT.test(el.textContent))
         .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<innerHeight);
@@ -249,7 +252,9 @@
       const view=h('button',{onclick:()=>{panelOpen=true;renderFab();panelEl?.querySelector('button')?.focus();}},tr('viewDetails'));
       const dismiss=h('button',{'data-dismiss':'',onclick:()=>{risks.forEach(r=>dismissed.add(key(r)));panelOpen=false;renderFab();}},tr('dismiss'));
       card=h('section',{class:'warning-card','aria-label':'TrustLens'},h('strong',{},title),h('q', {style:'display:block'},(f.matched||f.snippet||'').slice(0,100)),h('p',{},why),h('p',{},action),view,dismiss);
-      if(window.TrustLensReader){
+      if(mobile && window.TrustLensReader){
+        card.append(mobile.reader(L(),[title,why,action],schedule));
+      }else if(window.TrustLensReader){
         const audio=window.TrustLensReader?.control(L(),[title,why,action]);
         const details=h('details',{},h('summary',{style:'padding:10px;cursor:pointer'},tr('listen')),audio);
         details.ontoggle=()=>{if(!details.open)window.TrustLensReader.stop();schedule();};

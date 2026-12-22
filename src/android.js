@@ -75,5 +75,23 @@ window.TrustLensAndroid = (()=>{
     }
     if(best>=180 && (details||card.scrollHeight<=card.clientHeight+1))card.style.visibility='visible';
   }
-  return {privateArea,visible,clause,extras,action,place};
+  // Only supply authored guidance. Never include the quote, excerpt or page URL.
+  function reader(lang,[title,why,action],schedule=()=>{}){
+    const wrap=window.TrustLensReader?.control(lang,[title,why,action]);
+    if(!wrap)return null;
+    wrap.dataset.readWarning='';
+    const button=wrap.querySelector('button');
+    button.style.minHeight='44px';
+    button.setAttribute('aria-description',title);
+    const speed=wrap.querySelector('select'),voice=wrap.querySelector('label');
+    const options=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent=speed.getAttribute('aria-label')+' · '+voice.firstChild.textContent;
+    summary.style.cssText='cursor:pointer;min-height:44px;display:list-item;line-height:44px';
+    options.append(summary,speed,voice);
+    wrap.append(options);
+    options.ontoggle=schedule;
+    wrap.addEventListener('click',schedule);
+    return wrap;
+  }
+  return {privateArea,visible,clause,extras,action,place,reader};
 })();

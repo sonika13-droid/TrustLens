@@ -226,3 +226,5 @@ Phase 2 restored the Hindi experimental label and isolated English checker. 210 
 Phase 2 [regional report](research/PHASE-2-REGIONAL.md). All 11 Chrome suites passed. Offline HTML and cache digest verified. Native review and independent human labels pending.
 
 Phase 2 documentation review. [SDG scope](guides/SDG.md) and [threat model](guides/THREAT-MODEL.md) distinguish source checks from proposed manual checks. No runtime changes.
+
+Phase 3 Android browser extension. Exposed one-tap reading on the card and grouped voice controls on both surfaces. Chrome emulation with mocked local speech verified matching guidance in three languages without the fee quote. 210 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77. Physical audio pending.

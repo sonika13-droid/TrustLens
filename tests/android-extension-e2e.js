@@ -19,17 +19,37 @@ const server=http.createServer((req,res)=>{
     const base='http://127.0.0.1:'+server.address().port;
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
-    async function card(){
+    let world;
+    cdp.on('Runtime.executionContextCreated',({context})=>{
+      if(context.origin==='chrome-extension://'+ext.id)world=context.id;
+    });
+    await cdp.send('Runtime.enable');
+    async function card(readLang){
       const {root}=await cdp.send('DOM.getDocument',{depth:-1,pierce:true});
       function find(n){return n.localName==='trustlens-root'?n:n.children?.map(find).find(Boolean)}
       const shadow=find(root)?.shadowRoots?.[0];
       if(!shadow)return null;
-      const {object}=await cdp.send('DOM.resolveNode',{nodeId:shadow.nodeId});
+      const {object}=await cdp.send('DOM.resolveNode',{nodeId:shadow.nodeId,executionContextId:readLang?world:undefined});
+      if(readLang){
+        assert.ok(world);
+        const response=await cdp.send('Runtime.callFunctionOn',{objectId:object.objectId,returnByValue:true,
+          arguments:[{value:readLang}],functionDeclaration:String(function(lang){
+            const queue=[];
+            Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+              getVoices:()=>[{name:'Local',lang,localService:true}],
+              speak:u=>{queue.push(u.text);u.onend()},cancel(){}}});
+            window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+            this.querySelector('[data-read-warning] button').click();
+            return queue;
+          })});
+        assert.deepEqual(response.exceptionDetails,undefined);
+        return response.result.value;
+      }
       const {result}=await cdp.send('Runtime.callFunctionOn',{objectId:object.objectId,returnByValue:true,functionDeclaration:String(function(){
         const el=this.querySelector('.warning-card');
         if(!el)return null;
         const r=el.getBoundingClientRect(),d=el.querySelector('[data-dismiss]')?.getBoundingClientRect();
-        return {text:el.innerText,visible:getComputedStyle(el).visibility==='visible',height:r.height,
+        return {reader:!!el.querySelector("[data-read-warning] button")?.getClientRects().length,text:el.innerText,visible:getComputedStyle(el).visibility==='visible',height:r.height,
           target:d?.height,x:d?.x+d?.width/2,y:d?.y+d?.height/2,
           overlap:[...document.querySelectorAll('button,input,label,nav,a')].some(e=>{
             const b=e.getBoundingClientRect();return b.width&&b.height&&b.top<r.bottom&&b.bottom>r.top&&b.left<r.right&&b.right>r.left;
@@ -59,6 +79,7 @@ const server=http.createServer((req,res)=>{
       const box=await card();
       assert.ok(box?.visible&&!box.overlap&&box.target>=44,JSON.stringify(box));
       assert.match(box.text,/insurance/i);
+      assert.ok(box.reader,'one-tap card reader');
       console.log(width,Math.round(first),Math.round(done),'ms',box.height);
       if(width===390&&process.argv[2])await page.screenshot({path:process.argv[2]});
       await page.tap('#pay');
@@ -132,11 +153,26 @@ const server=http.createServer((req,res)=>{
     });
     await sleep(650);
     assert.match((await card()).text,/₹57/);
+    await popup.reload();
+    await popup.waitForSelector('#topWarnings [data-read-warning] button',{visible:true,timeout:4000});
     for(const lang of ['hi','kn','en']){
       await popup.select('#lang',lang);
       await sleep(500);
       assert.equal(await popup.evaluate(()=>document.documentElement.lang),lang);
-      const text=(await card()).text;
+      const {text,reader}=await card();
+      assert.ok(reader);
+      const spoken=await popup.evaluate(lang=>{
+        const queue=[];
+        const engine={getVoices:()=>[false,true].map(localService=>({name:'Test',lang,localService})),
+          speak:u=>{queue.push([u.text,u.voice.localService]);u.onend()},cancel(){}};
+        Object.defineProperty(window,'speechSynthesis',{value:engine,configurable:true});
+        window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+        document.querySelector('#topWarnings [data-read-warning] button').click();
+        return queue;
+      },lang);
+      assert.equal(spoken.length,3);
+      assert.deepEqual(await card(lang),spoken.map(([line])=>line));
+      assert.ok(spoken.every(([line,local])=>local&&line&&!/₹|57/.test(line)));
       assert.match(text,lang==='hi'?/शुल्क/:lang==='kn'?/ಶುಲ್ಕ/:/extra fee/);
     }
     for(const width of [320,360,390,412,768]){
