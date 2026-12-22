@@ -49,3 +49,15 @@ test('shared content stays editable and does not trigger analysis or navigation'
  assert.equal(file.size,5);assert.equal(file.type,'image/png');assert.equal(changes,1);
  w.close();
 });
+test('Android screenshot export requires an explicit tap and a local destination',()=>{
+ const w=new(require('jsdom').JSDOM)('<div class="reader"><button id="access"></button></div><select id="lang"><option>en</option></select>',{runScripts:'outside-only'}).window;
+ const commands=[];w.prompt=k=>commands.push(k);
+ w.eval(read('receive.js'));
+ assert.deepEqual(commands,[]);
+ const button=w.document.querySelector('#save-screen');
+ assert.equal(button.textContent,'Save screenshot');button.click();
+ assert.deepEqual(commands,['trustlens.screenshot']);
+ const java=read('ShareActivity.java');
+ for(const key of ['PixelCopy.request','ACTION_CREATE_DOCUMENT','Bitmap.CompressFormat.PNG','EXTRA_LOCAL_ONLY'])assert.ok(java.includes(key));
+ w.close();
+});

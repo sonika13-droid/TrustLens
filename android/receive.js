@@ -25,6 +25,13 @@
     }
   };
   document.getElementById('photo')?.dispatchEvent(new Event('native-ready'));
+  const save=document.createElement('button');
+  save.id='save-screen';save.type='button';
+  const translate=()=>{save.textContent=({hi:'स्क्रीनशॉट सहेजें',kn:'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಉಳಿಸಿ'})[document.getElementById('lang')?.value]||'Save screenshot';};
+  document.getElementById('lang')?.addEventListener('change',translate);
+  translate();
+  save.onclick=()=>window.prompt('trustlens.screenshot','');
+  document.getElementById('access')?.after(save);
   const install=document.createElement('button');
   install.type='button';
   const label=()=>{install.textContent=({hi:'ऑफ़लाइन आवाज़ें जोड़ें',kn:'ಆಫ್‌ಲೈನ್ ಧ್ವನಿಗಳನ್ನು ಸೇರಿಸಿ'})[document.getElementById('lang')?.value]||'Install offline voices';};

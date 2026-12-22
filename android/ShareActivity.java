@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.WindowInsets;
+import android.view.PixelCopy;
 import android.speech.tts.*;
 import org.json.JSONArray;
 import android.webkit.*;
@@ -196,7 +197,35 @@ public final class ShareActivity extends Activity {
             refresh();
         }));
     }
+    private Bitmap capture;
+    private void clearCapture(){
+        if(capture!=null)capture.recycle();
+        capture=null;
+    }
+    private void screenshotError(){
+        clearCapture();
+        if(!isDestroyed())Toast.makeText(this,"Could not save screenshot.",Toast.LENGTH_LONG).show();
+    }
+    private void screenshot(){
+        if(capture!=null||isDestroyed()||!local(view.getUrl()))return;
+        int[] pos=new int[2];view.getLocationInWindow(pos);
+        int w=view.getWidth(),h=view.getHeight();
+        try{
+            if((long)w*h>12000000L)throw new IllegalArgumentException();
+            capture=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            android.graphics.Rect rect=new android.graphics.Rect(pos[0],pos[1],pos[0]+w,pos[1]+h);
+            PixelCopy.request(getWindow(),rect,capture,result->{
+                if(isDestroyed()||isFinishing()){clearCapture();return;}
+                if(result!=PixelCopy.SUCCESS){screenshotError();return;}
+                Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("image/png").putExtra(Intent.EXTRA_LOCAL_ONLY,true)
+                    .putExtra(Intent.EXTRA_TITLE,"TrustLens-"+System.currentTimeMillis()+".png");
+                try{startActivityForResult(save,2);}catch(RuntimeException e){screenshotError();}
+            },view.getHandler());
+        }catch(RuntimeException|OutOfMemoryError e){screenshotError();}
+    }
     private String command(String op,String payload)throws Exception{
+        if("trustlens.screenshot".equals(op)){view.post(this::screenshot);return "ok";}
         if("trustlens.print".equals(op)){
             view.post(()->{
                 if(isDestroyed()||!local(view.getUrl()))return;
@@ -282,6 +311,22 @@ public final class ShareActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent picked){
         super.onActivityResult(request,result,picked);
+        if(request==2){
+            if(result!=RESULT_OK){clearCapture();return;}
+            Uri uri=picked==null?null:picked.getData();
+            if(capture==null||uri==null||!"content".equals(uri.getScheme())){screenshotError();return;}
+            Bitmap image=capture;capture=null;
+            new Thread(()->{
+                boolean saved=false;
+                try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+                    saved=out!=null&&image.compress(Bitmap.CompressFormat.PNG,100,out);
+                }catch(IOException|RuntimeException|OutOfMemoryError e){saved=false;}
+                finally{image.recycle();}
+                String message=saved?"Screenshot saved.":"Could not save screenshot.";
+                runOnUiThread(()->{if(!isDestroyed())Toast.makeText(this,message,Toast.LENGTH_SHORT).show();});
+            }).start();
+            return;
+        }
         if(request!=1||result!=RESULT_OK||picked==null)return;
         new Thread(()->{
             try{
