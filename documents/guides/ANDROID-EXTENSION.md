@@ -6,6 +6,14 @@ This guide documents the experimental Android Manifest V3 build of **TrustLens**
 
 ---
 
+### Read a warning aloud
+
+On a fictional checkout, tap **Read aloud** directly on the card or beside a warning in the popup. Open the speed and voice settings to adjust playback. Pause, resume or stop as needed. If the card cannot fit around payment controls, open the popup.
+
+The reader requests a matching local English, Hindi or Kannada voice. If none is offered, use the written guidance or check offline voices in device speech settings. Browser support varies. There is no online fallback. Hindi and Kannada wording awaits native review.
+
+**Physical Edge checks still required** — With a fictional fee, test each installed voice offline on both surfaces. Confirm that only the warning title, explanation and action are spoken. Verify that the quoted fee and page text are omitted. Check missing voices, TalkBack navigation, 200% zoom, stop on dismissal and access to Pay and Cancel. Record actual results separately from simulated speech.
+
 ## 1. Architecture & Shared Codebase
 
 Instead of maintaining a separate browser or duplicating the detection engines, [tools/extension-build.js](../../tools/extension-build.js) generates isolated `desktop` and `android` extension directories from the same source files under `data/extensions/` (gitignored):
