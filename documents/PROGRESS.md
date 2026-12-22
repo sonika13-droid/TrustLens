@@ -1,4 +1,10 @@
-# TrustLens workshop pilot
+# TrustLens project progress
+
+## Current release • 22 December 2026
+
+[Version 1.3, downloads and verified limits](guides/RELEASES.md) · [Public page checks](guides/PUBLIC-PAGES.md). Production and GitHub shipped revision 82c41b9. The self-guided study awaits human validation. Earlier workshop plans and test counts are historical.
+
+## Original workshop pilot plan
 Baseline Node 24.17.0, 28 passed, 0 failed. Final fixture P 7/8 R 7/19. Tasks 1–9 in order.
 1. Scan state and completed averages. Red 2, green 30.
 2. Matched words and caution. Red 1, green 31.

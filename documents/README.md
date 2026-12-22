@@ -1,5 +1,7 @@
 # TrustLens | Project documents
 
+[TrustLens 1.3 downloads, checksums and test limits](guides/RELEASES.md) · [Ten public pages tested](guides/PUBLIC-PAGES.md) · [Android browser setup](guides/ANDROID-EXTENSION.md)
+
 [Five intended SDG contributions and optional pilot measures](guides/SDG.md)
 
 ## Start here for Review II

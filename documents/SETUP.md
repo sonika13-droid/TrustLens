@@ -1,5 +1,7 @@
 # 🛡️ TrustLens — Dark-pattern & fine-print auditor
 
+[TrustLens 1.3 downloads, checksums and test limits](guides/RELEASES.md) · [Ten public pages tested](guides/PUBLIC-PAGES.md) · [Android browser setup](guides/ANDROID-EXTENSION.md)
+
 First-time borrowers and shoppers can practise six financial choices without an account or extension, then print a four-question card. The extension and policy checker show which terms need a closer read. SDG 12.8 motivates consumer education. Inclusion remains a question to test.
 
 ## Review II · self-guided route

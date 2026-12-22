@@ -138,6 +138,10 @@ Desktop Chrome touch emulation of a fictional checkout. CPU, memory, TalkBack an
 
 ## 6. Physical Android Edge Canary testing
 
+**1.3.0 follow-up, 22 December 2026.** After replacing 1.0.0, a fresh fictional checkout reported the running manifest as 1.3.0 in Edge Canary 162.0.4477.0 on the Samsung SM-M356B. At 384 CSS pixels wide, the ₹49 preselection warning ended at y=510.08 and Pay began at y=609.19. Read aloud was visible. Audio, TalkBack and zoom still need checks. The [published prerelease](RELEASES.md) is a separately signed rebuild of the same version. Use its release checksum.
+
+### Historical Phase 5 run
+
 Phase 5 used a Samsung SM-M356B, Android 17, Edge Canary 162.0.4477.0, English UI and a 384 × 671 CSS pixel viewport. USB debugging connected the physical browser to a temporary loopback fixture. The 78,951-byte CRX in Downloads matched the build digest above. Installation was user-reported. The extension menu, warning and popup were independently observed. The installed bytes were not extracted for comparison.
 
 | Check | Observed result |
