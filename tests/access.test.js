@@ -416,3 +416,20 @@ test('monthly invoice prompts a review without asserting future charges or hidin
   assert.equal(!!$('.results .bill-review'),match);
  }
 });
+test('switching OCR language retries untouched partial text and protects user corrections',async t=>{
+ const {w,$}=await page(t,'check');
+ const photo=$('#photo'),picker=$('#ocr-language'),calls=[];
+ w.TrustLensOCR.read=async(file,progress,lang,partial)=>{
+   calls.push(lang);partial();return lang==='eng'?'You pay monthly.':'You pay monthly. हर महीने 249 रुपये';
+ };
+ Object.defineProperty(photo,'files',{value:[new w.File(['x'],'demo.png',{type:'image/png'})]});
+ await photo.onchange();$('#verify-ocr').click();
+ picker.value='mixed';await picker.onchange();
+ assert.deepEqual(calls,['eng','mixed']);
+ assert.match($('textarea').value,/हर महीने/);
+ assert.equal($('#verify-ocr').checked,false);
+ $('textarea').value='Corrected text';$('textarea').dispatchEvent(new w.Event('input'));
+ picker.value='kan';await picker.onchange();
+ assert.equal($('textarea').value,'Corrected text');
+ assert.equal(calls.length,2);
+});

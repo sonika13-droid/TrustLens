@@ -442,7 +442,7 @@
     const languageControl=h('label',{for:'ocr-language'},tr('Screenshot language','स्क्रीनशॉट की भाषा','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಭಾಷೆ'),picker);
     languageControl.hidden=document.documentElement.dataset.indicOcr!=='true'&&!(window.TrustLensOCRAssets?.hin&&window.TrustLensOCRAssets?.kan);
     let retryFile;
-    picker.onchange=()=>{if(!pending&&retryFile&&!ta.value)return readImage(retryFile);};
+    picker.onchange=()=>{if(!pending&&retryFile)return readImage(retryFile);};
     const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function resetError(){
       ta.removeAttribute('aria-invalid');
@@ -547,6 +547,8 @@
           signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,report);}
         });
         if(ticket!==task || !photo.isConnected)return;
+        // Editing clears retryFile. Only retry untouched partial readings.
+        retryFile=incomplete?file:null;
         partialRead=incomplete;
         ta.value=text;
         review.hidden=false;
