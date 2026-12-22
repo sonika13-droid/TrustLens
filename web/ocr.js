@@ -47,6 +47,53 @@ window.TrustLensOCR=(()=>{
       postMessage(result,transfer);
     }catch{postMessage(null);}
   }
+  const fail=(code,message)=>Object.assign(Error(message),{code});
+  const MAX_BYTES=8*1024*1024, MAX_PIXELS=16000000;
+  // Read the format and size from the file header. Gallery apps sometimes omit or misstate the type.
+  async function imageHeader(file){
+    const head=file.slice(0,262144);
+    const b=new Uint8Array(head.arrayBuffer?await head.arrayBuffer():await new Promise((ok,no)=>{
+      const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsArrayBuffer(head);
+    }));
+    const u16=(i,le)=>le?b[i]|b[i+1]<<8:b[i]<<8|b[i+1];
+    const u32=(i,le)=>le?(u16(i,1)|u16(i+2,1)<<16)>>>0:(u16(i)<<16|u16(i+2))>>>0;
+    const tag=(i,s)=>String.fromCharCode(...b.subarray(i,i+s.length))===s;
+    if(b.length>=24&&tag(0,'\x89PNG\r\n\x1a\n')&&tag(12,'IHDR'))return {type:'image/png',width:u32(16),height:u32(20)};
+    if(b.length>=30&&tag(0,'RIFF')&&tag(8,'WEBP')){
+      if(tag(12,'VP8X'))return {type:'image/webp',width:1+(b[24]|b[25]<<8|b[26]<<16),height:1+(b[27]|b[28]<<8|b[29]<<16)};
+      if(tag(12,'VP8L'))return {type:'image/webp',width:1+(u16(21,1)&0x3fff),height:1+((u16(22,1)>>6|b[24]<<10)&0x3fff)};
+      if(tag(12,'VP8 '))return {type:'image/webp',width:u16(26,1)&0x3fff,height:u16(28,1)&0x3fff};
+    }
+    if(b[0]===0xff&&b[1]===0xd8){
+      let i=2,turn=false;
+      while(i+9<b.length&&b[i]===0xff){
+        const m=b[i+1],n=u16(i+2);
+        if(m===0xe1&&tag(i+4,'Exif')){
+          const t=i+10,le=tag(t,'II'),ifd=t+u32(t+4,le);
+          for(let k=0;k<u16(ifd,le)&&ifd+14+k*12<b.length;k++){
+            const e=ifd+2+k*12;
+            if(u16(e,le)===0x112)turn=u16(e+8,le)>=5;
+          }
+        }
+        if(m>=0xc0&&m<=0xcf&&![0xc4,0xc8,0xcc].includes(m)){
+          const h=u16(i+5),w=u16(i+7);
+          return {type:'image/jpeg',width:turn?h:w,height:turn?w:h};
+        }
+        i+=2+n;
+      }
+      return {type:'image/jpeg'};
+    }
+    throw fail('format','Invalid file');
+  }
+  async function inspect(file){
+    if(!file||!file.size)throw fail('format','Invalid file');
+    if(file.size>MAX_BYTES)throw fail('size','Image too large');
+    const info=await imageHeader(file);
+    const {width,height}=info;
+    if(!width||!height||Math.min(width,height)<24)throw fail('decode','Invalid dimensions');
+    if(width*height>MAX_PIXELS||height>12000)throw fail('size','Image too large');
+    return info;
+  }
   async function decode(file,assets,language,options,signal){
     const src=url(['self.onmessage=',prepare.toString()]);
     let thread,timer,stop;
@@ -56,7 +103,7 @@ window.TrustLensOCR=(()=>{
         stop=()=>reject(aborted());signal.addEventListener("abort",stop,{once:true});
         timer=setTimeout(()=>reject(Error('Decode timeout')),20000);
         thread.onerror=reject;
-        thread.onmessage=e=>e.data?resolve(e.data):reject(Error('Decode failed'));
+        thread.onmessage=e=>e.data?resolve(e.data):reject(fail('decode','Decode failed'));
         thread.postMessage({file,language,...options,assets:options.initial&&{main:assets.main,worker:assets.worker}});
       });
     }finally{signal.removeEventListener("abort",stop);clearTimeout(timer);thread?.terminate();URL.revokeObjectURL(src);}
@@ -163,7 +210,11 @@ window.TrustLensOCR=(()=>{
   async function read(file,progress=()=>{},language='eng',onIncomplete=()=>{},{signal,review,threshold=false}={}){
     if(signal?.aborted)throw aborted();
     if(!Object.hasOwn(scripts,language))throw Error('Unsupported OCR language');
-    if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Invalid file');
+    if(typeof Worker!=='undefined'){
+      const info=await inspect(file);
+      if(signal?.aborted)throw aborted();
+      if(info.type!==file.type)file=file.slice(0,file.size,info.type);
+    }else if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>MAX_BYTES)throw Error('Invalid file');
     const langs=language==='mixed'?['eng','hin','kan']:[language];
     const controller=new AbortController(),passes=[];
     let worker,timer,src,expired=false;
@@ -269,5 +320,5 @@ window.TrustLensOCR=(()=>{
       if(worker)await worker.terminate();
     }
   }
-  return {read};
+  return {read,inspect};
 })();

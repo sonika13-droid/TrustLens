@@ -238,3 +238,5 @@ Phase 4 verification. All 11 Chrome suites passed, including offline OCR and a d
 Phase 5. Chrome CRX3 packing now verifies the pinned publisher, extension ID and RSA signature. Verified the prior local file and a new 78,951-byte build. SHA-256 matched on Windows and USB-connected Android. 215 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
 
 Phase 5 [physical Edge results](guides/ANDROID-EXTENSION.md). All 11 Chrome suites passed. Samsung Android 17 Edge Canary 162 verified warning placement, single practice tap, dismissal, new risk, clean state, popup, linked cancellation and 2x page scale. No local English voice exposed. TalkBack, physical regional checks, persistence and performance remain pending. No merge or deployment.
+
+Claude 1.3 integration. Adapted bounded Android photo import and header-based web checks. Kept Phase 5 runtime, permissions, adaptive OCR and speech. Two focused tests failed before implementation and now pass. Local APK compiled, signature checked and embedded assets matched the rebuilt sources. Physical photo import untested.

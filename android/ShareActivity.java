@@ -1,6 +1,10 @@
 package org.trustlens.localshare;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -16,6 +20,8 @@ import org.json.JSONObject;
 
 public final class ShareActivity extends Activity {
     private WebView view;
+    private static final int SOURCE=40*1024*1024, SIDE=3000;
+    private static final String[] TYPES={"image/png","image/jpeg","image/webp","image/heic","image/heif","image/avif"};
     private static final String PAGE="file:///android_asset/check.html#check";
     private static final int LIMIT=8*1024*1024;
 
@@ -32,14 +38,13 @@ public final class ShareActivity extends Activity {
         if(!share&&!Intent.ACTION_MAIN.equals(input.getAction())){finish();return;}
         new Thread(()->{
             try{
-                String type=share?mime(input):null;
-                String payload=share?read(input,type):null;
+                String[] received=share?read(input,mime(input)):new String[2];
                 String script;
                 try(InputStream in=getAssets().open("receive.js")){
                     script=new String(bounded(in,16384),"UTF-8");
                 }
-                runOnUiThread(()->display(script,type,payload));
-            }catch(Exception e){runOnUiThread(this::reject);}
+                runOnUiThread(()->display(script,received[0],received[1]));
+            }catch(Exception|OutOfMemoryError e){runOnUiThread(this::reject);}
         }).start();
     }
 
@@ -72,20 +77,64 @@ public final class ShareActivity extends Activity {
         String type=intent.getType();
         return "image/*".equals(type)?getContentResolver().getType(stream(intent)):type;
     }
-    private String read(Intent intent,String type)throws IOException{
+    private String[] read(Intent intent,String type)throws IOException{
         if("text/plain".equals(type)){
             CharSequence text=intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
             if(text==null&&intent.getClipData()!=null)text=intent.getClipData().getItemAt(0).getText();
             if(text==null||text.length()>50000||text.toString().trim().isEmpty())throw new IOException();
-            return text.toString();
+            return new String[]{type,text.toString()};
         }
-        return image(stream(intent),type);
+        if(!java.util.Arrays.asList(TYPES).contains(type))throw new IOException();
+        String[] photo=picture(stream(intent));
+        return photo;
     }
-    private String image(Uri uri,String type)throws IOException{
-        if(!("image/png".equals(type)||"image/jpeg".equals(type)||"image/webp".equals(type)))throw new IOException();
+
+    private String[] picture(Uri uri)throws IOException{
+        byte[] bytes;
         try(InputStream in=getContentResolver().openInputStream(uri)){
-            return Base64.encodeToString(bounded(in,LIMIT),Base64.NO_WRAP);
+            if(in==null)throw new IOException();
+            bytes=bounded(in,SOURCE);
         }
+        BitmapFactory.Options bounds=new BitmapFactory.Options();
+        bounds.inJustDecodeBounds=true;
+        BitmapFactory.decodeByteArray(bytes,0,bytes.length,bounds);
+        if(Math.min(bounds.outWidth,bounds.outHeight)<24||(long)bounds.outWidth*bounds.outHeight>120000000L)throw new IOException();
+        String mime=bounds.outMimeType==null?"":bounds.outMimeType;
+        if(!java.util.Arrays.asList(TYPES).contains(mime))throw new IOException();
+        boolean web="image/png".equals(mime)||"image/jpeg".equals(mime)||"image/webp".equals(mime);
+        if(web&&bytes.length<=LIMIT&&(long)bounds.outWidth*bounds.outHeight<=16000000L&&bounds.outHeight<=12000)
+            return new String[]{mime,Base64.encodeToString(bytes,Base64.NO_WRAP)};
+        int orientation=ExifInterface.ORIENTATION_NORMAL;
+        try{
+            orientation=new ExifInterface(new ByteArrayInputStream(bytes))
+                .getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL);
+        }catch(IOException|RuntimeException unknown){/* Keep the stored orientation. */}
+        BitmapFactory.Options decode=new BitmapFactory.Options();
+        decode.inSampleSize=1;
+        while(Math.max(bounds.outWidth,bounds.outHeight)/decode.inSampleSize>SIDE)decode.inSampleSize*=2;
+        Bitmap source=BitmapFactory.decodeByteArray(bytes,0,bytes.length,decode);
+        bytes=null;
+        if(source==null)throw new IOException();
+        float scale=Math.min(1f,(float)SIDE/Math.max(source.getWidth(),source.getHeight()));
+        Matrix m=new Matrix();
+        m.postScale(scale,scale);
+        switch(orientation){
+            case ExifInterface.ORIENTATION_FLIP_HORIZONTAL: m.postScale(-1,1); break;
+            case ExifInterface.ORIENTATION_ROTATE_180: m.postRotate(180); break;
+            case ExifInterface.ORIENTATION_FLIP_VERTICAL: m.postScale(1,-1); break;
+            case ExifInterface.ORIENTATION_TRANSPOSE: m.postRotate(90); m.postScale(-1,1); break;
+            case ExifInterface.ORIENTATION_ROTATE_90: m.postRotate(90); break;
+            case ExifInterface.ORIENTATION_TRANSVERSE: m.postRotate(270); m.postScale(-1,1); break;
+            case ExifInterface.ORIENTATION_ROTATE_270: m.postRotate(270); break;
+            default: break;
+        }
+        Bitmap upright=Bitmap.createBitmap(source,0,0,source.getWidth(),source.getHeight(),m,true);
+        if(upright!=source)source.recycle();
+        ByteArrayOutputStream jpeg=new ByteArrayOutputStream();
+        try{
+            if(!upright.compress(Bitmap.CompressFormat.JPEG,92,jpeg)||jpeg.size()>LIMIT)throw new IOException();
+        }finally{upright.recycle();}
+        return new String[]{"image/jpeg",Base64.encodeToString(jpeg.toByteArray(),Base64.NO_WRAP)};
     }
 
     private void display(String script,String type,String data){
@@ -202,7 +251,7 @@ public final class ShareActivity extends Activity {
                 callback.onReceiveValue(null);
                 if(local(v.getUrl())){
                     Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("image/*").putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/png","image/jpeg","image/webp"});
+                        .setType("image/*").putExtra(Intent.EXTRA_MIME_TYPES,TYPES).putExtra(Intent.EXTRA_LOCAL_ONLY,true);
                     try{startActivityForResult(pick,1);}catch(android.content.ActivityNotFoundException e){reject();}
                 }
                 return true;
@@ -238,15 +287,14 @@ public final class ShareActivity extends Activity {
             try{
                 Uri uri=picked.getData();
                 checkUri(picked,uri);
-                String type=getContentResolver().getType(uri);
-                String data=image(uri,type);
-                runOnUiThread(()->deliver(type,data));
-            }catch(Exception e){runOnUiThread(this::reject);}
+                String[] photo=picture(uri);
+                runOnUiThread(()->deliver(photo[0],photo[1]));
+            }catch(Exception|OutOfMemoryError e){runOnUiThread(this::reject);}
         }).start();
     }
     private void reject(){
         if(isDestroyed())return;
-        Toast.makeText(this,"Could not open share. Try short text or a PNG, JPEG or WebP up to 8 MiB.",Toast.LENGTH_LONG).show();
+        Toast.makeText(this,"Could not open share. Try short text or a screenshot or supported photo up to 40 MiB.",Toast.LENGTH_LONG).show();
         if(view==null)finish();
     }
     @Override protected void onDestroy(){

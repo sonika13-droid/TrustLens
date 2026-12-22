@@ -484,7 +484,20 @@
         status.textContent=notice+tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
           'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
-      }catch{
+      }catch(error){
+        if(ticket!==task)return;
+        const reason={
+          size:tr('Could not read screenshot. Crop to 8 MiB, 16 megapixels and 12,000 pixels tall or less.',
+            'स्क्रीनशॉट पढ़ा नहीं जा सका। चित्र को 8 MiB, 16 मेगापिक्सल और 12,000 पिक्सल ऊँचाई तक छोटा करें।',
+            'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಚಿತ್ರವನ್ನು 8 MiB, 16 ಮೆಗಾಪಿಕ್ಸೆಲ್ ಮತ್ತು 12,000 ಪಿಕ್ಸೆಲ್ ಎತ್ತರದ ಮಿತಿಗೆ ಕತ್ತರಿಸಿ.'),
+          format:tr('Could not read screenshot. Use a PNG, JPEG or WebP image.',
+            'स्क्रीनशॉट पढ़ा नहीं जा सका। PNG, JPEG या WebP चित्र चुनें।',
+            'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. PNG, JPEG ಅಥವಾ WebP ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ.'),
+          decode:tr('Could not read screenshot. Try another image or type the text below.',
+            'स्क्रीनशॉट पढ़ा नहीं जा सका। दूसरा चित्र चुनें या नीचे लिखें।',
+            'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಇನ್ನೊಂದು ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಕೆಳಗೆ ಪಠ್ಯ ಬರೆಯಿರಿ.')
+        }[error?.code];
+        if(reason){status.textContent=reason;screenshot=false;ta.removeAttribute('lang');return;}
         if(ticket===task){retryFile=file;screenshot=false;ta.removeAttribute('lang');}
         if(ticket===task)status.textContent=window.TrustLensNative?tr(
           'Could not read screenshot. Change Screenshot language to retry in English, Hindi or Kannada, or type the text below.',
