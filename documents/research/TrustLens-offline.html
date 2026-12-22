@@ -2307,7 +2307,7 @@ window.TrustLensOCR=(()=>{
       const tileHeight=long?Math.min(2200,Math.max(1400,Math.ceil(height/6)+160)):height;
       if(long&&height>12000)throw Error();
       const {x,y,w,h}=region||{x:0,y:0,w:width,h:tileHeight};
-      const native=language==='kan'&&width>=1000;
+      const native=(language==='kan'||language==='mixed')&&width>=1000;
       const scale=Math.min(zoom||(native!==retry?1:2),3000/Math.max(w,h),Math.sqrt(3500000/(w*h)));
       const canvas=new OffscreenCanvas(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));
       const ctx=canvas.getContext('2d');
@@ -3145,7 +3145,7 @@ if(typeof module!=='undefined')module.exports=Regional;
     const languageControl=h('label',{for:'ocr-language'},tr('Screenshot language','स्क्रीनशॉट की भाषा','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಭಾಷೆ'),picker);
     languageControl.hidden=document.documentElement.dataset.indicOcr!=='true'&&!(window.TrustLensOCRAssets?.hin&&window.TrustLensOCRAssets?.kan);
     let retryFile;
-    picker.onchange=()=>{if(!pending&&retryFile&&!ta.value)return readImage(retryFile);};
+    picker.onchange=()=>{if(!pending&&retryFile)return readImage(retryFile);};
     const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function resetError(){
       ta.removeAttribute('aria-invalid');
@@ -3249,6 +3249,8 @@ if(typeof module!=='undefined')module.exports=Regional;
           signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,report);}
         });
         if(ticket!==task || !photo.isConnected)return;
+        // Editing clears retryFile. Only retry untouched partial readings.
+        retryFile=incomplete?file:null;
         partialRead=incomplete;
         ta.value=text;
         review.hidden=false;

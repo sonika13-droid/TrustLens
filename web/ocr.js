@@ -10,7 +10,7 @@ window.TrustLensOCR=(()=>{
       const tileHeight=long?Math.min(2200,Math.max(1400,Math.ceil(height/6)+160)):height;
       if(long&&height>12000)throw Error();
       const {x,y,w,h}=region||{x:0,y:0,w:width,h:tileHeight};
-      const native=language==='kan'&&width>=1000;
+      const native=(language==='kan'||language==='mixed')&&width>=1000;
       const scale=Math.min(zoom||(native!==retry?1:2),3000/Math.max(w,h),Math.sqrt(3500000/(w*h)));
       const canvas=new OffscreenCanvas(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));
       const ctx=canvas.getContext('2d');
