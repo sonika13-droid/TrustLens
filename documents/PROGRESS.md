@@ -234,3 +234,5 @@ Phase 3 verification. All 11 Chrome suites passed including offline OCR. See [An
 Phase 4 Android linked terms. Added explicit same-origin checks for up to two standard links. No new permissions. Chrome touch emulation verified no automatic requests, no cookies or referrer, a blocked redirect and partial results. Fixed an isolated desktop discovery regression. 213 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
 
 Phase 4 verification. All 11 Chrome suites passed, including offline OCR and a desktop rerun after the discovery fix. [Android guide](guides/ANDROID-EXTENSION.md) includes physical Edge checks still pending. Hindi and Kannada copy awaits native review.
+
+Phase 5. Chrome CRX3 packing now verifies the pinned publisher, extension ID and RSA signature. Verified the prior local file and a new 78,951-byte build. SHA-256 matched on Windows and USB-connected Android. 215 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
