@@ -258,3 +258,5 @@ On the mixed image, English mode initially returned just the English line. Selec
 221 Node tests and 12 Chrome suites passed. Frozen English policy P 1.00 R 0.63 F1 0.77. This branch starts at b198c79 and excludes separate redesign work. No deployment or merge.
 
 Release 1.3 integrates the mobile redesign, regional OCR retry and screenshot export, warning speech, linked terms and CRX checks. Review corrected the extension version and Stop button contrast. 221 Node tests and 12 Chrome suites passed. Frozen policy precision 1.00, recall 0.63, F1 0.77. Local APK and CRX signatures verified. The combined redesign has not been retested on physical Android. Native review and independent human validation remain pending.
+
+2026-12-22 — [Ten public terms pages](guides/PUBLIC-PAGES.md) completed on desktop Chrome using the Android build. Five required manual scans at the observation point. Selected sample only.
