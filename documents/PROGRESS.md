@@ -246,3 +246,5 @@ Claude 1.3 verification. 217 Node tests passed, 0 failed. All 11 Chrome suites p
 Samsung 1.3 test found an incorrect web-only photo limit in the Android checker. Updated formats and limit on native bridge injection and language changes. Focused test reproduced the mismatch and passed after correction.
 
 Android system capture worked on the test phone. Added a separate user-triggered Save screenshot action for the visible TrustLens window with a local PNG destination chooser. No additional permissions. Focused Android tests passed.
+
+Android 1.3 phone follow-up. Rebuilt, installed and verified the signed test APK. The visible-screen export produced a readable 1080 × 2198 PNG in Downloads. On one supplied bill the phone retained the total, three item amounts and both date ranges. After confirmation it displayed the monthly review cue and incomplete status. The cue does not infer future billing. No bill data or images committed. Both bundled assets matched the isolated build. 220 Node tests and 11 Chrome suites passed. Frozen P 1.00 R 0.63 F1 0.77. Hindi and Kannada copy awaits review.

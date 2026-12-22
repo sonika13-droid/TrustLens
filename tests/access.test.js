@@ -397,3 +397,22 @@ test('Android photo limits appear after bridge injection and survive a language 
    assert.match($('#photo').accept,/image\/avif/);
  }
 });
+
+test('monthly invoice prompts a review without asserting future charges or hiding OCR uncertainty',async t=>{
+ const {w,$}=await page(t,'check');
+ const bill='Bill total $42.10 USD\nExample tool (Uninstalled)\n[MONTHLY] Standard $42.10\nAmount due $42.10';
+ const run=$('.summary-only button.btn');
+ const photo=$('#photo');
+ Object.defineProperty(photo,'files',{value:[new w.File(['fixture'],'demo.png',{type:'image/png'})]});
+ w.TrustLensOCR.read=async(f,p,l,partial)=>{partial();return bill};
+ await photo.onchange();run.click();assert.equal($('.results .next-step'),null);
+ $('#verify-ocr').click();run.click();
+ assert.match($('.results h2').textContent,/incomplete/i);
+ assert.match($('.results .next-step').textContent,/renewal date/i);
+ assert.doesNotMatch($('.results .next-step').textContent,/42\.10/);
+ $('.summary-only .row button:last-child').click();
+ for(const [text,match] of [[bill,true],['Amount due $42.10. Monthly newsletter available.',false],['Your invoice includes no monthly fee. Total $10.',false]]){
+  $('textarea').value=text;$('textarea').dispatchEvent(new w.Event('input'));run.click();
+  assert.equal(!!$('.results .bill-review'),match);
+ }
+});

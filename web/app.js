@@ -293,11 +293,20 @@
     const scope=tr('Only the English text you provided was checked. Other terms, layout and selected options were not checked.',
       'केवल दिए गए अंग्रेज़ी टेक्स्ट की जाँच हुई। अन्य शर्तें, लेआउट और चुने विकल्प नहीं जाँचे गए।',
       'ನೀವು ನೀಡಿದ ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಷರತ್ತುಗಳು, ವಿನ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.');
-    const action=top?I18n.action(lang,top.category,top.tip):I18n.t(lang,'checkOwn');
+    // A billing interval on an invoice does not establish an active renewal.
+    const monthlyBill=!top&&/\b(?:bill total|amount due|subtotal|invoice)\b/i.test(text)&&
+      /(?:[$₹€£]\s*\d|\d\s*(?:USD|INR)\b)/i.test(text)&&
+      text.split(/\r?\n/).some(line=>/(?:\[\s*monthly\s*\]|\bmonthly\s+(?:plan|subscription|fee|charge)\b)/i.test(line)&&
+        !/\b(?:no|never|not|without|free|waived)\b/i.test(line));
+    const action=top?I18n.action(lang,top.category,top.tip):monthlyBill?tr(
+      '“Monthly” describes a billing period. This bill alone cannot confirm another charge. Check the subscription status, renewal date and cancellation confirmation.',
+      '“Monthly” मासिक बिल की अवधि बताता है। इस बिल से अगले शुल्क की पुष्टि नहीं होती। सदस्यता की स्थिति, नवीनीकरण की तारीख और रद्द करने की पुष्टि जाँचें।',
+      '“Monthly” ಮಾಸಿಕ ಬಿಲ್ ಅವಧಿಯನ್ನು ಸೂಚಿಸುತ್ತದೆ. ಈ ಬಿಲ್ ಮುಂದಿನ ಶುಲ್ಕವನ್ನು ಖಚಿತಪಡಿಸುವುದಿಲ್ಲ. ಚಂದಾದಾರಿಕೆಯ ಸ್ಥಿತಿ, ನವೀಕರಣ ದಿನಾಂಕ ಮತ್ತು ರದ್ದತಿಯ ದೃಢೀಕರಣ ಪರಿಶೀಲಿಸಿ.'):I18n.t(lang,'checkOwn');
     into.append(h('header',{class:'answer'},
       h('h2',{},top?I18n.t(lang,'hasWarnings'):incomplete?tr('Screenshot incomplete','स्क्रीनशॉट अधूरा है','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಪೂರ್ಣವಾಗಿದೆ'):
+        monthlyBill?tr('Check the monthly item','मासिक मद जाँचें','ಮಾಸಿಕ ಶುಲ್ಕ ಪರಿಶೀಲಿಸಿ'):
         ml?.review?tr('Review the wording','शब्दों की जाँच करें','ಪದಗಳನ್ನು ಪರಿಶೀಲಿಸಿ'):I18n.t(lang,'noneFound')),
-      h('p',{},scope),h('strong',{class:'next-step'},action)));
+      h('p',{},scope),h('strong',{class:monthlyBill?'next-step bill-review':'next-step'},action)));
     const verdict=into.querySelector('.answer h2').textContent;
     const topics=topicsOf(r.findings);
     const allLines=topics.length?[verdict+'. '+action,...topics.map(spokenTopic)]:[verdict+'. '+scope+' '+action];
