@@ -224,3 +224,5 @@ Independent scorer compared both fixed English engines on 159 previously availab
 Phase 2 restored the Hindi experimental label and isolated English checker. 210 tests passed, 0 failed. Frozen policy P 1.00, R 0.63, F1 0.77.
 
 Phase 2 [regional report](research/PHASE-2-REGIONAL.md). All 11 Chrome suites passed. Offline HTML and cache digest verified. Native review and independent human labels pending.
+
+Phase 2 documentation review. [SDG scope](guides/SDG.md) and [threat model](guides/THREAT-MODEL.md) distinguish source checks from proposed manual checks. No runtime changes.
