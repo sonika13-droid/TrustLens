@@ -248,3 +248,11 @@ Samsung 1.3 test found an incorrect web-only photo limit in the Android checker.
 Android system capture worked on the test phone. Added a separate user-triggered Save screenshot action for the visible TrustLens window with a local PNG destination chooser. No additional permissions. Focused Android tests passed.
 
 Android 1.3 phone follow-up. Rebuilt, installed and verified the signed test APK. The visible-screen export produced a readable 1080 × 2198 PNG in Downloads. On one supplied bill the phone retained the total, three item amounts and both date ranges. After confirmation it displayed the monthly review cue and incomplete status. The cue does not infer future billing. No bill data or images committed. Both bundled assets matched the isolated build. 220 Node tests and 11 Chrome suites passed. Frozen P 1.00 R 0.63 F1 0.77. Hindi and Kannada copy awaits review.
+
+### Android 1.3 regional OCR follow-up
+
+On the Samsung SM-M356B, Android 17, the installed APK matched SHA-256 6f329e4b77394e7f38d76dd0b02b7de3cdce502c8fa29f6fd7f0f8fd94870fef. Three fictional 1080 by 370 PNGs were shared separately. The Hindi and Kannada images each contained two identical lines with 249. Both matched before and after the update.
+
+On the mixed image, English mode initially returned just the English line. Selecting Mixed retried the same image and recovered all three lines in order, including both 249 amounts. Uncertainty remained visible and confirmation was unchecked. Manual corrections disable automatic retries. In offline desktop Chrome, native scale fixed two Kannada spelling errors on this development example. See tests/trilingual-e2e.js and tests/fixtures/ocr/phone-trilingual.png. These examples do not establish accuracy on unseen images or native language review.
+
+221 Node tests and 12 Chrome suites passed. Frozen English policy P 1.00 R 0.63 F1 0.77. This branch starts at b198c79 and excludes separate redesign work. No deployment or merge.
