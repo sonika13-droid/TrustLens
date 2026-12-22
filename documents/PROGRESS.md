@@ -2,7 +2,7 @@
 
 ## Current release • 22 December 2026
 
-[Version 1.3, downloads and verified limits](guides/RELEASES.md) · [Public page checks](guides/PUBLIC-PAGES.md). Production and GitHub shipped revision 82c41b9. The self-guided study awaits human validation. Earlier workshop plans and test counts are historical.
+[Version 1.3, downloads and verified limits](guides/RELEASES.md) · [Public page checks](guides/PUBLIC-PAGES.md). Production and the original binaries shipped from 82c41b9. The documentation refresh adds release and Android guides to the community ZIP. See the v1.3.0 release notes for the refreshed archive revision. The self-guided study awaits human validation. Earlier workshop plans and test counts are historical.
 
 ## Original workshop pilot plan
 Baseline Node 24.17.0, 28 passed, 0 failed. Final fixture P 7/8 R 7/19. Tasks 1–9 in order.
