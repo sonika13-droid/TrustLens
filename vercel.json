@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "feature/phase-4-linked-terms": false,
       "feature/phase-3-android-reader": false,
       "feature/phase-2-regional": false,
       "research/adaptive-ocr": false,
