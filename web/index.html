@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#103d38">
+  <meta name="theme-color" content="#0F766E">
   <title>TrustLens Community — Know what you're agreeing to</title>
   <meta name="description" content="Free, open, privacy-first tools that expose dark patterns and predatory fine print. Free practice, policy checker and consumer-rights guide.">
   <link rel="icon" href="icon.png">
@@ -18,8 +18,8 @@
       <select id="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select>
     </label>
     <div class="reader">
-      <button id="listen" type="button" data-i18n="listen">Read aloud</button>
-      <button id="stop" type="button" hidden data-i18n="stop">Stop</button>
+      <button id="listen" type="button"><span class="soundwave" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="listen">Read aloud</span></button>
+      <button id="stop" type="button" hidden><span class="soundwave active" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="stop">Stop</span></button>
       <button id="access" type="button" aria-controls="settings" aria-expanded="false" data-i18n="access">Aa · Accessibility</button>
     </div>
     <nav id="nav" aria-label="Main">
@@ -46,10 +46,14 @@
   <main id="main" tabindex="-1"></main>
 
   <footer class="site">
-    <button id="install" type="button" data-i18n="install">Install or use offline</button>
-    <p id="install-status" role="status"></p>
-    <p data-i18n="footerNote">Free &amp; open source. No ads, no accounts, no tracking. Practice answers are never uploaded.
-       Findings are automated signals, not legal advice or a legal finding against any company.</p>
+    <div class="trust-banner">
+      <div class="trust-actions">
+        <button id="install" type="button" data-i18n="install">Install or use offline</button>
+        <p id="install-status" role="status"></p>
+      </div>
+      <p class="trust-disclaimer" data-i18n="footerNote">Free &amp; open source. No ads, no accounts, no tracking. Practice answers are never uploaded.
+         Findings are automated signals, not legal advice or a legal finding against any company.</p>
+    </div>
   </footer>
 
   <script src="/shared/i18n.js"></script>

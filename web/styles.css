@@ -293,3 +293,118 @@ header.site :is(.lang,.reader,nav),#settings>*,.summary-only .row>*{max-width:10
 body.contrast .results .speech-tools button{background:#ffed53;color:#000;border-color:#fff}
 body.contrast .results .speech-tools button.lang-switch{background:#000;color:#ffed53}
 @media print{.results .speech-tools,.results .section-choice{display:none!important}}
+
+/* Warm civic-tech editorial theme & accessible micro-interactions */
+:root{
+  --bg:#FAF9F6;
+  --fg:#18181B;
+  --mut:#52525B;
+  --line:#E5E2D9;
+  --card:#FFFFFF;
+  --brand:#0F766E;
+  --brand2:#1D4ED8;
+  --ok:#15803D;
+  --warn:#B45309;
+  --bad:#DC2626;
+  --sev:#991B1B;
+  --shadow-sm:0 1px 2px rgba(24,24,27,.05);
+  --shadow-md:0 8px 22px -6px rgba(24,24,27,.10);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#111315;
+    --fg:#F4F4F5;
+    --mut:#A1A1AA;
+    --line:#2E3238;
+    --card:#1A1D21;
+    --brand:#2DD4BF;
+    --brand2:#93C5FD;
+    --ok:#4ADE80;
+    --warn:#FBBF24;
+    --bad:#F87171;
+    --sev:#FCA5A5;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+    --shadow-md:0 10px 24px -6px rgba(0,0,0,.55);
+  }
+}
+body.contrast{
+  --bg:#000;--card:#000;--fg:#fff;--mut:#fff;--line:#fff;
+  --brand:#ffed53;--brand2:#00ffff;--ok:#aaff9f;--bad:#ff9999;--warn:#ffed53;
+  --shadow-sm:none;--shadow-md:none;
+}
+
+header.site{background:var(--card);box-shadow:var(--shadow-sm)}
+.brand{gap:10px}
+nav a{transition:color 180ms ease-out,background-color 180ms ease-out,border-color 180ms ease-out}
+nav a.on{background:color-mix(in srgb,var(--brand) 12%,var(--card));border-bottom-color:var(--brand)}
+
+/* Tactile Read Aloud soundwave indicator */
+.reader button{gap:8px;transition:transform 180ms ease-out,background-color 180ms ease-out,border-color 180ms ease-out}
+.soundwave{display:inline-flex;align-items:flex-end;gap:2px;height:14px;width:14px;justify-content:center}
+.soundwave i{display:block;width:3px;height:5px;border-radius:2px;background:currentColor;opacity:.65}
+.soundwave i:nth-child(2){height:11px}
+.soundwave i:nth-child(3){height:7px}
+.soundwave.active i{opacity:1;animation:tl-wave .8s ease-in-out infinite}
+.soundwave.active i:nth-child(2){animation-delay:.15s}
+.soundwave.active i:nth-child(3){animation-delay:.3s}
+#stop:not([hidden]){background:var(--bad);color:#fff;border-color:var(--bad)}
+body.contrast #stop:not([hidden]){background:#ffed53;color:#000;border-color:#fff}
+
+/* Accessibility drawer / popover */
+#settings{box-shadow:var(--shadow-md);border-radius:0 0 16px 16px;padding:18px max(4%,calc((100% - 1070px)/2))}
+#settings>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;flex-basis:100%;justify-content:center;padding-top:8px;border-top:1px dashed var(--line);font-size:.92em}
+#local-voices{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+#local-voices li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.88em}
+
+/* Hero & custom SVG illustrations */
+.hero{background:linear-gradient(135deg,#0B3B36 0%,#114B44 58%,#133A52 100%);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow-md)}
+.hero-visual{display:grid;gap:14px;justify-items:center}
+.hero-svg{width:100%;max-width:220px;height:auto;display:block}
+.ticket{border:1px solid #E5DFCE;box-shadow:8px 10px 0 rgba(8,46,43,.45);transition:transform 180ms ease-out}
+.ticket:hover{transform:rotate(1.5deg) translateY(-2px)}
+.ticket .cost{background:#FEF3C7;color:#78350F;border:1px solid #F59E0B}
+
+/* Cards, buttons & 180ms ease-out hover lifts */
+.card{box-shadow:var(--shadow-sm);transition:transform 180ms ease-out,box-shadow 180ms ease-out,border-color 180ms ease-out}
+.choice.card:hover,.sim-links a:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--brand)}
+.btn{transition:transform 180ms ease-out,background-color 180ms ease-out,box-shadow 180ms ease-out}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+
+/* Pattern icons in Learn & Act */
+.trick-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.trick-head h3{margin:0}
+.tl-ico{flex:none;width:28px;height:28px;color:var(--brand)}
+
+/* Check a policy dropzone & scanning pulse */
+.capture{position:relative;border:2px dashed color-mix(in srgb,var(--brand) 65%,var(--line));background:color-mix(in srgb,var(--brand) 3%,var(--card));transition:border-color 180ms ease-out,background-color 180ms ease-out}
+.capture:focus-within,.capture:hover{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,var(--card))}
+.drop-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.drop-svg{flex:none;width:36px;height:36px;color:var(--brand)}
+.capture.is-scanning{border-style:solid;border-color:var(--brand);animation:tl-pulse 1.4s ease-in-out infinite}
+
+/* Staggered fade-up reveals */
+main>*>section,main>*>.grid>.card{animation:tl-fade-up .26s ease-out both}
+main>*>.grid>.card:nth-child(2){animation-delay:45ms}
+main>*>.grid>.card:nth-child(3){animation-delay:90ms}
+
+/* Trust footer banner */
+footer.site{background:var(--card);text-align:left}
+.trust-banner{max-width:1100px;margin:0 auto;display:grid;gap:12px}
+.trust-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.trust-actions #install-status{margin:0}
+.trust-disclaimer{margin:0;color:var(--mut);font-size:.93em;line-height:1.5}
+
+@keyframes tl-wave{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.25)}}
+@keyframes tl-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 28%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--brand) 0%,transparent)}}
+@keyframes tl-fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Disable decorative animations in Senior mode or reduced motion */
+body.senior *,body.senior *::before,body.senior *::after,
+body.contrast *,body.contrast *::before,body.contrast *::after{
+  animation:none!important;transition:none!important;
+}
+body.senior .choice.card:hover,body.senior .sim-links a:hover,body.senior .btn:hover,body.senior .ticket:hover{transform:none!important}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .choice.card:hover,.sim-links a:hover,.btn:hover,.ticket:hover{transform:none!important}
+}

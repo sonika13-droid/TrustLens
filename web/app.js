@@ -32,6 +32,53 @@
     for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
     return el;
   }
+  function svg(vb, cls, shapes) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = document.createElementNS(ns, 'svg');
+    el.setAttribute('viewBox', vb);
+    el.setAttribute('aria-hidden', 'true');
+    if (cls) el.setAttribute('class', cls);
+    for (const [tag, attrs] of shapes) {
+      const node = document.createElementNS(ns, tag);
+      for (const k in attrs) node.setAttribute(k, String(attrs[k]));
+      el.append(node);
+    }
+    return el;
+  }
+  const heroArt = () => svg('0 0 180 120', 'hero-svg', [
+    ['rect', { x: 14, y: 12, width: 152, height: 96, rx: 14, fill: 'rgba(255,255,255,0.08)', stroke: 'rgba(255,255,255,0.22)', 'stroke-width': 1.5 }],
+    ['rect', { x: 28, y: 26, width: 72, height: 10, rx: 5, fill: '#9CE4C6' }],
+    ['rect', { x: 28, y: 44, width: 102, height: 7, rx: 3.5, fill: 'rgba(255,255,255,0.45)' }],
+    ['rect', { x: 28, y: 58, width: 88, height: 7, rx: 3.5, fill: 'rgba(255,255,255,0.35)' }],
+    ['rect', { x: 28, y: 76, width: 64, height: 16, rx: 6, fill: '#FDE68A' }],
+    ['circle', { cx: 132, cy: 68, r: 22, fill: '#0B3B36', stroke: '#B7F5D6', 'stroke-width': 3 }],
+    ['path', { d: 'M124 68l5 5 11-11', fill: 'none', stroke: '#B7F5D6', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]
+  ]);
+  const dropArt = () => svg('0 0 36 36', 'drop-svg', [
+    ['rect', { x: 6, y: 4, width: 20, height: 28, rx: 4, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }],
+    ['path', { d: 'M11 12h10M11 18h10M11 24h6', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }],
+    ['circle', { cx: 26, cy: 25, r: 6, fill: 'var(--card)', stroke: 'currentColor', 'stroke-width': 2 }],
+    ['path', { d: 'M30 29l4 4', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }]
+  ]);
+  function trickIcon(id) {
+    const stroke = { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    if (/timer|countdown|urgency|scarcity/.test(id)) return svg('0 0 28 28', 'tl-ico', [
+      ['circle', { cx: 14, cy: 15, r: 9, ...stroke }],
+      ['path', { d: 'M14 10v5l3 2M11 3h6', ...stroke }]
+    ]);
+    if (/prechecked|bundled/.test(id)) return svg('0 0 28 28', 'tl-ico', [
+      ['rect', { x: 4, y: 4, width: 20, height: 20, rx: 5, ...stroke }],
+      ['path', { d: 'M9 14l3.5 3.5L19 10.5', ...stroke }]
+    ]);
+    if (/hidden|lopsided|fine_print/.test(id)) return svg('0 0 28 28', 'tl-ico', [
+      ['path', { d: 'M3 14s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z', ...stroke }],
+      ['circle', { cx: 14, cy: 14, r: 3, ...stroke }]
+    ]);
+    return svg('0 0 28 28', 'tl-ico', [
+      ['path', { d: 'M14 3l9 4v6c0 5.5-3.8 10.4-9 12-5.2-1.6-9-6.5-9-12V7l9-4z', ...stroke }],
+      ['path', { d: 'M14 9v5M14 18h.01', ...stroke }]
+    ]);
+  }
   const api = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const badge = s=>h('span',{},String(s));
   let patternsCache = null;
@@ -209,11 +256,12 @@
             'खरीदारी का अभ्यास करें, बार-बार लगने वाले शुल्क पहचानें और ऋण समझें। बिना एक भी रुपया खर्च किए अपनी गति से सीखें।',
             'ಖರೀದಿಯ ಅಭ್ಯಾಸ ಮಾಡಿ, ಮರುಕಳಿಸುವ ಪಾವತಿಗಳನ್ನು ಗುರುತಿಸಿ ಮತ್ತು ಸಾಲದ ವೆಚ್ಚ ತಿಳಿಯಿರಿ. ಒಂದು ರೂಪಾಯಿಯನ್ನೂ ಖರ್ಚು ಮಾಡದೆ ನಿಮ್ಮದೇ ವೇಗದಲ್ಲಿ ಕಲಿಯಿರಿ.')),
           h('div',{class:'row'},h('a',{class:'btn',href:'#check'},t('Check text or image','टेक्स्ट या चित्र जाँचें','ಪಠ್ಯ ಅಥವಾ ಚಿತ್ರ ಪರಿಶೀಲಿಸಿ')),h('a',{class:'btn ghost',href:'#traps'},w('traps')+' →'))),
-        h('div',{class:'ticket'},h('small',{},t('PRACTICE RECEIPT','अभ्यास रसीद','ಅಭ್ಯಾಸದ ರಸೀದಿ')),
+        h('div',{class:'hero-visual'},heroArt(),h('div',{class:'ticket'},h('small',{},t('PRACTICE RECEIPT','अभ्यास रसीद','ಅಭ್ಯಾಸದ ರಸೀದಿ')),
           h('p',{},t('Bag','बैग','ಚೀಲ'),h('b',{},'₹600')),
           h('p',{class:'cost'},t('✓ Extra cover','✓ अतिरिक्त कवर','✓ ಹೆಚ್ಚುವರಿ ಕವಚ'),h('b',{},'+ ₹90')),
           h('p',{},t('Total','कुल','ಒಟ್ಟು'),h('b',{},'₹690')),
           h('a',{href:'#traps'},t('Did you choose the cover?','क्या आपने कवर चुना?','ಕವಚ ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ್ದೀರಾ?')))),
+      ),
       h('h2',{},t('What would you like to learn?','क्या सीखना चाहेंगे?','ಏನು ಕಲಿಯಲು ಬಯಸುತ್ತೀರಿ?')),
       h('div',{class:'grid'},
         card('money','01',w('money'),t('See what reaches your account after fees.','शुल्क कटने के बाद की राशि देखें।','ಶುಲ್ಕ ಕಡಿತದ ನಂತರದ ಮೊತ್ತ ನೋಡಿ.')),
@@ -468,6 +516,7 @@
     }
     function busy(value){
       cancel.hidden=!value;threshold.disabled=value;
+      captureCard.classList.toggle('is-scanning',value);
       if(ta.isConnected)langSel.disabled=value;
       regional.hidden=true;pending=value;picker.disabled=value;ta.disabled=value;analyse.disabled=value;
       ta.setAttribute('aria-busy',String(value));
@@ -588,15 +637,17 @@
       tr('Try Hindi / Kannada / Hinglish check · Experimental','हिन्दी / कन्नड़ / हिंग्लिश जाँच · प्रयोगात्मक','ಹಿಂದಿ / ಕನ್ನಡ / ಹಿಂಗ್ಲಿಷ್ ಪರಿಶೀಲನೆ · ಪ್ರಾಯೋಗಿಕ'));
     const sample = 'The app will access and upload your entire contact list, SMS inbox and call logs to our servers, even when the app is running in the background. Our collection agents may contact your family members, friends and employer for recovery purposes without prior notice. The interest rate applicable is 0.15% per day. A processing fee of 12% is deducted upfront. You authorize us to debit your account through auto-debit for any outstanding amount without further notice. All fees are non-refundable under any circumstances.';
     const cookieSample = 'We use cookies to keep you signed in and remember your shopping cart. With your consent, we and our advertising partners also use cookies for audience measurement and personalised advertising. These cookies may link your visits to a device identifier and are kept for up to 13 months. Accept all · Reject all · Manage preferences';
+    const captureCard=h('section',{class:'card capture private-source'},
+      h('div',{class:'drop-head'},dropArt(),h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ'))),
+      languageControl,
+      photoHelp,
+      thresholdLabel,photo,status,cancel,log);
     const form=h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
       h('h1', {}, tr('Read the fine print','बारीक शर्तें पढ़ें','ಸೂಕ್ಷ್ಮ ಷರತ್ತುಗಳನ್ನು ಓದಿ')),
       h('p',{class:'lead'},tr('Use a fictional or public example. Remove private details first. Full analysis is English only. Paste Hindi or Kannada to try three experimental checks. Native review pending.',
         'काल्पनिक या सार्वजनिक उदाहरण का उपयोग करें। पहले निजी विवरण हटाएँ। पूरी जाँच केवल अंग्रेज़ी में है। हिन्दी या कन्नड़ पेस्ट करके तीन प्रयोगात्मक जाँच आज़माएँ। मातृभाषी समीक्षा बाकी है।',
         'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಮೂರು ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆಗಳಿಗೆ ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡ ಪಠ್ಯ ಅಂಟಿಸಿ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ.')),
-      h('section',{class:'card capture private-source'},
-        languageControl, h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ')),
-        photoHelp,
-        thresholdLabel,photo,status,cancel,log),h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
+      captureCard,h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
       h('div', { class: 'row' }, analyse, h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
         h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = cookieSample; run(false, 'cookies'); } }, tr('Try a cookie notice sample', 'कुकी सूचना का उदाहरण आज़माएँ', 'ಕುಕೀ ಸೂಚನೆಯ ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ')),
         regional,h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);
@@ -629,7 +680,7 @@
     wrap.append(h('h2', {}, tr('The tricks, explained', 'चालें — सरल शब्दों में', 'ತಂತ್ರಗಳ ವಿವರಣೆ')));
     const g = h('div', { class: 'grid' });
     if (pt) for (const [id, p] of Object.entries(pt.domPatterns)) g.append(h('div', { class: 'card' },
-      h('h3', {}, I18n.domTitle(lang, id, p.label)),
+      h('div', { class: 'trick-head' }, trickIcon(id), h('h3', {}, I18n.domTitle(lang, id, p.label))),
       h('p', {}, I18n.domText(lang, id, p.text)),
       h('p', { class: 'muted' }, tr('Closest named pattern: ', 'सबसे नज़दीकी मानक पैटर्न: ', 'ಸಮೀಪದ ಗುರುತಿಸಿದ ಮಾದರಿ: ') + p.guideline)));
     wrap.append(g, h('p', { class: 'muted' }, pt ? tr(pt.disclaimer, 'दिशानिर्देश मिलान केवल अनुमानित और जानकारी के लिए हैं, कानूनी सलाह नहीं।', 'ಮಾರ್ಗಸೂಚಿ ಹೋಲಿಕೆಗಳು ಅಂದಾಜು ಮತ್ತು ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ, ಕಾನೂನು ಸಲಹೆಯಲ್ಲ.') : ''));
