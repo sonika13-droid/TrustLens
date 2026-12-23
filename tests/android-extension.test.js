@@ -16,6 +16,7 @@ test('separate reproducible extension trees share code and exclude unrelated ass
     }
     const m=JSON.parse(read(dir,'manifest.json'));
     assert.equal(m.manifest_version,3);
+    assert.ok(m.version.localeCompare('1.3.0','en',{numeric:true})>0,'update must supersede 1.3.0');
     assert.equal(m.content_scripts[0].all_frames,false);
     assert.deepEqual(m.content_scripts[0].matches,['http://*/*','https://*/*']);
     for(const file of [...m.content_scripts[0].js,...Object.values(m.icons),m.action.default_popup,'popup/popup.js','popup/popup.css'])assert.ok(read(dir,file).length);

@@ -78,6 +78,8 @@ The completed output is an educational resource. Its availability and technical 
 
 <a id="chapter-android-shopping-checks"></a>
 
+**Compact APK retest.** Samsung SM-M356B, SHA-256 `2efb45dcafa6dde39ffb03d6b37417331114c18f0b79517f7af089b8275574df`. Five English originals were shared, compared, confirmed without editing and checked using Analyse text. The five warning types and recorded numbers below reproduced on this build, including the missed JustFab price. These cases were selected during development.
+
 # TrustLens five public shopping checks
 
 These five historical screenshots come from a published shopping-site study. They document past interfaces. The results below describe wording in those images and make no claim about current sites or intent.
