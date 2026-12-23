@@ -462,3 +462,21 @@ test('Analyse text separates shopping pressure cues from billing rules and ordin
  assert.match(check('Your plan is billed monthly until you cancel. Buy now, offer ends soon.'),/recurring/i);
  for(const s of ['Your exam ends in 15 minutes.','We are not selling fast. Add to cart.','The library is in high demand.','Your ticket expires in 15 minutes.'])assert.equal(check(s),'');
 });
+
+test('Android share reset cancels unfinished OCR even if the next image cannot decode',async t=>{
+ const {w,$}=await page(t,'check'),photo=$('#photo');
+ let finish,signal;
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
+  signal=opts.signal;
+  return new Promise(resolve=>{finish=resolve;});
+ };
+ Object.defineProperty(photo,'files',{value:[new w.File(['x'],'a.png',{type:'image/png'})]});
+ const first=photo.onchange();
+ photo.dispatchEvent(new w.Event('share-reset'));
+ assert.ok(signal.aborted);
+ finish('Old subscription billed monthly.');
+ await first;
+ assert.equal($('textarea').value,'');
+ assert.equal($('#verify-ocr').checked,false);
+ assert.equal($('.summary-only button.btn').disabled,false);
+});
