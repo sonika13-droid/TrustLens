@@ -693,6 +693,11 @@
           signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,undo?{...report,undo}:report);}
         });
         if(ticket!==task || !photo.isConnected)return;
+        const decimal=/\p{Nd}[.,]\p{Nd}{2}(?!\p{Nd})/u;
+        if(undo?.text&&decimal.test(undo.text)&&!decimal.test(text)){
+          // Do not replace a monetary draft with a correction that lost all decimals.
+          throw Object.assign(Error('Lost decimal amounts'),{code:'lostAmounts'});
+        }
         // Editing clears retryFile. Only retry untouched partial readings.
         retryFile=incomplete?file:null;
         partialRead=incomplete;
@@ -713,9 +718,14 @@
           picker.value=sourceLanguage=undo.code;
           ta.lang={eng:'en',hin:'hi',kan:'kn',mixed:'und'}[sourceLanguage];
           screenshot=true;review.hidden=false;partialRead=true;retryFile=null;
-          status.textContent=tr('Could not read that sheet. The original draft is shown. Check all amounts before analysing.',
+          status.textContent=error?.code==='lostAmounts'?tr(
+            'The new reading had no decimal amounts. The original draft is shown. Verify the selected sheet manually.',
+            'नई रीडिंग में दशमलव वाली रकम नहीं मिली। मूल मसौदा दिखाया गया है। चुना पन्ना खुद जाँचें।',
+            'ಹೊಸ ಓದಿನಲ್ಲಿ ದಶಮಾಂಶ ಮೊತ್ತಗಳಿಲ್ಲ. ಮೂಲ ಕರಡನ್ನು ತೋರಿಸಲಾಗಿದೆ. ಆಯ್ದ ಹಾಳೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.'):
+            tr('Could not read that sheet. The original draft is shown. Check all amounts before analysing.',
             'यह पन्ना पढ़ा नहीं जा सका। मूल मसौदा दिखाया गया है। विश्लेषण से पहले सभी रकम जाँचें।',
             'ಈ ಹಾಳೆಯನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ. ಮೂಲ ಕರಡನ್ನು ತೋರಿಸಲಾಗಿದೆ. ವಿಶ್ಲೇಷಣೆಗೆ ಮೊದಲು ಎಲ್ಲಾ ಮೊತ್ತಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.');
+          status.scrollIntoView?.({block:'center',behavior:'instant'});
           return;
         }
         const reason={

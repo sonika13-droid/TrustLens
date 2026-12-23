@@ -291,3 +291,10 @@ Branch fix/document-perspective includes fix/public-image-ocr. Offline worker de
 ## Samsung installation and draft comparison
 
 SM-M356B installed test APK SHA-256 c0e4e077b8445a0d809320f89cca203a0cae56d52c3802c14839a1d6cc6e8a64 matches the local signed build. Its embedded HTML matches the offline reader byte for byte. Phone UI checks blocked by locked screen. Comparison view and automatic fallback after an unreadable sheet preserve the original draft and require fresh confirmation. Offline Chrome public probe SG-01 1 to 3, SG-20 2 to 1 distinct matches, failed left sheet counted as zero. Alternate crop trials did not improve both sheets. 231 unit tests passed. Frozen policy P 1.00 R 0.63 F1 0.77. Browser share bridge, mixed-language OCR and cache checks passed.
+
+## Samsung receipt follow-up
+
+Unlocked SM-M356B. On SG-20 the right sheet produced readable text without any decimal amounts. Reproduced with a regression test. Keep the original draft when a retry drops all decimal amounts, require fresh confirmation and scroll to the warning. This does not detect a single missing price among others. On the build before the scroll change, SG-01 recovered 2.95 and 10.00 after straightening, still missing four reference amounts. See research/PUBLIC-RECEIPTS.md.
+
+Final local APK SHA-256 7d505463b5a0414d8409fe75851ff7e4248dfb0d9ee248aa3e951e49dbc304a0 matched the installed package. SG-20 full reading contained 26.27 and 90.90. 231 tests passed, offline Chrome share, mixed-script fixture and cache checks passed. Frozen policy precision 1.00, recall 0.63, F1 0.77.
+Final phone retest of SG-20 confirmed both warnings in view (y 1115 to 1315). Right retry lost all decimals and left was unreadable. Both retained 707 characters including both totals with both checkboxes unchecked.

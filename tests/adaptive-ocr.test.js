@@ -198,6 +198,19 @@ test('detected pages can be straightened individually, restored and verified aga
  assert.equal($('#verify-ocr').checked,false);
  $('textarea').value='Manually edited amount 249';
  $('textarea').dispatchEvent(new w.Event('input'));
+ let noticeVisible=false;$('#ocr-status').scrollIntoView=()=>{noticeVisible=true;};
+ $('textarea').value='Original total 39.50';
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
+  opts.review({passes:[],uncertain:[],pages:[]});
+  return 'Receipt without any readable amounts';
+ };
+ $('#straighten-2').click();await new Promise(r=>setImmediate(r));
+ assert.equal($('textarea').value,'Original total 39.50');
+ assert.match($('#ocr-status').textContent,/no decimal amounts/i);
+ assert.ok(noticeVisible);
+ assert.equal($('#verify-ocr').checked,false);
+ $('#restore-photo').click();
+ $('textarea').value='Manually edited amount 249';
  w.TrustLensOCR.read=async()=>{throw Error('Unreadable')};
  $('#straighten-1').click();await new Promise(r=>setImmediate(r));
  assert.equal($('textarea').value,'Manually edited amount 249');

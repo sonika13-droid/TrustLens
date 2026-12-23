@@ -40,4 +40,4 @@ $env:TL_STRAIGHTEN = '1'
 node tools/ocr-public.js data/paper SG-01.jpg SG-20.jpg
 ```
 
-Per-sheet counts use the full image reference list. Never add repeated values across sheets. A failed read that displays the original draft counts as zero new matches. The updated reader was installed on a Samsung SM-M356B and the APK hash was verified. The results above are from offline desktop Chrome. Android screen interaction remains unverified.
+Per-sheet counts use the full image reference list. Never add repeated values across sheets. A failed read that displays the original draft counts as zero new matches. The updated reader was installed on a Samsung SM-M356B and the APK hash was verified. The results above are from offline desktop Chrome. On the Samsung test build before the warning scroll adjustment, SG-01 went from zero to two of six reference amounts (2.95 and 10.00). SG-20 initially included 26.27 and 90.90. The right sheet retry lost all decimal amounts. The safeguard restored the original draft. This protects the transcription but adds no new matches. Two examples cannot establish an overall accuracy gain.
