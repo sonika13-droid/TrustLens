@@ -847,7 +847,9 @@
             out.append(regionalNotes);
           }
         }
-        showResult();return;
+        showResult();
+        if(out.querySelector('.result-gist'))out.prepend(h('small',{class:'check-scope'},tr('Experimental regional check','प्रयोगात्मक क्षेत्रीय जाँच','ಪ್ರಾಯೋಗಿಕ ಪ್ರಾದೇಶಿಕ ಪರಿಶೀಲನೆ')));
+        return;
       }
       // Short labels may trigger an existing rule, but never issue a clean verdict for fragments.
       const short=/^[a-z]+ [a-z]+[.!]?$/i.test(text);
@@ -859,7 +861,7 @@
       const result=Policy.analyze(text);
       if(cue)result.findings.push(cue);
       renderResult(result,out,text,screenshot && partialRead,section);
-      if(screenshot)out.append(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
+      if(screenshot&&partialRead)out.append(h('small',{class:'check-scope'},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
       showResult(result.findings[0]);
     };
     const analyse=h('button',{class:'btn',onclick:()=>run()},I18n.t(lang,'analyse'));

@@ -418,5 +418,5 @@ body.senior .choice.card:hover,body.senior .sim-links a:hover,body.senior .btn:h
 
 .result-gist{display:block;font-size:1.15em;line-height:1.4}
 #check-error:not(:empty){padding:.6rem;border-inline-start:4px solid currentColor;font-weight:700}
-@media screen{.results>.result-toggle[aria-expanded=false]~*{display:none!important}}
+@media screen{.results>.result-toggle[aria-expanded=false]~:not(.check-scope){display:none!important}}
 @media print{.result-toggle{display:none!important}}
