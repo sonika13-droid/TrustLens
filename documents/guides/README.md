@@ -482,7 +482,7 @@ Use the community package for demonstrations. Keep completed forms and personal 
 ## Evidence and limits
 
 - 242 unit tests passed. Frozen policy precision was 1.00, recall 0.63 and F1 0.77 on 30 examples. These figures do not measure OCR accuracy.
-- The compact APK was installed and verified on a Samsung SM-M356B. All five selected images triggered expected warnings with unedited drafts. The JustFab price remained missing. See [phone evidence](../research/README.md#chapter-android-shopping-checks).
+- The compact APK was installed and verified on a Samsung SM-M356B. All five selected images triggered expected warnings with unedited drafts. The initial build missed the JustFab price. The [decimal retest](../research/README.md#shopping-decimal-retest) recovered $29.95 and kept the conflict visible for review. See [phone evidence](../research/README.md#chapter-android-shopping-checks).
 - The experimental extension shows advisory warnings. On Android, check the version after installation. Edge can keep the old build active. Do not remove a prior installation unless you accept losing its local settings.
 - [Ten selected public pages](#chapter-public-pages) completed desktop checks using the Android extension build. Five required manual scans at the observation point. No guarantee applies to a whole website.
 - Native language review, TalkBack, audible speech, zoom and independent human evaluation remain open. No societal outcome has been measured.

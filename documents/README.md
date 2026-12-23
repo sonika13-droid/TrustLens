@@ -6,6 +6,17 @@
 
 ## Start here for Review II
 
+**Opening question** — “Would you pay ₹578 for a ₹499 item?” Ask a judge to find the extra charge before explaining the tool.
+
+1. Open the [basket](https://trustlens-taupe.vercel.app/practice/basket.html) with TrustLens enabled. Show the preselected option, dismiss the warning and remove the ₹79 extra. The total should return to ₹499.
+2. Open the [trial](https://trustlens-taupe.vercel.app/practice/trial.html). Ask when the ₹249 monthly payment starts and how to cancel. Open View details and compare the warning with the original wording.
+3. Show the [offline app](research/TrustLens-offline.html) or the installed APK. Use the public JustFab example linked in the [phone checks](research/README.md#chapter-android-shopping-checks). Compare $29.95 and 00:59:48 with the original before confirming and tapping Analyse text. Ask why a countdown should prompt a pause.
+4. Close with an unaided decision. Ask the judge to explain what to check at the next checkout. This is a demonstration. Do not record it as participant evidence.
+
+**What the evidence supports** — Both live warnings appeared on Samsung Edge Canary with extension 1.3.1. The APK gave the expected warning on five selected screenshots. The separate 30-example policy regression measured precision 1.00 and recall 0.63. Missed clauses remain possible. [Phone results and limits](research/README.md#shopping-decimal-retest)
+
+**Societal goal** — SDG 12.8 guides the focus on informed choices. The proposed self-guided study compares unaided decisions before and after practice, including harmless choices to track false alarms. Learning gains and equal access across languages remain unmeasured.
+
 [Seven-minute rehearsal, rubric checklist and viva preparation](guides/README.md#chapter-review-ii-walkthrough)
 
 [Printable forms, consent sheets, checklists and Excel templates](Study-Kit/README.md)

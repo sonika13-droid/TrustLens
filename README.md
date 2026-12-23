@@ -1,5 +1,7 @@
 # TrustLens
 
+[Open TrustLens](https://trustlens-taupe.vercel.app/) · [Review II demo and evidence](documents/README.md#start-here-for-review-ii) · [Samsung test results](documents/research/README.md#shopping-decimal-retest)
+
 Practice checkouts · [Extra in the basket](https://trustlens-taupe.vercel.app/practice/basket.html) · [Trial renewal](https://trustlens-taupe.vercel.app/practice/trial.html)
 
 **Can a first-time shopper recognise an unwanted charge on their own after practising?** TrustLens is a self-guided consumer literacy project for first-time online shoppers, borrowers and people using a shared phone. A preselected extra can raise the total before someone notices. A small monthly fee can continue after a trial. The goal is to teach people to check the total, renewal date and exit terms, including when the tool misses a warning.

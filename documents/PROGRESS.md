@@ -1,5 +1,9 @@
 # TrustLens project progress
 
+## Review II handoff
+
+[Demo sequence and evidence limits](README.md#start-here-for-review-ii) updated after the Samsung retest. Desktop extension and offline OCR browser checks completed. Independent review found no merge blockers. Human study, native-language review and institutional submission checks remain pending.
+
 ## 23 December 2026 • Shopping price verification
 
 Samsung SM-M356B running TrustLens extension 1.3.1 in Edge Canary showed Preselected option on the hosted basket and Auto-debit / recurring charges on the trial after reload. Both exposed View details. This check covered warning presence only.
