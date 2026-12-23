@@ -134,3 +134,41 @@ test('a selected region is read locally and needs fresh confirmation',async t=>{
  assert.equal($('#verify-ocr').checked,false);assert.equal($('textarea').value,'Your plan is billed monthly.');
  assert.ok(!$('.finding'));
 });
+
+test('itemised English receipts need no prose, but still need readable labels and amounts',async t=>{
+ const rows=[['Corner Store',96,8],['Subtotal 21.00',96,40],['Tax 1.05',96,65],['Total 22.05',96,90]];
+ const s=await setup(t,[rows]).read({});
+ assert.equal(s,rows.map(a=>a[0]).join('\n'));
+ assert.ok(require('../src/i18n').readableEnglish(s));
+ for(const bad of [rows.slice(1).map(([v,c,y])=>[v.split(' ')[1],c,y]),[rows[0],rows[3]],[['Tax Total Store',96,20]]]){
+  await assert.rejects(setup(t,[bad]).read({}),/Unreliable/);
+  assert.equal(require('../src/i18n').readableEnglish(bad.map(a=>a[0]).join('\n')),false);
+ }
+});
+
+test('weak receipt photos get a lighting retry, conflicting totals stay out',async t=>{
+ const raw=[['Your Retail Store',92,5],['Subtotal 10.00',65,30],['Tax 1.00',64,55],['Total 17.00',64,80]];
+ const clear=[raw[0],['Subtotal 10.00',96,30],['Tax 1.00',97,55],['Total 11.00',96,80]];
+ let result;
+ const s=await setup(t,[raw,clear]).read({review:r=>result=r});
+ assert.ok(result.passes.some(x=>x.mode.startsWith('lighting')));
+ assert.ok(s.includes('10.00')&&s.includes('1.00'));
+ assert.ok(!s.includes('17.00')&&!s.includes('11.00'));
+ assert.ok(result.uncertain.some(r=>r.conflict&&r.withheld));
+});
+
+test('shadow retry preserves a repeated price without accepting inconsistent item digits',async t=>{
+ const raw=[['Shop name',95,5],['n 7 Lamp $19.00',62,30],['Tax $1.00',62,60],['Total $20.00',64,90]];
+ const clean=[raw[0],['1 Lamp $19.00',96,30],['Tax $1.00',96,60],['Total $20.00',96,90]];
+ let result;
+ const s=await setup(t,[raw,clean]).read({review:r=>result=r});
+ assert.ok(s.includes('$19.00')&&!s.includes('Lamp'));
+ assert.ok(result.uncertain.some(r=>r.conflict&&r.withheld));
+});
+
+test('a photo with confirmed currency lines and a tax label remains editable without a legible total',async t=>{
+ const rows=[['Example Store',94,10],['$42.00',96,40],['$5.00',95,65],['Tax $3.00',98,90]];
+ const draft=await setup(t,[rows]).read({});
+ assert.ok(require('../src/i18n').readableEnglish(draft));
+ assert.ok(!draft.includes('50.00'));
+});

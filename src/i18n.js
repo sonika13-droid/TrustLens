@@ -452,8 +452,11 @@
   // A conservative input check, not a language classifier.
   function readableEnglish(text){
       const words=text.match(/[a-z]{2,}/gi)||[];
+      const receipt=(/\b(?:tax|gst)\s+\p{Sc}\d+\.\d{2}\b/iu.test(text)&&
+         (text.match(/\p{Sc}\d+\.\d{2}\b/gu)||[]).length>=3)||(/\b(?:sub[ -]?total|tax|gst|discount|cash|change)\b/i.test(text)&&
+         /\btotal\b/i.test(text)&&(text.match(/\b\d+[.,]\d{2}\b/g)||[]).length>=2);
       return text.trim().length>=12 && !(/[^\x00-\x7f]/u.test(text.replace(/[^\p{L}\p{M}]/gu,'')) || words.length<3 ||
-         !/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|cannot|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text));
+         !receipt&&!/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|cannot|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text));
   }
   function detectLang() {
     const n = (typeof navigator !== 'undefined' && (navigator.language || '')).slice(0, 2).toLowerCase();

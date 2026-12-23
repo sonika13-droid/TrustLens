@@ -927,8 +927,11 @@ body.senior .choice.card:hover,body.senior .sim-links a:hover,body.senior .btn:h
   // A conservative input check, not a language classifier.
   function readableEnglish(text){
       const words=text.match(/[a-z]{2,}/gi)||[];
+      const receipt=(/\b(?:tax|gst)\s+\p{Sc}\d+\.\d{2}\b/iu.test(text)&&
+         (text.match(/\p{Sc}\d+\.\d{2}\b/gu)||[]).length>=3)||(/\b(?:sub[ -]?total|tax|gst|discount|cash|change)\b/i.test(text)&&
+         /\btotal\b/i.test(text)&&(text.match(/\b\d+[.,]\d{2}\b/g)||[]).length>=2);
       return text.trim().length>=12 && !(/[^\x00-\x7f]/u.test(text.replace(/[^\p{L}\p{M}]/gu,'')) || words.length<3 ||
-         !/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|cannot|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text));
+         !receipt&&!/\b(the|a|an|your?|our|we|this|will|is|are|to|for|and|can|cannot|may|no|not|fee|fees|payment|charge|charged|renewal|subscription|cancel|monthly|annually|access|data)\b/i.test(text));
   }
   function detectLang() {
     const n = (typeof navigator !== 'undefined' && (navigator.language || '')).slice(0, 2).toLowerCase();
@@ -2424,7 +2427,7 @@ window.TrustLensOCRAssets={"main":"LyohIEZvciBsaWNlbnNlIGluZm9ybWF0aW9uIHBsZWFzZ
 <script>// Decode the bundled runtime only on demand. Pixels never go to an API.
 window.TrustLensOCR=(()=>{
   // This function is serialized into a disposable pixel worker. Keep it self-contained.
-  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary}}){
+  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary,lighting}}){
     try{
       const bitmap=await createImageBitmap(file);
       const {width,height}=bitmap;
@@ -2452,7 +2455,17 @@ window.TrustLensOCR=(()=>{
       }
       const dark=total/(p.length/4)<120,range=hi-lo;
       if(enhance){
-        for(let i=0;i<p.length;i+=4){
+        // Estimate paper brightness locally so that phone shadows do not become ink.
+        if(lighting){
+          const blur=new OffscreenCanvas(canvas.width,canvas.height).getContext('2d');
+          blur.filter='blur(9px)';
+          blur.drawImage(canvas,0,0);
+          const bg=blur.getImageData(0,0,canvas.width,canvas.height).data;
+          for(let i=0;i<p.length;i+=4){
+            const mean=(77*bg[i]+150*bg[i+1]+29*bg[i+2])>>8;
+            p[i]=p[i+1]=p[i+2]=255-4*(mean-p[i]);
+          }
+        }else for(let i=0;i<p.length;i+=4){
           let value=(dark?hi-p[i]:p[i]-lo)*255/Math.max(1,range);
           if(binary)value=value<155?0:255;
           p[i]=p[i+1]=p[i+2]=value;
@@ -2579,13 +2592,14 @@ window.TrustLensOCR=(()=>{
     return {mode,raw:data.text||rows.map(r=>r.text).join('\n'),words,rows};
   }
   function order(a,b){return a.y-b.y||a.x-b.x}
-  const numeric=s=>/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\s−-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s);
+  const numeric=s=>/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\sâˆ’-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s);
   const scripts={eng:/[a-z]/gi,hin:/\p{Script=Devanagari}/gu,kan:/\p{Script=Kannada}/gu,
     mixed:/[a-z\p{Script=Devanagari}\p{Script=Kannada}]/giu};
   function validProse(text,lang){
     if(text.length<12)return false;
-    if(lang==='eng')return (text.match(/[a-z]{2,}/gi)||[]).length>=3&&
-      /\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(text);
+    if(lang==='eng')return (text.match(/[a-z]{2,}/gi)||[]).length>=3&&((/\b(?:sub[ -]?total|tax|gst|discount|cash|change)\b/i.test(text)&&
+         /\btotal\b/i.test(text)&&(text.match(/\b\d+[.,]\d{2}\b/g)||[]).length>=2)||
+      /\b(the|a|your?|we|is|are|will|may|to|our|fee|fees|payment|charge|billed|monthly|renewal|subscription|cancel)\b/i.test(text));
     return (text.match(scripts[lang])||[]).length>=6&&text.split(/\s+/).length>=2;
   }
   const price=s=>numeric(s)||/\p{Sc}|\bINR\b|\p{Nd}+[,.]\p{Nd}+/u.test(s);
@@ -2596,7 +2610,13 @@ window.TrustLensOCR=(()=>{
     return Math.abs((a.y+a.h/2)-(b.y+b.h/2))<h*.68&&
       Math.min(a.x+a.w,b.x+b.w)>=Math.max(a.x,b.x);
   }
-  function reconcile(rows,other,{extend=false}={}){
+  // Preserve only a complete, identical currency token when line-item digits disagree.
+  // Never splice the disputed product or quantity into the draft.
+  function currencyToken(s){
+    const tokens=s.split(/\s+/).filter(t=>/^\p{Sc}\d+\.\d{2}$/u.test(t));
+    return tokens.length===1?tokens[0]:null;
+  }
+  function reconcile(rows,other,{extend=false,receipt=false}={}){
     const result=rows.map(r=>({...r})),used=new Set();
     for(const b of other){
       // Match each source line at most once. Never merge two rows within a single pass.
@@ -2605,12 +2625,19 @@ window.TrustLensOCR=(()=>{
       if(!hit){if(extend)result.push({...b});continue}
       const {a,i}=hit;
       used.add(i);
-      if(norm(a.text)===norm(b.text))continue;
+      if(norm(a.text)===norm(b.text)){
+        if(receipt&&a.weak&&!b.weak&&b.confidence>a.confidence&&!a.conflict)
+          result[i]={...a,weak:false,confidence:b.confidence};
+        continue;
+      }
       // Never resolve a digit disagreement by voting or formatting the number.
       const conflict=a.conflict||((price(a.text)||price(b.text))&&digits(a.text)!==digits(b.text));
+      const token=receipt&&conflict&&!a.conflict&&currencyToken(b.text);
+      if(token&&token===currencyToken(a.text)&&Math.max(a.confidence,b.confidence)>=90&&
+         (!a.weak||!b.weak))result[i].agreedToken=token;
       const choose=!conflict&&a.weak&&b.confidence>a.confidence+5&&b.text.length>=a.text.length*.75;
       const win=choose?b:a,lose=choose?a:b;
-      result[i]={...win,conflict,alternatives:[...new Set([...(a.alternatives||[]),lose.text])]};
+      result[i]={...win,conflict,agreedToken:result[i].agreedToken,alternatives:[...new Set([...(a.alternatives||[]),lose.text])]};
     }
     return result.sort(order);
   }
@@ -2623,11 +2650,19 @@ window.TrustLensOCR=(()=>{
       const keep=supported&&!r.conflict&&r.confidence>=55&&(!price(r.text)||!r.weak);
       const suspect=amount&&/\p{Nd}\s+\p{Nd}/u.test(r.text);
       if(!keep||suspect||r.weak||r.alternatives||price(r.text)&&r.h>0&&(r.confidence<90||r.h<12))uncertain.push({...r,withheld:!keep});
-      if(!keep)continue;
+      if(!keep){
+        if(r.agreedToken)accepted.push(r.agreedToken);
+        continue;
+      }
       accepted.push(r.text);
       if(!amount&&(r.confidence>=75||r.strong>=3))context.push(r.text);
     }
-    return {uncertain,text:accepted.join('\n'),valid:validProse(context.join(' '),lang)};
+    const text=accepted.join('\n'),prose=context.join(' ');
+    // Standalone amounts may support a readable tax label, never a numbers-only photo.
+    const bill=lang==='eng'&&(prose.match(/[a-z]{2,}/gi)||[]).length>=3&&
+      /\b(?:tax|gst)\s+\p{Sc}\d+\.\d{2}\b/iu.test(prose)&&
+      (text.match(/\p{Sc}\d+\.\d{2}\b/gu)||[]).length>=3;
+    return {uncertain,text,valid:bill||validProse(prose,lang)};
   }
   function aborted(){return new DOMException('Reading cancelled','AbortError')}
   async function read(file,progress=()=>{},language='eng',onIncomplete=()=>{},{signal,review,threshold=false}={}){
@@ -2696,7 +2731,22 @@ window.TrustLensOCR=(()=>{
         // Do not rerun three full models just because the background is dark.
         const rescue=unclear&&(small||faint||sparse||local.length===1||
           (tile.dark&&!select(local,language).valid));
-        if(!first.long&&(threshold||rescue||
+        const readable=select(local,language).valid;
+        const receipt=language==='eng'&&!first.long&&!threshold&&!tile.dark&&
+          (!readable||!rescue||file.type==='image/jpeg')&&
+          local.filter(r=>r.weak&&/\d+[.,]\d{2}\b/.test(r.text)).length>=2&&
+          local.some(r=>/\b(?:total|subtotal|gst|tax|invoice|receipt)\b/i.test(r.text));
+        if(receipt){
+          // An unscaled reading avoids interpolation on already legible print.
+          const lighting=!readable||!tile.scale||tile.scale<=1;
+          const zoom=lighting?Math.min(1,1950/Math.max(tile.width||1,tile.height||1)):1;
+          const alt=await pass(await frame({enhance:lighting,lighting,zoom}),6,lighting?'lighting':'native');
+          // Only real monetary rows from the failed pass can challenge the relit rows.
+          // Stray background digits often overlap the clean lines from a different scale.
+          if(lighting&&!readable&&alt.filter(r=>price(r.text)&&!r.weak).length>=2){
+            local=reconcile(alt,local.filter(r=>price(r.text)),{receipt:true});
+          }else local=reconcile(local,alt,{receipt:true});
+        }else if(!first.long&&(threshold||rescue||
             (!local.length&&tile.range>10))){
           const enhanced=await frame({enhance:true,zoom:small?3:undefined,binary:threshold});
           const mode=sparse||!local.length?11:local.length===1?7:6;
@@ -2704,7 +2754,7 @@ window.TrustLensOCR=(()=>{
           local=reconcile(local,alt,{extend:sparse||!local.length});
         }
         // Re-read only risky prices and small unclear lines. Cap extra work across the entire image.
-        const targets=local.filter(r=>r.h>0&&(price(r.text)&&(r.weak||r.h<11||(!faint&&r.confidence<93))||r.h<12&&r.weak))
+        const targets=local.filter(r=>!r.conflict&&r.h>0&&(price(r.text)&&(r.weak||r.h<11||(!faint&&r.confidence<93))||r.h<12&&r.weak))
           .sort((a,b)=>Number(price(b.text))-Number(price(a.text)));
         for(const r of targets){
           if(crops>=2||passes.length>=8)break;

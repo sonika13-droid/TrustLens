@@ -279,3 +279,7 @@ Samsung SM-M356B · Edge Canary 162.0.4477.0 — replaced the older extension vi
 ## Self-guided release refresh
 
 The updated Review II walkthrough, local crop control and compact OCR review are included in this release refresh. The individual study protocol supersedes the retired group activity. Retained historical software results, the blank study kit and college diary. No participant outcomes. Release tags remain historical anchors. Use the named downloads and compare their SHA-256 checksums.
+
+## Public receipt image development check
+
+[Six images and reproduction steps](research/PUBLIC-RECEIPTS.md). English receipt retry and local lighting correction. Baseline 20/42 distinct decimal values, updated 21/42 including one timeout or 24/42 with that image retried alone. Synthetic controls first failed and now pass. 228 unit tests passed, offline trilingual fixture passed, frozen policy precision 1.00 recall 0.63 F1 0.77. No production deployment or device claim.
