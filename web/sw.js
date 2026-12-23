@@ -1,5 +1,5 @@
 // Only public app files. Never cache uploaded content, requests with queries or registry traffic.
-const version='trustlens-literacy-158b64a452721f516cb6d2d2';
+const version='trustlens-literacy-cae3a72ff3217419bf3b52b9';
 const assets=['/','/styles.css','/icon.png','/icon192.png','/icon512.png','/manifest.webmanifest',
   '/shared/i18n.js','/shared/warning-reader.js','/shared/policy-engine.js','/app.js','/shared/regional.js','/literacy.js','/simulators.js','/access.js',
   '/ocr.js','/ocr-assets.js','/ml.js','/ml-results.json','/results.json','/results.csv','/patterns.json'];

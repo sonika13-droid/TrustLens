@@ -697,6 +697,7 @@
       retryFile=null;ticket++;screenshot=false;busy(false);ta.removeAttribute('lang');photo.value='';ta.value='';
       out.replaceChildren();status.textContent='';
     }
+    photo.addEventListener("share-reset",clear);
     photo.onchange=()=>readImage(photo.files[0]);
     async function readImage(file,undo){
       if(!file)return;

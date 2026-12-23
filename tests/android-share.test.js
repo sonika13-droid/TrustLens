@@ -61,3 +61,11 @@ test('Android screenshot export requires an explicit tap and a local destination
  for(const key of ['PixelCopy.request','ACTION_CREATE_DOCUMENT','Bitmap.CompressFormat.PNG','EXTRA_LOCAL_ONLY'])assert.ok(java.includes(key));
  w.close();
 });
+
+test('reused Android activity accepts new shares and ignores outdated photo callbacks',()=>{
+ const java=read('ShareActivity.java');
+ assert.match(java,/onNewIntent\(Intent incoming\)/);
+ assert.match(java,/request==generation/);
+ assert.match(java,/pendingShare=null/);
+ assert.match(java,/resetShare/);
+});

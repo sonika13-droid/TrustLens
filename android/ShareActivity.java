@@ -29,7 +29,28 @@ public final class ShareActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         initSpeech();
-        Intent incoming=getIntent();
+        accept(getIntent());
+    }
+
+    private int generation;
+    private boolean pageReady;
+    private String[] pendingShare;
+    @Override protected void onNewIntent(Intent incoming){
+        super.onNewIntent(incoming);
+        if(!Intent.ACTION_MAIN.equals(incoming.getAction()))accept(incoming);
+    }
+    private int resetShare(){
+        pendingShare=null;
+        if(pageReady&&!PAGE.equals(view.getUrl())){
+            pageReady=false;
+            setContentView(new FrameLayout(this));
+            view.destroy();view=null;
+        }
+        if(pageReady)view.evaluateJavascript("document.getElementById('photo')?.dispatchEvent(new Event('share-reset'))",null);
+        return ++generation;
+    }
+    private void accept(Intent incoming){
+        final int request=resetShare();
         final Intent input=Intent.ACTION_PROCESS_TEXT.equals(incoming.getAction())
             ? new Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT,incoming.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT))
@@ -44,8 +65,13 @@ public final class ShareActivity extends Activity {
                 try(InputStream in=getAssets().open("receive.js")){
                     script=new String(bounded(in,16384),"UTF-8");
                 }
-                runOnUiThread(()->display(script,received[0],received[1]));
-            }catch(Exception|OutOfMemoryError e){runOnUiThread(this::reject);}
+                runOnUiThread(()->{
+                    if(request!=generation||isDestroyed()||isFinishing())return;
+                    pendingShare=received;
+                    if(view==null)display(script);
+                    else if(pageReady)flushShare();
+                });
+            }catch(Exception|OutOfMemoryError e){runOnUiThread(()->{if(request==generation)reject();});}
         }).start();
     }
 
@@ -138,7 +164,7 @@ public final class ShareActivity extends Activity {
         return new String[]{"image/jpeg",Base64.encodeToString(jpeg.toByteArray(),Base64.NO_WRAP)};
     }
 
-    private void display(String script,String type,String data){
+    private void display(String script){
         if(isFinishing()||isDestroyed())return;
         view=new WebView(this);
         view.setSaveEnabled(false);
@@ -158,7 +184,7 @@ public final class ShareActivity extends Activity {
         settings.setBlockNetworkLoads(true);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setJavaScriptEnabled(true);
-        installClients(script,type,data);
+        installClients(script);
     }
     private static boolean local(String url){
         return url!=null && "file:///android_asset/check.html".equals(url.split("#",2)[0]);
@@ -265,7 +291,7 @@ public final class ShareActivity extends Activity {
     }
     @Override protected void onResume(){super.onResume();refresh();}
 
-    private void installClients(String script,String type,String data){
+    private void installClients(String script){
         view.setWebChromeClient(new WebChromeClient(){
             @Override public boolean onJsPrompt(WebView v,String url,String op,String value,JsPromptResult result){
                 String reply="";
@@ -290,16 +316,23 @@ public final class ShareActivity extends Activity {
             boolean loaded;
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){return !local(r.getUrl().toString());}
             @Override public void onPageFinished(WebView v,String url){
-                if(loaded||!local(v.getUrl()))return;
+                if(v!=view||loaded||!local(v.getUrl()))return;
                 loaded=true;
                 v.evaluateJavascript(script,null);
-                if(data!=null)deliver(type,data);
+                pageReady=true;flushShare();
             }
         });
         view.loadUrl(PAGE);
     }
 
+    private void flushShare(){
+        String[] next=pendingShare;
+        pendingShare=null;
+        if(next!=null&&next[1]!=null)deliver(next[0],next[1]);
+    }
+
     private void deliver(String type,String data){
+        final int request=generation;
         if(isDestroyed()||isFinishing()||!local(view.getUrl()))return;
         view.evaluateJavascript("window.sharedParts=[];",null);
         for(int i=0;i<data.length();i+=32768){
@@ -307,7 +340,7 @@ public final class ShareActivity extends Activity {
             view.evaluateJavascript("sharedParts.push("+JSONObject.quote(part)+")",null);
         }
         view.evaluateJavascript("(()=>{try{receiveShare("+JSONObject.quote(type)+",sharedParts.join(''));return true;}finally{delete window.sharedParts}})()",
-            ok->{if(!"true".equals(ok))reject();});
+            ok->{if(request==generation&&!"true".equals(ok))reject();});
     }
     @Override protected void onActivityResult(int request,int result,Intent picked){
         super.onActivityResult(request,result,picked);
@@ -328,13 +361,14 @@ public final class ShareActivity extends Activity {
             return;
         }
         if(request!=1||result!=RESULT_OK||picked==null)return;
+        final int selected=resetShare();
         new Thread(()->{
             try{
                 Uri uri=picked.getData();
                 checkUri(picked,uri);
                 String[] photo=picture(uri);
-                runOnUiThread(()->deliver(photo[0],photo[1]));
-            }catch(Exception|OutOfMemoryError e){runOnUiThread(this::reject);}
+                runOnUiThread(()->{if(selected==generation)deliver(photo[0],photo[1]);});
+            }catch(Exception|OutOfMemoryError e){runOnUiThread(()->{if(selected==generation)reject();});}
         }).start();
     }
     private void reject(){
