@@ -314,3 +314,9 @@ Reproduced rejection of Charged monthly. Two-word English input over the existin
 See research/ANDROID-SHOPPING-CHECKS.md for sources, expected warnings, device observations and missed text. Build 50999dc on Samsung SM-M356B matched 5 selected examples after verifying the draft. Excluded two stale draft attempts during rapid sharing. Inspect share handoff before claiming reliability. New Hindi and Kannada UI wording pending native review. Local documents/Dark-pattern-checks.html contains the original study images. Git tracks the linked report only.
 
 234 tests passed, offline share, web and cache E2E passed. Frozen policy P 1.00 R 0.63 F1 0.77. The extra shopping checks are outside that benchmark.
+
+## Android image switching and numeric OCR
+
+Repeated SEND could be delivered to the existing activity and leave its old image displayed. Reproduced with Passport then Fashion Nova, then verified the latest draft after the same switch, reverse switch and three shares. Added generation checks and cancellation. Updated research/ANDROID-SHOPPING-CHECKS.md and the local Dark-pattern-checks.html. All five selected English warnings repeated on Samsung, with 09:43, $119.95, four separate digits 2 9 5 5 and 00:59:48 preserved. JustFab price remained absent. Do not interpret the four digits as a specific time.
+
+Installed APK SHA-256 93790166eb1d78b9b8c4e5ea582f5d13bd38967fc9d87cd2e280f455324246bf includes the incomplete-image notice. Subsequent experimental language label was tested in Chrome only. Both visibility regressions failed before correction. 238 tests passed, 0 failed. Frozen policy P 1.00 R 0.63 F1 0.77. Standalone and cached OCR, share, cache and trilingual checks passed. Chrome reported already-exited processes during teardown. No merge or deployment.
