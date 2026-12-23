@@ -1,5 +1,11 @@
 # TrustLens project progress
 
+## 23 December 2026 • Shopping price verification
+
+Samsung SM-M356B running TrustLens extension 1.3.1 in Edge Canary showed Preselected option on the hosted basket and Auto-debit / recurring charges on the trial after reload. Both exposed View details. This check covered warning presence only.
+
+APK built with the change in 89ca241 recovered the JustFab decimal. All five selected screenshots gave expected warnings. See [phone evidence](research/README.md#shopping-decimal-retest). Unit tests 243 passed. Frozen policy P 1.00, R 0.63, F1 0.77. No release change.
+
 ## Current release • 22 December 2026
 
 [Version 1.3, downloads and verified limits](guides/README.md#chapter-releases) · [Public page checks](guides/README.md#chapter-public-pages). Production and the original binaries shipped from 82c41b9. The documentation refresh adds release and Android guides to the community ZIP. See the v1.3.0 release notes for the refreshed archive revision. The self-guided study awaits human validation. Earlier test counts are historical.

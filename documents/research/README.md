@@ -78,6 +78,20 @@ The completed output is an educational resource. Its availability and technical 
 
 <a id="chapter-android-shopping-checks"></a>
 
+### Shopping decimal retest
+
+23 December 2026, Samsung SM-M356B. Test APK SHA-256 `43fcb9bcab15223a59e882b51b516ad45dbe7a3199262dfe987ce075a3de9aa3`. Shared the same five English public images, confirmed each unedited draft via automation and tapped Analyse text. All expected warning categories appeared.
+
+| Image | Observed warning | Observed OCR detail |
+|---|---|---|
+| JustFab | Time pressure | $29.95 and 00:59:48 |
+| Fashion Nova | Stock claim | 09:43 |
+| Orthofeet | Stock claim | $119.95 |
+| Leesa | Time pressure | 2 9 5 5 with separate digits |
+| 1-800-Flowers | Recurring charge | Annual renewal wording |
+
+Desktop reproduction read $2995 in block mode and $29.95 in sparse mode. Two single-line crops at native and double scale confirmed the decimal. The fix checks one eligible token, requires matching digits and retains conflicting readings for review. These passes use the same model and can share errors. The transcription still contains noisy surrounding text. JustFab informed development. This selected regression sample cannot estimate general accuracy or user comprehension.
+
 **Compact APK retest.** Samsung SM-M356B, SHA-256 `2efb45dcafa6dde39ffb03d6b37417331114c18f0b79517f7af089b8275574df`. Five English originals were shared, compared, confirmed without editing and checked using Analyse text. The five warning types and recorded numbers below reproduced on this build, including the missed JustFab price. These cases were selected during development.
 
 # TrustLens five public shopping checks
