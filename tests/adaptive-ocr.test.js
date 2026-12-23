@@ -199,6 +199,17 @@ test('detected pages can be straightened individually, restored and verified aga
  $('textarea').value='Manually edited amount 249';
  $('textarea').dispatchEvent(new w.Event('input'));
  let noticeVisible=false;$('#ocr-status').scrollIntoView=()=>{noticeVisible=true;};
+ $('textarea').value='Items 2.95 2.95 Total 5.90';
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
+  opts.review({passes:[],uncertain:[],pages:[]});
+  return 'Items 2.95 Total 5.90';
+ };
+ $('#straighten-2').click();await new Promise(r=>setImmediate(r));
+ assert.match($('#ocr-status').textContent,/missing or changed/i);
+ assert.equal($('#verify-ocr').checked,false);
+ assert.equal($('textarea').value,'Items 2.95 Total 5.90');
+ $('#restore-photo').click();
+ assert.equal($('textarea').value,'Items 2.95 2.95 Total 5.90');
  $('textarea').value='Original total 39.50';
  w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
   opts.review({passes:[],uncertain:[],pages:[]});

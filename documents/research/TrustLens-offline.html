@@ -3739,16 +3739,32 @@ if(typeof module!=='undefined')module.exports=Regional;
           signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,undo?{...report,undo}:report);}
         });
         if(ticket!==task || !photo.isConnected)return;
-        const decimal=/\p{Nd}[.,]\p{Nd}{2}(?!\p{Nd})/u;
-        if(undo?.text&&decimal.test(undo.text)&&!decimal.test(text)){
+        const prices=s=>s.match(/(?<![\p{Nd}.,])[-+]?\p{Sc}?\p{Nd}+(?:[.,]\p{Nd}{3})*[.,]\p{Nd}{2}(?!\p{Nd})/gu)||[];
+        const before=prices(undo?.text||''),after=prices(text);
+        if(before.length&&!after.length){
           // Do not replace a monetary draft with a correction that lost all decimals.
           throw Object.assign(Error('Lost decimal amounts'),{code:'lostAmounts'});
         }
         // Editing clears retryFile. Only retry untouched partial readings.
+        const counts=new Map();
+        for(const value of after)counts.set(value,(counts.get(value)||0)+1);
+        const missing=before.some(value=>{
+          const n=counts.get(value)||0;
+          counts.set(value,n-1);
+          return !n;
+        });
+        incomplete=incomplete||missing;
         retryFile=incomplete?file:null;
         partialRead=incomplete;
         ta.value=text;
         review.hidden=false;
+        if(missing){
+          status.textContent=tr('Some prices may be missing or changed. Compare with the original draft before confirming.',
+            'कुछ कीमतें गायब या बदली हो सकती हैं। पुष्टि करने से पहले मूल मसौदे से तुलना करें।',
+            'ಕೆಲವು ಬೆಲೆಗಳು ಕಾಣೆಯಾಗಿರಬಹುದು ಅಥವಾ ಬದಲಾಗಿರಬಹುದು. ದೃಢೀಕರಿಸುವ ಮೊದಲು ಮೂಲ ಕರಡಿನೊಂದಿಗೆ ಹೋಲಿಸಿ.');
+          status.scrollIntoView?.({block:'center',behavior:'instant'});
+          return;
+        }
         const notice=incomplete?uncertain()+' ':'';
         if(code!=='eng'){status.textContent=notice+reviewOnly();return;}
         status.textContent=notice+tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
