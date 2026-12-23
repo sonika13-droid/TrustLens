@@ -24,3 +24,20 @@ Compare distinct printed decimal values per image with the editable draft before
 The first full run recovered 21 of 42 distinct values versus 20 before. The hotel image hit the 60-second limit during a concurrent test run. An isolated retry took 31.2 seconds and recovered three values, bringing the comparison with that retry to 24/42. The shadowed photo recovered 999.00, 99.99 and 104.40. Its subtotal and final total were still withheld. The café image retained only 0.35. Its printed 2.95 was read differently at two resolutions. Do not infer the amount. No unmatched two-decimal values appeared in the updated probe. This does not rule out other errors, including missing decimal points.
 
 The English receipt path uses an extra reading at source scale or estimates the paper brightness in a worker. It preserves the original for inspection. Two readings may disagree about an item while agreeing on a single identical currency token. The draft can retain that token alone while the disputed line remains flagged. Compare the draft against the image before checking. Crop multiple receipts separately. No physical Android, native-language receipt or field validation was performed for this change.
+
+## Optional perspective correction
+
+Select an image and wait for the first reading. When the reader finds a light sheet on a contrasting background it offers **Straighten and read**. For side-by-side sheets choose **Read left sheet** or **Read right sheet**. Compare the draft with the original image before confirming. **Restore original draft** recovers the first reading and any edits made before straightening. Save subsequent edits before switching sheets. Manual crop remains available.
+
+The pixel worker finds light, low-colour connected regions in a preview up to 360 pixels on its longer edge, fits four edges and resamples the selected quadrilateral with a projective mapping. It considers at most two documents. The first OCR pass stays unchanged. Weak borders, coloured paper, clipped edges, strong shadows, stacked pages and curved documents can fail. The controls are experimental. Hindi and Kannada UI text awaits native review.
+
+In offline desktop Chrome at 360 CSS pixels, SG-01 gave 0.35 on the original and 2.95, 10.00 and 4.65 after correction (one versus three of six). The corrected draft still missed the total. SG-20 gave 90.90 and 26.27 originally. Both sheets were detected. The corrected left image gave no draft and the right gave only 26.27 (one versus two of nine distinct values across both sheets). These are development photos used to adjust the method. Neither result supports replacing the original automatically. The browser check verified restoration and fresh confirmation. Cancellation of an edited draft was checked separately with a mocked reader.
+
+To repeat after setting CHROME and downloading the samples as described above, use PowerShell in the project root.
+
+```powershell
+$env:TL_STRAIGHTEN = '1'
+node tools/ocr-public.js data/paper SG-01.jpg SG-20.jpg
+```
+
+Per-sheet counts use the full image reference list. Never add repeated values across sheets. No physical Android retest has been performed.

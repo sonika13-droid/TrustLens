@@ -2426,8 +2426,91 @@ window.TrustLensOCRAssets={"main":"LyohIEZvciBsaWNlbnNlIGluZm9ybWF0aW9uIHBsZWFzZ
 </script>
 <script>// Decode the bundled runtime only on demand. Pixels never go to an API.
 window.TrustLensOCR=(()=>{
+  // Work on a small preview. Look for separate sheets, never a single box around two receipts.
+  function documentsIn({width:w,height:h,data}){
+    const mask=new Uint8Array(w*h),queue=new Int32Array(w*h),pages=[];
+    for(let i=0;i<mask.length;i++){
+      const k=i*4,r=data[k],g=data[k+1],b=data[k+2];
+      mask[i]=Math.min(r,g,b)>105&&Math.max(r,g,b)-Math.min(r,g,b)<26;
+    }
+    function fit(edge,low,high){
+      const inset=Math.ceil((high-low)*.15);
+      let points=[];
+      for(let t=low+inset;t<=high-inset;t++)if(edge[t]>=0)points.push([t,edge[t]]);
+      let a,b;
+      for(let pass=0;pass<3;pass++){
+        if(points.length<(high-low)*.48)return null;
+        let x=0,y=0,xx=0,xy=0;
+        for(const [t,v] of points){x+=t;y+=v;xx+=t*t;xy+=t*v;}
+        const n=points.length;
+        a=(n*xy-x*y)/(n*xx-x*x);b=(y-a*x)/n;
+        points=points.filter(([t,v])=>Math.abs(v-a*t-b)<(pass?4:10));
+      }
+      return points.length>=(high-low)*.46&&Math.abs(a)<.45?[a,b]:null;
+    }
+    function cross([a,b],[c,d]){
+      const x=(a*d+b)/(1-a*c);
+      return [x,c*x+d];
+    }
+    for(let i=0;i<mask.length;i++){
+      if(!mask[i])continue;
+      mask[i]=0;queue[0]=i;
+      let n=1,x0=w,x1=0,y0=h,y1=0;
+      function visit(j){if(mask[j]){mask[j]=0;queue[n++]=j;}}
+      for(let j=0;j<n;j++){
+        const k=queue[j],x=k%w,y=(k/w)|0;
+        x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+        if(x)visit(k-1);if(x<w-1)visit(k+1);visit(k-w);visit(k+w);
+      }
+      if(n<w*h*.13||n<(x1-x0)*(y1-y0)*.55||x1-x0<40||y1-y0<50)continue;
+      const [left,right,top,bottom]=[h,h,w,w].map(size=>new Int16Array(size).fill(-1));
+      for(let j=0;j<n;j++){
+        const x=queue[j]%w,y=(queue[j]/w)|0;
+        if(left[y]<0||x<left[y])left[y]=x;
+        if(top[x]<0||y<top[x])top[x]=y;
+        right[y]=Math.max(x,right[y]);bottom[x]=Math.max(y,bottom[x]);
+      }
+      const l=fit(left,y0,y1),r=fit(right,y0,y1),t=fit(top,x0,x1),b=fit(bottom,x0,x1);
+      if(!l||!r||!t||!b)continue;
+      const q=[cross(l,t),cross(r,t),cross(r,b),cross(l,b)];
+      // Fitted edges can overshoot a curled corner. Reject clipped components,
+      // then constrain small extrapolation errors to their observed bounds.
+      if(!x0||!y0||x1===w-1||y1===h-1||q.some(([x,y])=>x<-.02*w||y<-.02*h||x>1.02*w||y>1.02*h))continue;
+      for(const point of q){
+        point[0]=Math.max(x0,Math.min(x1,point[0]));
+        point[1]=Math.max(y0,Math.min(y1,point[1]));
+      }
+      if(q[1][0]-q[0][0]<32||q[2][0]-q[3][0]<32||q[3][1]-q[0][1]<40||q[2][1]-q[1][1]<40)continue;
+      pages.push(q);
+    }
+    return pages.sort((a,b)=>a[0][0]-b[0][0]).slice(0,2);
+  }
+  // Unit square to original photograph, using a projective rather than affine map.
+  function projection([[x,y],[r,s],[p,q],[l,m]]){
+    const a=r-p,b=l-p,c=x-r+p-l,d=s-q,e=m-q,f=y-s+q-m;
+    const det=a*e-b*d;
+    if(Math.abs(det)<1e-6)throw Error('Invalid document corners');
+    const g=(c*e-b*f)/det,h=(a*f-c*d)/det;
+    return (u,v)=>{
+      const z=1+g*u+h*v;
+      return [(x+(r-x+g*r)*u+(l-x+h*l)*v)/z,(y+(s-y+g*s)*u+(m-y+h*m)*v)/z];
+    };
+  }
+  function rectify(src,out,quad){
+    const map=projection(quad),w=src.width,h=src.height;
+    for(let j=0;j<out.height;j++)for(let i=0;i<out.width;i++){
+      const [x,y]=map((i+.5)/out.width,(j+.5)/out.height);
+      const a=Math.max(0,Math.min(w-2,Math.floor(x))),b=Math.max(0,Math.min(h-2,Math.floor(y)));
+      const u=Math.min(1,Math.max(0,x-a)),v=Math.min(1,Math.max(0,y-b)),k=4*(b*w+a),o=4*(j*out.width+i);
+      for(let c=0;c<3;c++){
+        const t=k+c,p=src.data;
+        out.data[o+c]=(1-v)*((1-u)*p[t]+u*p[t+4])+v*((1-u)*p[t+4*w]+u*p[t+4*w+4]);
+      }
+      out.data[o+3]=255;
+    }
+  }
   // This function is serialized into a disposable pixel worker. Keep it self-contained.
-  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary,lighting}}){
+  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary,lighting,quad}}){
     try{
       const bitmap=await createImageBitmap(file);
       const {width,height}=bitmap;
@@ -2443,7 +2526,40 @@ window.TrustLensOCR=(()=>{
       ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
       if(region||long)ctx.drawImage(bitmap,x,y,w,h,0,0,canvas.width,canvas.height);
       else ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      let pages=[];
+      if(initial&&!long&&Math.min(width,height)>=320){
+        const ratio=360/Math.max(width,height);
+        const preview=new OffscreenCanvas(Math.round(width*ratio),Math.round(height*ratio));
+        const g=preview.getContext('2d');
+        g.drawImage(bitmap,0,0,preview.width,preview.height);
+        pages=documentsIn(g.getImageData(0,0,preview.width,preview.height))
+          .map(q=>q.map(([x,y])=>[x/preview.width,y/preview.height]));
+      }
       bitmap.close();
+      if(quad){
+        const points=quad.map(([x,y])=>[x*canvas.width,y*canvas.height]);
+        const length=(a,b)=>Math.hypot(points[a][0]-points[b][0],points[a][1]-points[b][1]);
+        const out=new OffscreenCanvas(Math.round((length(0,1)+length(2,3))/2),Math.round((length(1,2)+length(3,0))/2));
+        if(out.width*out.height>3500000)throw Error();
+        const g=out.getContext('2d'),pixels=g.createImageData(out.width,out.height);
+        rectify(ctx.getImageData(0,0,canvas.width,canvas.height),pixels,points);
+        g.putImageData(pixels,0,0);
+        // The English reader normally doubles small inputs. Avoid scaling up
+        // an already large corrected photograph and amplifying print defects.
+        const large=Math.max(out.width,out.height)>=1200;
+        const factor=large ? .55 : .8;
+        if(Math.min(out.width,out.height)<300){postMessage(await out.convertToBlob());return;}
+        const reduced=new OffscreenCanvas(Math.round(out.width*factor),Math.round(out.height*factor));
+        const paint=reduced.getContext('2d');
+        if(large)paint.drawImage(out,0,0,reduced.width,reduced.height);
+        else{
+          // Keep every edge of small sheets while separating them from the page boundary.
+          paint.fillStyle='white';paint.fillRect(0,0,reduced.width,reduced.height);
+          paint.filter='grayscale(1) contrast(1.5)';
+          paint.drawImage(out,10,10,reduced.width-20,reduced.height-20);
+        }
+        postMessage(await reduced.convertToBlob());return;
+      }
       // Encode the untouched candidate before pixel readback changes GPU rasterisation.
       const source=enhance?null:await canvas.convertToBlob();
       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),p=pixels.data;
@@ -2473,7 +2589,7 @@ window.TrustLensOCR=(()=>{
         ctx.putImageData(pixels,0,0);
       }
       const image=await (source||await canvas.convertToBlob()).arrayBuffer();
-      const result={scale,x,y,w,h,width,height,long,dark,range,image:new Uint8Array(image)};
+      const result={pages,scale,x,y,w,h,width,height,long,dark,range,image:new Uint8Array(image)};
       const transfer=[image];
       if(initial){
         const bytes=s=>Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -2531,7 +2647,7 @@ window.TrustLensOCR=(()=>{
     return info;
   }
   async function decode(file,assets,language,options,signal){
-    const src=url(['self.onmessage=',prepare.toString()]);
+    const src=url([documentsIn.toString(),projection.toString(),rectify.toString(),';self.onmessage=',prepare.toString()]);
     let thread,timer,stop;
     try{
       return await new Promise((resolve,reject)=>{
@@ -2592,7 +2708,7 @@ window.TrustLensOCR=(()=>{
     return {mode,raw:data.text||rows.map(r=>r.text).join('\n'),words,rows};
   }
   function order(a,b){return a.y-b.y||a.x-b.x}
-  const numeric=s=>/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\sâˆ’-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s);
+  const numeric=s=>/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\sÃƒÂ¢Ã‹â€ Ã¢â‚¬â„¢-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s);
   const scripts={eng:/[a-z]/gi,hin:/\p{Script=Devanagari}/gu,kan:/\p{Script=Kannada}/gu,
     mixed:/[a-z\p{Script=Devanagari}\p{Script=Kannada}]/giu};
   function validProse(text,lang){
@@ -2775,7 +2891,7 @@ window.TrustLensOCR=(()=>{
         // Cross-script substitutions can score highly even when the spelling is wrong.
         for(const r of rows)if(/[\p{Script=Kannada}\p{Script=Devanagari}]/u.test(r.text)&&!result.uncertain.some(u=>u.text===r.text&&u.y===r.y))result.uncertain.push(r);
       }
-      review?.({...result,passes});
+      review?.({...result,passes,pages:first.pages});
       if(!result.valid)throw Error('Unreliable');
       if(result.uncertain.length)onIncomplete();
       progress(100);
@@ -2793,7 +2909,10 @@ window.TrustLensOCR=(()=>{
       if(worker)await worker.terminate();
     }
   }
-  return {read,inspect};
+  function straighten(file,quad,signal){
+    return decode(file,null,'eng',{quad,zoom:1},signal);
+  }
+  return {read,inspect,straighten};
 })();
 </script>
 <script>// Fictional English items. Similarity of difficulty remains to be tested.
@@ -3369,7 +3488,7 @@ if(typeof module!=='undefined')module.exports=Regional;
     const languageControl=h('label',{for:'ocr-language'},tr('Screenshot language','स्क्रीनशॉट की भाषा','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಭಾಷೆ'),picker);
     languageControl.hidden=document.documentElement.dataset.indicOcr!=='true'&&!(window.TrustLensOCRAssets?.hin&&window.TrustLensOCRAssets?.kan);
     let retryFile;
-    picker.onchange=()=>{if(!pending&&retryFile)return readImage(retryFile);};
+    picker.onchange=()=>{if(!pending&&retryFile)return readImage(retryFile,record?.undo);};
     const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function resetError(){
       ta.removeAttribute('aria-invalid');
@@ -3389,18 +3508,19 @@ if(typeof module!=='undefined')module.exports=Regional;
       'अगले चित्र का श्वेत-श्याम पाठ भी मिलाएँ · प्रयोगात्मक। छोटे बिंदु छूट सकते हैं।',
       'ಮುಂದಿನ ಚಿತ್ರದ ಕಪ್ಪು ಬಿಳಿ ಓದನ್ನೂ ಹೋಲಿಸಿ · ಪ್ರಾಯೋಗಿಕ. ಸಣ್ಣ ಚುಕ್ಕೆಗಳು ಕಾಣದಿರಬಹುದು.'));
     const log=h('div',{id:'ocr-review-log',class:'private-source no-speech'});
-    let controller,record,original;
+    let controller,record,original,restoreOnCancel;
     const cancel=h('button',{id:'ocr-cancel',type:'button',hidden:true,onclick:()=>{
+      if(restoreOnCancel){restoreOriginal(restoreOnCancel);return;}
       clear();status.textContent=tr('Reading cancelled.','पढ़ना रद्द हुआ।','ಓದುವುದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.');photo.focus();
     }},tr('Cancel reading','पढ़ना रोकें','ಓದುವುದನ್ನು ನಿಲ್ಲಿಸಿ'));
     function forget(){
       controller?.abort();controller=null;
-      original=record=null;log.replaceChildren();
+      restoreOnCancel=original=record=null;log.replaceChildren();
     }
     // Keep the source in memory for reselecting an area. Decode only when requested.
     const cropSources=new WeakMap();
     function cropControl(file){
-      const source=cropSources.get(file)||file;
+      const source=cropSources.get(file)||record?.undo?.file||file;
       const panel=h('details',{id:'ocr-crop'},h('summary',{},tr('Crop and read again','काटकर फिर पढ़ें','ಕತ್ತರಿಸಿ ಮತ್ತೆ ಓದಿ')));
       const view=h('canvas',{}),thumb=h('canvas',{}),msg=h('p',{role:'status'});
       const fields={},labels=[
@@ -3446,6 +3566,7 @@ if(typeof module!=='undefined')module.exports=Regional;
         }catch{failed();}
       };
       action.onclick=async()=>{
+        if(pending)return;
         const draft=ta.value;
         action.disabled=true;
         try{
@@ -3460,14 +3581,62 @@ if(typeof module!=='undefined')module.exports=Regional;
           const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
           canvas.width=canvas.height=1;
           if(!blob||blob.size>8*1024*1024)throw Error();
-          if(!panel.isConnected||ta.value!==draft)return;
+          if(!panel.isConnected||pending||ta.value!==draft)return;
           const cropped=new File([blob],'area.png',{type:'image/png'});
           cropSources.set(cropped,source);
-          await readImage(cropped);
+          await readImage(cropped,record?.undo);
           if(ta.isConnected)ta.focus();
         }catch{failed();}finally{if(panel.isConnected)draw();}
       };
       return panel;
+    }
+    function restoreOriginal(previous){
+      clear();
+      inspect(previous.file,previous.report);
+      ta.value=previous.text;picker.value=sourceLanguage=previous.code;
+      ({screenshot,partialRead,retryFile}=previous);
+      review.hidden=!screenshot;verify.checked=false;status.textContent=previous.status;
+      ta.lang={eng:'en',hin:'hi',kan:'kn',mixed:'und'}[sourceLanguage];
+      offerRegional();ta.focus();
+    }
+    function pageOptions(file,report){
+      const previous=report.undo;
+      const pages=previous?.report.pages||report.pages;
+      if(!pages?.length)return;
+      const group=h('div',{class:'page-options'});
+      group.append(h('p',{},tr('Paper detected. Straightening replaces the draft. Compare prices with the original.',
+        'कागज़ मिला। सीधा करने पर मसौदा बदल जाएगा। रकम मूल चित्र से मिलाएँ।',
+        'ಕಾಗದ ಕಂಡುಬಂದಿದೆ. ನೇರಗೊಳಿಸಿದಾಗ ಕರಡು ಬದಲಾಗುತ್ತದೆ. ಮೊತ್ತವನ್ನು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ.')));
+      const source=previous?.file||file;
+      pages.forEach((quad,i)=>{
+        const label=pages.length===1?tr('Straighten and read','सीधा करके पढ़ें','ನೇರಗೊಳಿಸಿ ಓದಿ'):
+          [tr('Read left sheet','बायाँ पन्ना पढ़ें','ಎಡ ಹಾಳೆ ಓದಿ'),tr('Read right sheet','दायाँ पन्ना पढ़ें','ಬಲ ಹಾಳೆ ಓದಿ')][i];
+        group.append(h('button',{type:'button',id:'straighten-'+(i+1),onclick:async()=>{
+          if(pending)return;
+          const undo=previous||{file,report,text:ta.value,code:picker.value,screenshot,partialRead,retryFile,status:status.textContent};
+          const task=++ticket;
+          restoreOnCancel=undo;controller=new AbortController();busy(true);
+          status.textContent=tr('Straightening…','सीधा कर रहे हैं…','ನೇರಗೊಳಿಸಲಾಗುತ್ತಿದೆ…');
+          try{
+            const blob=await window.TrustLensOCR.straighten(source,quad,controller.signal);
+            if(task!==ticket||!group.isConnected)return;
+            if(!blob?.size||blob.size>8*1024*1024)throw Error();
+            const corrected=new File([blob],'page.png',{type:'image/png'});
+            cropSources.set(corrected,source);
+            await readImage(corrected,undo);
+          }catch{
+            if(task===ticket){
+              busy(false);offerRegional();
+              status.textContent=tr('Could not straighten. Try a manual crop.','सीधा नहीं हुआ। चित्र खुद काटें।','ನೇರಗೊಳಿಸಲು ಆಗಲಿಲ್ಲ. ಕೈಯಾರೆ ಕತ್ತರಿಸಿ.');
+            }
+          }
+        }},label));
+      });
+      if(previous)group.append(h('button',{type:'button',id:'restore-photo',onclick:()=>{
+        if(pending)return;
+        restoreOriginal(previous);
+      }},tr('Restore original draft','मूल मसौदा वापस लाएँ','ಮೂಲ ಕರಡು ಮರುಸ್ಥಾಪಿಸಿ')));
+      log.append(group);
     }
     function inspect(file,report){
       original=file;record=report;log.replaceChildren();
@@ -3526,6 +3695,7 @@ if(typeof module!=='undefined')module.exports=Regional;
         }
         if(compact)log.append(more);
       }
+      pageOptions(file,report);
       log.append(preview,cropControl(file));
       const raw=h('details',{},h('summary',{},tr('Original OCR readings and word confidence','मूल OCR और शब्दों का विश्वास स्तर','ಮೂಲ OCR ಮತ್ತು ಪದದ ವಿಶ್ವಾಸ ಮಟ್ಟ')));
       for(const pass of report.passes)raw.append(h('pre',{},pass.mode+'\n'+pass.raw+'\n'+
@@ -3533,6 +3703,7 @@ if(typeof module!=='undefined')module.exports=Regional;
       log.append(raw);
     }
     function busy(value){
+      if(!value)restoreOnCancel=null;
       cancel.hidden=!value;threshold.disabled=value;
       captureCard.classList.toggle('is-scanning',value);
       if(ta.isConnected)langSel.disabled=value;
@@ -3547,9 +3718,9 @@ if(typeof module!=='undefined')module.exports=Regional;
       out.replaceChildren();status.textContent='';
     }
     photo.onchange=()=>readImage(photo.files[0]);
-    async function readImage(file){
+    async function readImage(file,undo){
       if(!file)return;
-      forget();controller=new AbortController();retryFile=null;
+      forget();restoreOnCancel=undo;controller=new AbortController();retryFile=null;
       resetError();
       const task=++ticket;
       review.hidden=true;verify.checked=false;
@@ -3562,7 +3733,7 @@ if(typeof module!=='undefined')module.exports=Regional;
       try{
         const label=status.textContent;
         const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code,()=>{incomplete=true;},{
-          signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,report);}
+          signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,undo?{...report,undo}:report);}
         });
         if(ticket!==task || !photo.isConnected)return;
         // Editing clears retryFile. Only retry untouched partial readings.
@@ -3588,6 +3759,7 @@ if(typeof module!=='undefined')module.exports=Regional;
             'स्क्रीनशॉट पढ़ा नहीं जा सका। दूसरा चित्र चुनें या नीचे लिखें।',
             'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಇನ್ನೊಂದು ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಕೆಳಗೆ ಪಠ್ಯ ಬರೆಯಿರಿ.')
         }[error?.code];
+        if(undo&&!record)inspect(file,{passes:[],uncertain:[],undo});
         if(reason){status.textContent=reason;screenshot=false;ta.removeAttribute('lang');return;}
         if(ticket===task){retryFile=file;screenshot=false;ta.removeAttribute('lang');}
         if(ticket===task)status.textContent=window.TrustLensNative?tr(

@@ -17,6 +17,7 @@ async function main(){
  const browser=await pu.launch({headless:true,executablePath:process.env.CHROME});
  try{
   const page=await browser.newPage();
+  await page.setViewport({width:360,height:760});
   await page.setOfflineMode(true);
   await page.goto(pathToFileURL(path.resolve('documents/research/TrustLens-offline.html')).href+'#check');
   await page.waitForSelector('#photo');
@@ -27,11 +28,26 @@ async function main(){
    const start=Date.now();
    await (await page.$('#photo')).uploadFile(file);
    await page.waitForFunction(()=>!document.querySelector('textarea').disabled,{timeout:85000});
-   const text=await page.$eval('textarea',el=>el.value);
-   const found=new Set(text.match(/(?<![\d.,])\d+\.\d{2}(?!\d)/g)||[]);
-   const expected=samples[name].split(' ');
-   const count=expected.filter(v=>found.has(v)).length;
-   console.log(name,{draft:!!text,matched:count,expected:expected.length,unmatched:found.size-count,ms:Date.now()-start});
+   const original=await page.$eval('textarea',el=>el.value);
+   function measure(text,label,start){
+    const found=new Set(text.match(/(?<![\d.,])\d+\.\d{2}(?!\d)/g)||[]);
+    const expected=samples[name].split(' ');
+    const count=expected.filter(v=>found.has(v)).length;
+    console.log(label,{draft:!!text,matched:count,expected:expected.length,unmatched:found.size-count,ms:Date.now()-start});
+   }
+   measure(original,name,start);
+   if(process.env.TL_STRAIGHTEN==='1'){
+    const count=await page.$$eval('[id^="straighten-"]',buttons=>buttons.length);
+    for(let i=1;i<=count;i++){
+     const at=Date.now();
+     await page.click('#straighten-'+i);
+     await page.waitForFunction(()=>document.querySelector('#restore-photo')&&!document.querySelector('textarea').disabled,{timeout:85000});
+     if(await page.$eval('#verify-ocr',el=>el.checked))throw Error('Correction was preconfirmed');
+     measure(await page.$eval('textarea',el=>el.value),name+' sheet '+i,at);
+     await page.click('#restore-photo');
+     if(await page.$eval('textarea',el=>el.value)!==original)throw Error('Draft not restored');
+    }
+   }
   }
  }finally{await browser.close()}
 }

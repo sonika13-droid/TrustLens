@@ -172,3 +172,41 @@ test('a photo with confirmed currency lines and a tax label remains editable wit
  assert.ok(require('../src/i18n').readableEnglish(draft));
  assert.ok(!draft.includes('50.00'));
 });
+
+test('detected pages can be straightened individually, restored and verified again',async t=>{
+ const w=new JSDOM(require('../tools/offline').build(),{url:'file:///check.html#check',runScripts:'dangerously'}).window;
+ t.after(()=>w.close());w.scrollTo=()=>{};await new Promise(r=>setImmediate(r));
+ const $=s=>w.document.querySelector(s),photo=$('#photo');
+ const original=new w.File(['x'],'demo.png',{type:'image/png'});
+ Object.defineProperty(photo,'files',{value:[original]});
+ let chosen;
+ const pages=[[[.1,.1],[.4,.1],[.4,.8],[.1,.9]],[[.5,.1],[.8,.1],[.9,.8],[.5,.8]]];
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
+  opts.review({passes:[],uncertain:[],pages:f===original?pages:[]});
+  return f===original?'Original readable draft':'Second sheet draft';
+ };
+ w.TrustLensOCR.straighten=async(f,q)=>{assert.equal(f,original);chosen=q;return new w.Blob(['abc'],{type:'image/png'})};
+ await photo.onchange();$('#verify-ocr').click();
+ assert.ok($('#straighten-2'));assert.equal(chosen,undefined);
+ $('#straighten-2').click();await new Promise(r=>setImmediate(r));
+ assert.equal(chosen,pages[1]);assert.equal($('textarea').value,'Second sheet draft');
+ assert.equal($('#verify-ocr').checked,false);
+ $('#restore-photo').click();await new Promise(r=>setImmediate(r));
+ assert.equal($('textarea').value,'Original readable draft');
+ assert.equal($('#verify-ocr').checked,false);
+ $('textarea').value='Manually edited amount 249';
+ $('textarea').dispatchEvent(new w.Event('input'));
+ w.TrustLensOCR.read=async()=>{throw Error('Unreadable')};
+ $('#straighten-1').click();await new Promise(r=>setImmediate(r));
+ assert.ok($('#restore-photo'));
+ $('#restore-photo').click();
+ assert.equal($('textarea').value,'Manually edited amount 249');
+ assert.equal($('#verify-ocr').checked,false);
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>new Promise((resolve,reject)=>{
+  opts.signal.addEventListener('abort',()=>reject(Error('Cancelled')));
+ });
+ $('#straighten-1').click();await new Promise(r=>setImmediate(r));
+ $('#ocr-cancel').click();await new Promise(r=>setImmediate(r));
+ assert.equal($('textarea').value,'Manually edited amount 249');
+ assert.equal($('#verify-ocr').checked,false);
+});

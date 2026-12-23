@@ -442,7 +442,7 @@
     const languageControl=h('label',{for:'ocr-language'},tr('Screenshot language','स्क्रीनशॉट की भाषा','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಭಾಷೆ'),picker);
     languageControl.hidden=document.documentElement.dataset.indicOcr!=='true'&&!(window.TrustLensOCRAssets?.hin&&window.TrustLensOCRAssets?.kan);
     let retryFile;
-    picker.onchange=()=>{if(!pending&&retryFile)return readImage(retryFile);};
+    picker.onchange=()=>{if(!pending&&retryFile)return readImage(retryFile,record?.undo);};
     const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function resetError(){
       ta.removeAttribute('aria-invalid');
@@ -462,18 +462,19 @@
       'अगले चित्र का श्वेत-श्याम पाठ भी मिलाएँ · प्रयोगात्मक। छोटे बिंदु छूट सकते हैं।',
       'ಮುಂದಿನ ಚಿತ್ರದ ಕಪ್ಪು ಬಿಳಿ ಓದನ್ನೂ ಹೋಲಿಸಿ · ಪ್ರಾಯೋಗಿಕ. ಸಣ್ಣ ಚುಕ್ಕೆಗಳು ಕಾಣದಿರಬಹುದು.'));
     const log=h('div',{id:'ocr-review-log',class:'private-source no-speech'});
-    let controller,record,original;
+    let controller,record,original,restoreOnCancel;
     const cancel=h('button',{id:'ocr-cancel',type:'button',hidden:true,onclick:()=>{
+      if(restoreOnCancel){restoreOriginal(restoreOnCancel);return;}
       clear();status.textContent=tr('Reading cancelled.','पढ़ना रद्द हुआ।','ಓದುವುದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.');photo.focus();
     }},tr('Cancel reading','पढ़ना रोकें','ಓದುವುದನ್ನು ನಿಲ್ಲಿಸಿ'));
     function forget(){
       controller?.abort();controller=null;
-      original=record=null;log.replaceChildren();
+      restoreOnCancel=original=record=null;log.replaceChildren();
     }
     // Keep the source in memory for reselecting an area. Decode only when requested.
     const cropSources=new WeakMap();
     function cropControl(file){
-      const source=cropSources.get(file)||file;
+      const source=cropSources.get(file)||record?.undo?.file||file;
       const panel=h('details',{id:'ocr-crop'},h('summary',{},tr('Crop and read again','काटकर फिर पढ़ें','ಕತ್ತರಿಸಿ ಮತ್ತೆ ಓದಿ')));
       const view=h('canvas',{}),thumb=h('canvas',{}),msg=h('p',{role:'status'});
       const fields={},labels=[
@@ -519,6 +520,7 @@
         }catch{failed();}
       };
       action.onclick=async()=>{
+        if(pending)return;
         const draft=ta.value;
         action.disabled=true;
         try{
@@ -533,14 +535,62 @@
           const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
           canvas.width=canvas.height=1;
           if(!blob||blob.size>8*1024*1024)throw Error();
-          if(!panel.isConnected||ta.value!==draft)return;
+          if(!panel.isConnected||pending||ta.value!==draft)return;
           const cropped=new File([blob],'area.png',{type:'image/png'});
           cropSources.set(cropped,source);
-          await readImage(cropped);
+          await readImage(cropped,record?.undo);
           if(ta.isConnected)ta.focus();
         }catch{failed();}finally{if(panel.isConnected)draw();}
       };
       return panel;
+    }
+    function restoreOriginal(previous){
+      clear();
+      inspect(previous.file,previous.report);
+      ta.value=previous.text;picker.value=sourceLanguage=previous.code;
+      ({screenshot,partialRead,retryFile}=previous);
+      review.hidden=!screenshot;verify.checked=false;status.textContent=previous.status;
+      ta.lang={eng:'en',hin:'hi',kan:'kn',mixed:'und'}[sourceLanguage];
+      offerRegional();ta.focus();
+    }
+    function pageOptions(file,report){
+      const previous=report.undo;
+      const pages=previous?.report.pages||report.pages;
+      if(!pages?.length)return;
+      const group=h('div',{class:'page-options'});
+      group.append(h('p',{},tr('Paper detected. Straightening replaces the draft. Compare prices with the original.',
+        'कागज़ मिला। सीधा करने पर मसौदा बदल जाएगा। रकम मूल चित्र से मिलाएँ।',
+        'ಕಾಗದ ಕಂಡುಬಂದಿದೆ. ನೇರಗೊಳಿಸಿದಾಗ ಕರಡು ಬದಲಾಗುತ್ತದೆ. ಮೊತ್ತವನ್ನು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ.')));
+      const source=previous?.file||file;
+      pages.forEach((quad,i)=>{
+        const label=pages.length===1?tr('Straighten and read','सीधा करके पढ़ें','ನೇರಗೊಳಿಸಿ ಓದಿ'):
+          [tr('Read left sheet','बायाँ पन्ना पढ़ें','ಎಡ ಹಾಳೆ ಓದಿ'),tr('Read right sheet','दायाँ पन्ना पढ़ें','ಬಲ ಹಾಳೆ ಓದಿ')][i];
+        group.append(h('button',{type:'button',id:'straighten-'+(i+1),onclick:async()=>{
+          if(pending)return;
+          const undo=previous||{file,report,text:ta.value,code:picker.value,screenshot,partialRead,retryFile,status:status.textContent};
+          const task=++ticket;
+          restoreOnCancel=undo;controller=new AbortController();busy(true);
+          status.textContent=tr('Straightening…','सीधा कर रहे हैं…','ನೇರಗೊಳಿಸಲಾಗುತ್ತಿದೆ…');
+          try{
+            const blob=await window.TrustLensOCR.straighten(source,quad,controller.signal);
+            if(task!==ticket||!group.isConnected)return;
+            if(!blob?.size||blob.size>8*1024*1024)throw Error();
+            const corrected=new File([blob],'page.png',{type:'image/png'});
+            cropSources.set(corrected,source);
+            await readImage(corrected,undo);
+          }catch{
+            if(task===ticket){
+              busy(false);offerRegional();
+              status.textContent=tr('Could not straighten. Try a manual crop.','सीधा नहीं हुआ। चित्र खुद काटें।','ನೇರಗೊಳಿಸಲು ಆಗಲಿಲ್ಲ. ಕೈಯಾರೆ ಕತ್ತರಿಸಿ.');
+            }
+          }
+        }},label));
+      });
+      if(previous)group.append(h('button',{type:'button',id:'restore-photo',onclick:()=>{
+        if(pending)return;
+        restoreOriginal(previous);
+      }},tr('Restore original draft','मूल मसौदा वापस लाएँ','ಮೂಲ ಕರಡು ಮರುಸ್ಥಾಪಿಸಿ')));
+      log.append(group);
     }
     function inspect(file,report){
       original=file;record=report;log.replaceChildren();
@@ -599,6 +649,7 @@
         }
         if(compact)log.append(more);
       }
+      pageOptions(file,report);
       log.append(preview,cropControl(file));
       const raw=h('details',{},h('summary',{},tr('Original OCR readings and word confidence','मूल OCR और शब्दों का विश्वास स्तर','ಮೂಲ OCR ಮತ್ತು ಪದದ ವಿಶ್ವಾಸ ಮಟ್ಟ')));
       for(const pass of report.passes)raw.append(h('pre',{},pass.mode+'\n'+pass.raw+'\n'+
@@ -606,6 +657,7 @@
       log.append(raw);
     }
     function busy(value){
+      if(!value)restoreOnCancel=null;
       cancel.hidden=!value;threshold.disabled=value;
       captureCard.classList.toggle('is-scanning',value);
       if(ta.isConnected)langSel.disabled=value;
@@ -620,9 +672,9 @@
       out.replaceChildren();status.textContent='';
     }
     photo.onchange=()=>readImage(photo.files[0]);
-    async function readImage(file){
+    async function readImage(file,undo){
       if(!file)return;
-      forget();controller=new AbortController();retryFile=null;
+      forget();restoreOnCancel=undo;controller=new AbortController();retryFile=null;
       resetError();
       const task=++ticket;
       review.hidden=true;verify.checked=false;
@@ -635,7 +687,7 @@
       try{
         const label=status.textContent;
         const text=await window.TrustLensOCR.read(file,p=>{if(ticket===task)status.textContent=label+' '+p+'%';},code,()=>{incomplete=true;},{
-          signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,report);}
+          signal:controller.signal,threshold:threshold.checked,review:report=>{if(ticket===task&&photo.isConnected)inspect(file,undo?{...report,undo}:report);}
         });
         if(ticket!==task || !photo.isConnected)return;
         // Editing clears retryFile. Only retry untouched partial readings.
@@ -661,6 +713,7 @@
             'स्क्रीनशॉट पढ़ा नहीं जा सका। दूसरा चित्र चुनें या नीचे लिखें।',
             'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಲಾಗಲಿಲ್ಲ. ಇನ್ನೊಂದು ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಕೆಳಗೆ ಪಠ್ಯ ಬರೆಯಿರಿ.')
         }[error?.code];
+        if(undo&&!record)inspect(file,{passes:[],uncertain:[],undo});
         if(reason){status.textContent=reason;screenshot=false;ta.removeAttribute('lang');return;}
         if(ticket===task){retryFile=file;screenshot=false;ta.removeAttribute('lang');}
         if(ticket===task)status.textContent=window.TrustLensNative?tr(

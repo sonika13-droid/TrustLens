@@ -283,3 +283,7 @@ The updated Review II walkthrough, local crop control and compact OCR review are
 ## Public receipt image development check
 
 [Six images and reproduction steps](research/PUBLIC-RECEIPTS.md). English receipt retry and local lighting correction. Baseline 20/42 distinct decimal values, updated 21/42 including one timeout or 24/42 with that image retried alone. Synthetic controls first failed and now pass. 228 unit tests passed, offline trilingual fixture passed, frozen policy precision 1.00 recall 0.63 F1 0.77. No production deployment or device claim.
+
+## Automatic paper detection and optional perspective correction
+
+Branch fix/document-perspective includes fix/public-image-ocr. Offline worker detects up to two sheets. Users choose a corrected read and can restore the original draft. [Photo results and reproduction](research/PUBLIC-RECEIPTS.md). SG-01 improved from one to three distinct values, SG-20 fell from two to one. All 231 tests passed after the cancellation fix. Frozen policy P 1.00 R 0.63 F1 0.77. Offline three-script OCR and cache upgrade passed. Pending physical Android tests and native review. No deployment.

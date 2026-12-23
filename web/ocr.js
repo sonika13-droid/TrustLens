@@ -1,7 +1,90 @@
 // Decode the bundled runtime only on demand. Pixels never go to an API.
 window.TrustLensOCR=(()=>{
+  // Work on a small preview. Look for separate sheets, never a single box around two receipts.
+  function documentsIn({width:w,height:h,data}){
+    const mask=new Uint8Array(w*h),queue=new Int32Array(w*h),pages=[];
+    for(let i=0;i<mask.length;i++){
+      const k=i*4,r=data[k],g=data[k+1],b=data[k+2];
+      mask[i]=Math.min(r,g,b)>105&&Math.max(r,g,b)-Math.min(r,g,b)<26;
+    }
+    function fit(edge,low,high){
+      const inset=Math.ceil((high-low)*.15);
+      let points=[];
+      for(let t=low+inset;t<=high-inset;t++)if(edge[t]>=0)points.push([t,edge[t]]);
+      let a,b;
+      for(let pass=0;pass<3;pass++){
+        if(points.length<(high-low)*.48)return null;
+        let x=0,y=0,xx=0,xy=0;
+        for(const [t,v] of points){x+=t;y+=v;xx+=t*t;xy+=t*v;}
+        const n=points.length;
+        a=(n*xy-x*y)/(n*xx-x*x);b=(y-a*x)/n;
+        points=points.filter(([t,v])=>Math.abs(v-a*t-b)<(pass?4:10));
+      }
+      return points.length>=(high-low)*.46&&Math.abs(a)<.45?[a,b]:null;
+    }
+    function cross([a,b],[c,d]){
+      const x=(a*d+b)/(1-a*c);
+      return [x,c*x+d];
+    }
+    for(let i=0;i<mask.length;i++){
+      if(!mask[i])continue;
+      mask[i]=0;queue[0]=i;
+      let n=1,x0=w,x1=0,y0=h,y1=0;
+      function visit(j){if(mask[j]){mask[j]=0;queue[n++]=j;}}
+      for(let j=0;j<n;j++){
+        const k=queue[j],x=k%w,y=(k/w)|0;
+        x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+        if(x)visit(k-1);if(x<w-1)visit(k+1);visit(k-w);visit(k+w);
+      }
+      if(n<w*h*.13||n<(x1-x0)*(y1-y0)*.55||x1-x0<40||y1-y0<50)continue;
+      const [left,right,top,bottom]=[h,h,w,w].map(size=>new Int16Array(size).fill(-1));
+      for(let j=0;j<n;j++){
+        const x=queue[j]%w,y=(queue[j]/w)|0;
+        if(left[y]<0||x<left[y])left[y]=x;
+        if(top[x]<0||y<top[x])top[x]=y;
+        right[y]=Math.max(x,right[y]);bottom[x]=Math.max(y,bottom[x]);
+      }
+      const l=fit(left,y0,y1),r=fit(right,y0,y1),t=fit(top,x0,x1),b=fit(bottom,x0,x1);
+      if(!l||!r||!t||!b)continue;
+      const q=[cross(l,t),cross(r,t),cross(r,b),cross(l,b)];
+      // Fitted edges can overshoot a curled corner. Reject clipped components,
+      // then constrain small extrapolation errors to their observed bounds.
+      if(!x0||!y0||x1===w-1||y1===h-1||q.some(([x,y])=>x<-.02*w||y<-.02*h||x>1.02*w||y>1.02*h))continue;
+      for(const point of q){
+        point[0]=Math.max(x0,Math.min(x1,point[0]));
+        point[1]=Math.max(y0,Math.min(y1,point[1]));
+      }
+      if(q[1][0]-q[0][0]<32||q[2][0]-q[3][0]<32||q[3][1]-q[0][1]<40||q[2][1]-q[1][1]<40)continue;
+      pages.push(q);
+    }
+    return pages.sort((a,b)=>a[0][0]-b[0][0]).slice(0,2);
+  }
+  // Unit square to original photograph, using a projective rather than affine map.
+  function projection([[x,y],[r,s],[p,q],[l,m]]){
+    const a=r-p,b=l-p,c=x-r+p-l,d=s-q,e=m-q,f=y-s+q-m;
+    const det=a*e-b*d;
+    if(Math.abs(det)<1e-6)throw Error('Invalid document corners');
+    const g=(c*e-b*f)/det,h=(a*f-c*d)/det;
+    return (u,v)=>{
+      const z=1+g*u+h*v;
+      return [(x+(r-x+g*r)*u+(l-x+h*l)*v)/z,(y+(s-y+g*s)*u+(m-y+h*m)*v)/z];
+    };
+  }
+  function rectify(src,out,quad){
+    const map=projection(quad),w=src.width,h=src.height;
+    for(let j=0;j<out.height;j++)for(let i=0;i<out.width;i++){
+      const [x,y]=map((i+.5)/out.width,(j+.5)/out.height);
+      const a=Math.max(0,Math.min(w-2,Math.floor(x))),b=Math.max(0,Math.min(h-2,Math.floor(y)));
+      const u=Math.min(1,Math.max(0,x-a)),v=Math.min(1,Math.max(0,y-b)),k=4*(b*w+a),o=4*(j*out.width+i);
+      for(let c=0;c<3;c++){
+        const t=k+c,p=src.data;
+        out.data[o+c]=(1-v)*((1-u)*p[t]+u*p[t+4])+v*((1-u)*p[t+4*w]+u*p[t+4*w+4]);
+      }
+      out.data[o+3]=255;
+    }
+  }
   // This function is serialized into a disposable pixel worker. Keep it self-contained.
-  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary,lighting}}){
+  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary,lighting,quad}}){
     try{
       const bitmap=await createImageBitmap(file);
       const {width,height}=bitmap;
@@ -17,7 +100,40 @@ window.TrustLensOCR=(()=>{
       ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
       if(region||long)ctx.drawImage(bitmap,x,y,w,h,0,0,canvas.width,canvas.height);
       else ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      let pages=[];
+      if(initial&&!long&&Math.min(width,height)>=320){
+        const ratio=360/Math.max(width,height);
+        const preview=new OffscreenCanvas(Math.round(width*ratio),Math.round(height*ratio));
+        const g=preview.getContext('2d');
+        g.drawImage(bitmap,0,0,preview.width,preview.height);
+        pages=documentsIn(g.getImageData(0,0,preview.width,preview.height))
+          .map(q=>q.map(([x,y])=>[x/preview.width,y/preview.height]));
+      }
       bitmap.close();
+      if(quad){
+        const points=quad.map(([x,y])=>[x*canvas.width,y*canvas.height]);
+        const length=(a,b)=>Math.hypot(points[a][0]-points[b][0],points[a][1]-points[b][1]);
+        const out=new OffscreenCanvas(Math.round((length(0,1)+length(2,3))/2),Math.round((length(1,2)+length(3,0))/2));
+        if(out.width*out.height>3500000)throw Error();
+        const g=out.getContext('2d'),pixels=g.createImageData(out.width,out.height);
+        rectify(ctx.getImageData(0,0,canvas.width,canvas.height),pixels,points);
+        g.putImageData(pixels,0,0);
+        // The English reader normally doubles small inputs. Avoid scaling up
+        // an already large corrected photograph and amplifying print defects.
+        const large=Math.max(out.width,out.height)>=1200;
+        const factor=large ? .55 : .8;
+        if(Math.min(out.width,out.height)<300){postMessage(await out.convertToBlob());return;}
+        const reduced=new OffscreenCanvas(Math.round(out.width*factor),Math.round(out.height*factor));
+        const paint=reduced.getContext('2d');
+        if(large)paint.drawImage(out,0,0,reduced.width,reduced.height);
+        else{
+          // Keep every edge of small sheets while separating them from the page boundary.
+          paint.fillStyle='white';paint.fillRect(0,0,reduced.width,reduced.height);
+          paint.filter='grayscale(1) contrast(1.5)';
+          paint.drawImage(out,10,10,reduced.width-20,reduced.height-20);
+        }
+        postMessage(await reduced.convertToBlob());return;
+      }
       // Encode the untouched candidate before pixel readback changes GPU rasterisation.
       const source=enhance?null:await canvas.convertToBlob();
       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),p=pixels.data;
@@ -47,7 +163,7 @@ window.TrustLensOCR=(()=>{
         ctx.putImageData(pixels,0,0);
       }
       const image=await (source||await canvas.convertToBlob()).arrayBuffer();
-      const result={scale,x,y,w,h,width,height,long,dark,range,image:new Uint8Array(image)};
+      const result={pages,scale,x,y,w,h,width,height,long,dark,range,image:new Uint8Array(image)};
       const transfer=[image];
       if(initial){
         const bytes=s=>Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -105,7 +221,7 @@ window.TrustLensOCR=(()=>{
     return info;
   }
   async function decode(file,assets,language,options,signal){
-    const src=url(['self.onmessage=',prepare.toString()]);
+    const src=url([documentsIn.toString(),projection.toString(),rectify.toString(),';self.onmessage=',prepare.toString()]);
     let thread,timer,stop;
     try{
       return await new Promise((resolve,reject)=>{
@@ -166,7 +282,7 @@ window.TrustLensOCR=(()=>{
     return {mode,raw:data.text||rows.map(r=>r.text).join('\n'),words,rows};
   }
   function order(a,b){return a.y-b.y||a.x-b.x}
-  const numeric=s=>/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\sâˆ’-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s);
+  const numeric=s=>/^(?:(?:Rs\.?|INR)\s*)?[\p{Sc}\p{Nd}.,+%\sÃƒÂ¢Ã‹â€ Ã¢â‚¬â„¢-]+$/iu.test(s)&&/[\p{Nd}\p{Sc}]/u.test(s);
   const scripts={eng:/[a-z]/gi,hin:/\p{Script=Devanagari}/gu,kan:/\p{Script=Kannada}/gu,
     mixed:/[a-z\p{Script=Devanagari}\p{Script=Kannada}]/giu};
   function validProse(text,lang){
@@ -349,7 +465,7 @@ window.TrustLensOCR=(()=>{
         // Cross-script substitutions can score highly even when the spelling is wrong.
         for(const r of rows)if(/[\p{Script=Kannada}\p{Script=Devanagari}]/u.test(r.text)&&!result.uncertain.some(u=>u.text===r.text&&u.y===r.y))result.uncertain.push(r);
       }
-      review?.({...result,passes});
+      review?.({...result,passes,pages:first.pages});
       if(!result.valid)throw Error('Unreliable');
       if(result.uncertain.length)onIncomplete();
       progress(100);
@@ -367,5 +483,8 @@ window.TrustLensOCR=(()=>{
       if(worker)await worker.terminate();
     }
   }
-  return {read,inspect};
+  function straighten(file,quad,signal){
+    return decode(file,null,'eng',{quad,zoom:1},signal);
+  }
+  return {read,inspect,straighten};
 })();
