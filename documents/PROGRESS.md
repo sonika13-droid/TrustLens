@@ -2,7 +2,7 @@
 
 ## Current release • 22 December 2026
 
-[Version 1.3, downloads and verified limits](guides/RELEASES.md) · [Public page checks](guides/PUBLIC-PAGES.md). Production and the original binaries shipped from 82c41b9. The documentation refresh adds release and Android guides to the community ZIP. See the v1.3.0 release notes for the refreshed archive revision. The self-guided study awaits human validation. Earlier test counts are historical.
+[Version 1.3, downloads and verified limits](guides/README.md#chapter-releases) · [Public page checks](guides/README.md#chapter-public-pages). Production and the original binaries shipped from 82c41b9. The documentation refresh adds release and Android guides to the community ZIP. See the v1.3.0 release notes for the refreshed archive revision. The self-guided study awaits human validation. Earlier test counts are historical.
 
 ## Initial engineering checks
 Baseline Node 24.17.0, 28 passed, 0 failed. Final fixture P 7/8 R 7/19. Tasks 1–9 in order.
@@ -43,7 +43,7 @@ Targeted scanning 1. Automatic local gate, per-site modes, manual scan, warning 
 Targeted scanning 2. Six localized popup states, priority warnings, collapsible details, focus and motion support, matched timer text and named controls. 90 tests passed, 0 failed. Frozen precision 1.00 recall 0.63 F1 0.77. Chrome extension, web, cache upgrade and offline OCR suites exited 0. Manual checks in guides/MANUAL-CHECKS.md include true zoom, speech, sticky controls, language and site settings persistence. Card hides if there is no free 48px band. Native review pending. Local changes only.
 
 ## Days 1–2 · Mobile audit of c62fcfc
-Branch audit/mobile-baseline. Added AGENTS.md, DECISIONS.md and [baseline evidence and observation sheet](research/MOBILE-BASELINE.md). No product changes. All README links resolved. npm test 90 passed, 0 failed. Frozen micro P 1.00 R 0.63 F1 0.77. Web, extension, cache and OCR Chrome suites exited 0. A Chrome cleanup warning was observed.
+Branch audit/mobile-baseline. Added AGENTS.md, DECISIONS.md and [baseline evidence and observation sheet](research/README.md#chapter-mobile-baseline). No product changes. All README links resolved. npm test 90 passed, 0 failed. Frozen micro P 1.00 R 0.63 F1 0.77. Web, extension, cache and OCR Chrome suites exited 0. A Chrome cleanup warning was observed.
 Open issues include reassuring scores, cross-site policy URLs, missed categories, crowded results, no Android share target and stale guard documentation. Next step is human-led consent and five fictional mobile observations. Physical phone timing, native review, independent model review and merge approval remain pending. Nothing deployed.
 
 Mobile redesign. User deferred observations. Installed app opens the checker. Full evidence remains expandable. No risk grade on pasted results. Tests 91 passed, frozen P 1.00 R 0.63. Device timing and native review pending.
@@ -82,7 +82,7 @@ OCR release. Merged feature/indic-ocr through 74d7e3e for Vercel and local packa
 
 ## Phase 1 • Local reliability branch
 
-See [audit and roadmap](research/PHASE-1.md). Baseline 110 passing. New failures reproduced for amount retention, confirmation, busy state and missing amount guidance. Final 113 passed, 0 failed. Regression unchanged P 1.00 R 0.63 F1 0.77. Chrome OCR, share, disconnected, startup, cache, web and extension checks passed during this phase. Offline HTML and cached PWA checked at 320, 360, 390 and 768 CSS pixels. 249.50 preserved. All three models failed to transcribe the separate rupee amount 1,249.50 and warned. Physical Android, fluent review, human accessibility and learning checks pending. No merge or deployment. Phase 2 requires approval.
+See [audit and roadmap](research/README.md#chapter-phase-1). Baseline 110 passing. New failures reproduced for amount retention, confirmation, busy state and missing amount guidance. Final 113 passed, 0 failed. Regression unchanged P 1.00 R 0.63 F1 0.77. Chrome OCR, share, disconnected, startup, cache, web and extension checks passed during this phase. Offline HTML and cached PWA checked at 320, 360, 390 and 768 CSS pixels. 249.50 preserved. All three models failed to transcribe the separate rupee amount 1,249.50 and warned. Physical Android, fluent review, human accessibility and learning checks pending. No merge or deployment. Phase 2 requires approval.
 
 Phase 1 approved for branch push only. Automatic Vercel deployment disabled for both phase branches. Phase 2 branches from Phase 1. No merge requested.
 
@@ -90,7 +90,7 @@ Phase 2 scoring. Twelve fictional English items, two orders, one benign case per
 
 Phase 2 workflow. Preserved the quick quiz and added the learning check. Missing entry and confusing practice exit reproduced and fixed. 116 tests passed. Frozen micro P 1.00 R 0.63 F1 0.77. Both assessment orders passed offline keyboard checks at four widths. No assessment requests observed. Existing web test intermittently timed out returning from print. No user testing or deployment.
 
-Phase 2 handoff. See [learning protocol](research/PHASE-2.md). Restored screen scroll and checked visible navigation after print. Two consecutive web runs passed. Eight Chrome suites passed during Phase 2 including OCR, share bridge, startup, offline, cache, extension, web and literacy. Physical phones, native review, human comprehension and set comparability pending. Awaiting Phase 3 approval.
+Phase 2 handoff. See [learning protocol](research/README.md#chapter-phase-2). Restored screen scroll and checked visible navigation after print. Two consecutive web runs passed. Eight Chrome suites passed during Phase 2 including OCR, share bridge, startup, offline, cache, extension, web and literacy. Physical phones, native review, human comprehension and set comparability pending. Awaiting Phase 3 approval.
 
 Phase 3 starts from Phase 2 at 29dbe7a. Baseline 115 passing and one guide link failure fixed on this branch. Deployment exclusion verified. 116 passed. Regression P 1.00 R 0.63 F1 0.77.
 
@@ -100,7 +100,7 @@ Phase 3 annotation infrastructure. Red missing module followed by 120 passing te
 
 Phase 3 local CLI and disagreement review. Missing comparison, workflow and reconciliation tests reproduced then fixed. Empty 80-row template rejected at preparation as expected. 123 tests passed, 0 failed. Frozen category P 1.00 R 0.6316 F1 0.7742. Binary rules 12 of 18 with zero benign alerts, combined 17 of 18 with four benign alerts. No independent study run.
 
-See [Phase 3 handoff](research/PHASE-3.md). Final checks 123 passed, 0 failed. No independent labels or measured generalisation. Custodian and two readers needed for 80–100 unseen examples. No merge or deployment. Awaiting Phase 4 approval.
+See [Phase 3 handoff](research/README.md#chapter-phase-3). Final checks 123 passed, 0 failed. No independent labels or measured generalisation. Custodian and two readers needed for 80–100 unseen examples. No merge or deployment. Awaiting Phase 4 approval.
 
 Phase 4 branches from 0a519e4. Automatic deployments excluded after a failed configuration check. Baseline 123 passing. Frozen English P 1.00 R 0.63 F1 0.77. Local, opt-in regional checks and an accessibility audit planned.
 
@@ -112,7 +112,7 @@ Phase 4 accessibility. Fixed field contrast, mobile senior text size, visible la
 
 Fixed a failing grouped-amount check in both scripts. Raw evidence unchanged. 130 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77. Rechecked Chrome inclusion and cache upgrade.
 
-Phase 4 handoff. See [inclusion audit](research/PHASE-4.md). Nine Chrome suites passed during this phase. Verified Hindi deduction versus ambiguous Kannada price in offline file and cached app. Earlier rupee OCR omission still present with a warning. Human screen-reader and physical Android checks plus native review pending. No merge or deployment. Await Phase 5 approval.
+Phase 4 handoff. See [inclusion audit](research/README.md#chapter-phase-4). Nine Chrome suites passed during this phase. Verified Hindi deduction versus ambiguous Kannada price in offline file and cached app. Earlier rupee OCR omission still present with a warning. Human screen-reader and physical Android checks plus native review pending. No merge or deployment. Await Phase 5 approval.
 
 Phase 5 from 795588c. Deployment guard checked after initial failure. Baseline Node 24.17.0 passed 130 tests. Frozen English P 1.00 R 0.63 F1 0.77. No participant evaluation recorded.
 
@@ -124,7 +124,7 @@ Added manual checks for seven missed categories and distinct meter names. Fixed 
 
 Phase 5 browser follow-up. Share test intermittently missed the warning while scrolling. Wait for the input and use a stable button locator. Three consecutive reruns passed. OCR offline suite passed, including withheld unreliable amounts. 134 tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
 
-Phase 5 handoff. See [Evidence demonstration](research/PHASE-5.md). Ten Chrome suites passed during Phase 5. Awaiting participant evaluation, independent data, fluent review and physical device checks. No merge or deployment. Await Phase 6 approval.
+Phase 5 handoff. See [Evidence demonstration](research/README.md#chapter-phase-5). Ten Chrome suites passed during Phase 5. Awaiting participant evaluation, independent data, fluent review and physical device checks. No merge or deployment. Await Phase 6 approval.
 
 Phase 6 begins at 5072f9a. Branch deployment excluded. Baseline 134 tests passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77.
 
@@ -136,7 +136,7 @@ Phase 7 branched from 25c125e. Verified missing deployment exclusion before addi
 
 Phase 7 participant and consent materials plus protocol in documents/research/study. Missing-handout test failed first, then passed against app controls. Closed-box return is proposed only. Guide approval, accessible formats, contacts and disposal schedule pending.
 
-Phase 7 kit at [study guide](research/study/README.md). Empty-template check failed first and now passes. Suite 138 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77. No participant data or simulations. Formula instructions have not been exercised in a spreadsheet. Verify institutional requirements, contact details, return accessibility and disposal before invitations. No merge or deployment.
+Phase 7 kit at [study guide](research/study/README.md#chapter-readme). Empty-template check failed first and now passes. Suite 138 passed, 0 failed. Category micro P 1.00 R 0.63 F1 0.77. No participant data or simulations. Formula instructions have not been exercised in a spreadsheet. Verify institutional requirements, contact details, return accessibility and disposal before invitations. No merge or deployment.
 
 Seven-phase audit based on 4af7582. Deployment exclusion failed before configuration and passed before push.
 
@@ -154,7 +154,7 @@ Audit Phase 6. Fixed superseded paper paths, section references and review workf
 
 Audit Phase 7. Worksheet formerly relied on a manually entered status. Added an explicit valid-pair formula and guarded summaries. Three structural checks passed. Spreadsheet execution and guide approval pending. No participant records created.
 
-[Seven-phase audit](research/SEVEN-PHASE-AUDIT.md) on audit/seven-phases. 145 tests passed with zero failures and skips, ten Chrome suites passed, 17 documentation and research tests passed after adding the report. Frozen category micro P 1.00 R 0.63 F1 0.77. Separate model review and human approval remain pending before merge. No deployment.
+[Seven-phase audit](research/README.md#chapter-seven-phase-audit) on audit/seven-phases. 145 tests passed with zero failures and skips, ten Chrome suites passed, 17 documentation and research tests passed after adding the report. Frozen category micro P 1.00 R 0.63 F1 0.77. Separate model review and human approval remain pending before merge. No deployment.
 
 Release merge through audit 2000c5e. User approved merge and production redeployment. Separate model review found no blockers. Pre-merge rerun passed 145 tests, 0 failed. Frozen category micro P 1.00 R 0.63 F1 0.77. ZIPs and test APK are local only. Human validation, native review and physical Android checks remain pending.
 
@@ -186,13 +186,13 @@ Android detection and privacy. Four red probes now pass alongside two packaging 
 
 Mobile warnings. The original 320px run showed overlap and a 37px dismiss target. Revised placement passed 320, 360, 390, 412 and 768 CSS pixels in desktop Chrome touch emulation with a sticky checkout. Seven focused tests passed, including Hindi and Kannada draft checks. Dismissal, one payment-handler call per test tap, offline updates, navigation, site modes and manual recheck passed. No Edge Android result.
 
-Android CRX3 packaging and documentation. Added `tools/pack-android.js` (RSA-2048 key stored outside Git at `%LOCALAPPDATA%\.trustlens-signing\canary.pem`), `tests/crx.test.js`, expanded 15-state offline E2E matrix in `tests/android-extension-e2e.js` (`missed: 0, alarms: 0, visible: 10`), and [the Android extension guide](guides/ANDROID-EXTENSION.md) covering compatibility, Edge Canary sideloading, uninstallation, physical device checklist, future browser targets, and limitations. Verified `node --test tests/*.test.js` (163 passed, 0 failed), frozen `eval` (`P=1.00, R=0.63, F1=0.77`), `tests/e2e.js` (`E2E OK`), `tests/android-extension-e2e.js` (`Unpacked Chrome checks passed`), and CRX3 generation (`65,898` bytes). Physical Edge Canary Android installation and testing remain pending (no ADB device attached).
+Android CRX3 packaging and documentation. Added `tools/pack-android.js` (RSA-2048 key stored outside Git at `%LOCALAPPDATA%\.trustlens-signing\canary.pem`), `tests/crx.test.js`, expanded 15-state offline E2E matrix in `tests/android-extension-e2e.js` (`missed: 0, alarms: 0, visible: 10`), and [the Android extension guide](guides/README.md#chapter-android-extension) covering compatibility, Edge Canary sideloading, uninstallation, physical device checklist, future browser targets, and limitations. Verified `node --test tests/*.test.js` (163 passed, 0 failed), frozen `eval` (`P=1.00, R=0.63, F1=0.77`), `tests/e2e.js` (`E2E OK`), `tests/android-extension-e2e.js` (`Unpacked Chrome checks passed`), and CRX3 generation (`65,898` bytes). Physical Edge Canary Android installation and testing remain pending (no ADB device attached).
 
 ## Experimental GitHub package check
 
 Verified the released APK and three ZIPs against the v1.2.0 GitHub asset hashes. No changes to the stable release or the separate OCR branch. Removed 118 redundant test trees, an older CRX with the same unpacked files and Finder metadata. Retained one current source directory for each extension target. The Android CRX contains 13 files matching its unpacked tree. SHA-256 is 683b7b0930c61b91e8d855b1b8ba885211070d6cd7fbb6d3c4caf36e667d2a5c.
 
-Recheck passed 163 Node tests and the five-width desktop Chrome extension suite. Ten scripted risk cases showed their expected categories and five benign cases stayed quiet. Frozen policy micro P 1.00, R 0.63, F1 0.77. See the updated [guide and emulated screenshot](guides/ANDROID-EXTENSION.md). User approved a standalone CRX prerelease. Device installation, mobile performance, TalkBack and native review remain pending.
+Recheck passed 163 Node tests and the five-width desktop Chrome extension suite. Ten scripted risk cases showed their expected categories and five benign cases stayed quiet. Frozen policy micro P 1.00, R 0.63, F1 0.77. See the updated [guide and emulated screenshot](guides/README.md#chapter-android-extension). User approved a standalone CRX prerelease. Device installation, mobile performance, TalkBack and native review remain pending.
 
 ## Integration of supplied Claude sources
 
@@ -202,7 +202,7 @@ OCR research branch from 9b2c281. Offline Chrome tests reproduced withheld rupee
 
 ## Adaptive screenshot research on research/adaptive-ocr
 
-8bf119b froze the images. 8c3631a added structured OCR and mixed recognition. de24bf6 records development comparisons. 512cc4b locked the reader. 6817505 archives frozen results. b7ddf99 adds region review, uncertainty, cancellation and regenerated offline assets. See the [evaluation](research/OCR-EVALUATION.md) and [paper](research/TrustLens.pdf).
+8bf119b froze the images. 8c3631a added structured OCR and mixed recognition. de24bf6 records development comparisons. 512cc4b locked the reader. 6817505 archives frozen results. b7ddf99 adds region review, uncertainty, cancellation and regenerated offline assets. See the [evaluation](research/README.md#chapter-ocr-evaluation) and [paper](research/TrustLens.pdf).
 
 Real offline Chrome models on 12 held-out fictional screenshots reduced character error from 19.1% to 4.0% and word error from 21.5% to 7.2%. Two mixed cases accounted for most of the change. Exact amounts stayed at 6/10. Six additional development stress cases regressed from 19.6% to 21.7% character error. Wrong amounts can survive. Always verify the source before confirming.
 
@@ -218,7 +218,7 @@ Inclusion rerun. A mobile-width overflow in the voice selector reproduced at 320
 
 Extension integration. Added local card and popup narration, source/topic filtering, grouped findings, scoped cookie excerpts and public shop description extraction. Two privacy regressions reproduced and fixed. Hidden decline wording stays in visual evidence, and mobile details omit the linked-fetch action. All 205 Node tests passed. Locked policy micro P 1.00 R 0.63 F1 0.77. No frozen fixture edits.
 
-Phase 1 handoff. See [integration guide](guides/PHASE-1-INTEGRATION.md) for decisions, test commands and limitations. All eleven Chrome suites passed across the initial run and focused reruns. Verified final standalone build and cache digest. Local test APK matched HTML and receiver sources, v2/v3 verified. No ADB device. No release, deployment or merge.
+Phase 1 handoff. See [integration guide](guides/README.md#chapter-phase-1-integration) for decisions, test commands and limitations. All eleven Chrome suites passed across the initial run and focused reruns. Verified final standalone build and cache digest. Local test APK matched HTML and receiver sources, v2/v3 verified. No ADB device. No release, deployment or merge.
 
 Phase 2 on feature/phase-2-regional from fb00ae9. Excluded deployment after confirming the missing guard. Preserve the two English engines, adapt the local regional checker, and evaluate without tuning on final.
 
@@ -228,21 +228,21 @@ Independent scorer compared both fixed English engines on 159 previously availab
 
 Phase 2 restored the Hindi experimental label and isolated English checker. 210 tests passed, 0 failed. Frozen policy P 1.00, R 0.63, F1 0.77.
 
-Phase 2 [regional report](research/PHASE-2-REGIONAL.md). All 11 Chrome suites passed. Offline HTML and cache digest verified. Native review and independent human labels pending.
+Phase 2 [regional report](research/README.md#chapter-phase-2-regional). All 11 Chrome suites passed. Offline HTML and cache digest verified. Native review and independent human labels pending.
 
-Phase 2 documentation review. [SDG scope](guides/SDG.md) and [threat model](guides/THREAT-MODEL.md) distinguish source checks from proposed manual checks. No runtime changes.
+Phase 2 documentation review. [SDG scope](guides/README.md#chapter-sdg) and [threat model](guides/README.md#chapter-threat-model) distinguish source checks from proposed manual checks. No runtime changes.
 
 Phase 3 Android browser extension. Exposed one-tap reading on the card and grouped voice controls on both surfaces. Chrome emulation with mocked local speech verified matching guidance in three languages without the fee quote. 210 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77. Physical audio pending.
 
-Phase 3 verification. All 11 Chrome suites passed including offline OCR. See [Android reader checks](guides/ANDROID-EXTENSION.md) for outstanding physical Edge, zoom and TalkBack testing.
+Phase 3 verification. All 11 Chrome suites passed including offline OCR. See [Android reader checks](guides/README.md#chapter-android-extension) for outstanding physical Edge, zoom and TalkBack testing.
 
 Phase 4 Android linked terms. Added explicit same-origin checks for up to two standard links. No new permissions. Chrome touch emulation verified no automatic requests, no cookies or referrer, a blocked redirect and partial results. Fixed an isolated desktop discovery regression. 213 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
 
-Phase 4 verification. All 11 Chrome suites passed, including offline OCR and a desktop rerun after the discovery fix. [Android guide](guides/ANDROID-EXTENSION.md) includes physical Edge checks still pending. Hindi and Kannada copy awaits native review.
+Phase 4 verification. All 11 Chrome suites passed, including offline OCR and a desktop rerun after the discovery fix. [Android guide](guides/README.md#chapter-android-extension) includes physical Edge checks still pending. Hindi and Kannada copy awaits native review.
 
 Phase 5. Chrome CRX3 packing now verifies the pinned publisher, extension ID and RSA signature. Verified the prior local file and a new 78,951-byte build. SHA-256 matched on Windows and USB-connected Android. 215 Node tests passed, 0 failed. Frozen P 1.00 R 0.63 F1 0.77.
 
-Phase 5 [physical Edge results](guides/ANDROID-EXTENSION.md). All 11 Chrome suites passed. Samsung Android 17 Edge Canary 162 verified warning placement, single practice tap, dismissal, new risk, clean state, popup, linked cancellation and 2x page scale. No local English voice exposed. TalkBack, physical regional checks, persistence and performance remain pending. No merge or deployment.
+Phase 5 [physical Edge results](guides/README.md#chapter-android-extension). All 11 Chrome suites passed. Samsung Android 17 Edge Canary 162 verified warning placement, single practice tap, dismissal, new risk, clean state, popup, linked cancellation and 2x page scale. No local English voice exposed. TalkBack, physical regional checks, persistence and performance remain pending. No merge or deployment.
 
 Claude 1.3 integration. Adapted bounded Android photo import and header-based web checks. Kept Phase 5 runtime, permissions, adaptive OCR and speech. Two focused tests failed before implementation and now pass. Local APK compiled, signature checked and embedded assets matched the rebuilt sources. Physical photo import untested.
 
@@ -264,7 +264,7 @@ On the mixed image, English mode initially returned just the English line. Selec
 
 Release 1.3 integrates the mobile redesign, regional OCR retry and screenshot export, warning speech, linked terms and CRX checks. Review corrected the extension version and Stop button contrast. 221 Node tests and 12 Chrome suites passed. Frozen policy precision 1.00, recall 0.63, F1 0.77. Local APK and CRX signatures verified. The combined redesign has not been retested on physical Android. Native review and independent human validation remain pending.
 
-2026-12-22 — [Ten public terms pages](guides/PUBLIC-PAGES.md) completed on desktop Chrome using the Android build. Five required manual scans at the observation point. Selected sample only.
+2026-12-22 — [Ten public terms pages](guides/README.md#chapter-public-pages) completed on desktop Chrome using the Android build. Five required manual scans at the observation point. Selected sample only.
 
 2026-12-22 — Blue palette and directional slides. Fixed 320px overflow and motion replay after preference changes. Web, motion and cache reruns passed. Samsung SM-M356B first blue APK transcribed the Hindi, Kannada and three-script fixtures with both 249 values preserved. Synthetic checks only.
 
@@ -274,7 +274,7 @@ Samsung SM-M356B · Edge Canary 162.0.4477.0 — replaced the older extension vi
 
 ## Review II audit and OCR follow-up • fix/compact-ocr-review
 
-[Rehearsal and pending evidence](guides/REVIEW-II-WALKTHROUGH.md). Archive integrity passed on the released 253/89/29 file ZIPs. Those packages predate this branch. Both new controlled UI tests failed before their fixes. 223 unit tests passed. Frozen policy P 1.00 / R 0.63 / F1 0.77. Separate offline Chrome model checks used two distinct multilingual fixtures and a private illustrated document. Long OCR reviews are collapsed, with priority given to disputed numbers and prices. Show region now places the image beside the line. Crop and read again replaces the draft and requires fresh verification. Hindi and Kannada UI copy awaits native review. Local test APK signature and embedded crop control checked. Physical phone retest pending. No study outcomes.
+[Rehearsal and pending evidence](guides/README.md#chapter-review-ii-walkthrough). Archive integrity passed on the released 253/89/29 file ZIPs. Those packages predate this branch. Both new controlled UI tests failed before their fixes. 223 unit tests passed. Frozen policy P 1.00 / R 0.63 / F1 0.77. Separate offline Chrome model checks used two distinct multilingual fixtures and a private illustrated document. Long OCR reviews are collapsed, with priority given to disputed numbers and prices. Show region now places the image beside the line. Crop and read again replaces the draft and requires fresh verification. Hindi and Kannada UI copy awaits native review. Local test APK signature and embedded crop control checked. Physical phone retest pending. No study outcomes.
 
 ## Self-guided release refresh
 
@@ -282,11 +282,11 @@ The updated Review II walkthrough, local crop control and compact OCR review are
 
 ## Public receipt image development check
 
-[Six images and reproduction steps](research/PUBLIC-RECEIPTS.md). English receipt retry and local lighting correction. Baseline 20/42 distinct decimal values, updated 21/42 including one timeout or 24/42 with that image retried alone. Synthetic controls first failed and now pass. 228 unit tests passed, offline trilingual fixture passed, frozen policy precision 1.00 recall 0.63 F1 0.77. No production deployment or device claim.
+[Six images and reproduction steps](research/README.md#chapter-public-receipts). English receipt retry and local lighting correction. Baseline 20/42 distinct decimal values, updated 21/42 including one timeout or 24/42 with that image retried alone. Synthetic controls first failed and now pass. 228 unit tests passed, offline trilingual fixture passed, frozen policy precision 1.00 recall 0.63 F1 0.77. No production deployment or device claim.
 
 ## Automatic paper detection and optional perspective correction
 
-Branch fix/document-perspective includes fix/public-image-ocr. Offline worker detects up to two sheets. Users choose a corrected read and can restore the original draft. [Photo results and reproduction](research/PUBLIC-RECEIPTS.md). SG-01 improved from one to three distinct values, SG-20 fell from two to one. All 231 tests passed after the cancellation fix. Frozen policy P 1.00 R 0.63 F1 0.77. Offline three-script OCR and cache upgrade passed. Pending physical Android tests and native review. No deployment.
+Branch fix/document-perspective includes fix/public-image-ocr. Offline worker detects up to two sheets. Users choose a corrected read and can restore the original draft. [Photo results and reproduction](research/README.md#chapter-public-receipts). SG-01 improved from one to three distinct values, SG-20 fell from two to one. All 231 tests passed after the cancellation fix. Frozen policy P 1.00 R 0.63 F1 0.77. Offline three-script OCR and cache upgrade passed. Pending physical Android tests and native review. No deployment.
 
 ## Samsung installation and draft comparison
 
@@ -320,3 +320,9 @@ See research/ANDROID-SHOPPING-CHECKS.md for sources, expected warnings, device o
 Repeated SEND could be delivered to the existing activity and leave its old image displayed. Reproduced with Passport then Fashion Nova, then verified the latest draft after the same switch, reverse switch and three shares. Added generation checks and cancellation. Updated research/ANDROID-SHOPPING-CHECKS.md and the local Dark-pattern-checks.html. All five selected English warnings repeated on Samsung, with 09:43, $119.95, four separate digits 2 9 5 5 and 00:59:48 preserved. JustFab price remained absent. Do not interpret the four digits as a specific time.
 
 Installed APK SHA-256 93790166eb1d78b9b8c4e5ea582f5d13bd38967fc9d87cd2e280f455324246bf includes the incomplete-image notice. Subsequent experimental language label was tested in Chrome only. Both visibility regressions failed before correction. 238 tests passed, 0 failed. Frozen policy P 1.00 R 0.63 F1 0.77. Standalone and cached OCR, share, cache and trilingual checks passed. Chrome reported already-exited processes during teardown. No merge or deployment.
+
+## Compact review and practice checkout release
+
+First OCR status shortened and image controls moved to expandable panels. Translations pending native review. Both directions now use 380 ms with reduced motion retained. The two fictional checkouts under web/practice take no payments. Use the opening demo in guides/README.md. Consolidated 33 guide, research and study chapters in three indexed books. Retained separate operational files and the local screenshot collections.
+
+242 automated tests passed. Frozen policy P 1.00 R 0.63 F1 0.77 on 30 examples. Chrome passed desktop and emulated Android extension tests including both practice pages. All 14 browser scripts completed successfully, including real OCR, cached, offline, inclusion, motion and mobile tests. Compact APK built locally and its embedded app compared byte for byte. Physical Android validation of this compact build and human outcome research remain pending. Independent premerge review found no blocking issues.

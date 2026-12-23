@@ -13,7 +13,7 @@ Start with the [17-page fieldbook](TrustLens-Fieldbook.pdf). Obtain guide approv
 
 Download the workbook and open **START.HERE**. Save a working copy outside Git and cloud sync before entering anything. Keep these repository originals blank.
 
-- [Human study](Human-Study.xlsx) summarises anonymous returns, paired scores, false alarms and device checks. See the [study protocol](../research/study/PROTOCOL.md).
-- [Detector validation](Detector-Validation.xlsx) uses aggregate counts from the [independent evaluation](../research/PHASE-3.md). The Regression tab contains previously inspected examples only.
+- [Human study](Human-Study.xlsx) summarises anonymous returns, paired scores, false alarms and device checks. See the [study protocol](../research/study/README.md#chapter-protocol).
+- [Detector validation](Detector-Validation.xlsx) uses aggregate counts from the [independent evaluation](../research/README.md#chapter-phase-3). The Regression tab contains previously inspected examples only.
 
 Never commit responses, contact details, completed forms, private reviewer packets or filled workbooks.

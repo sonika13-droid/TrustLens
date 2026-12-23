@@ -3,7 +3,7 @@ test('Review II and reproduction guide point to current paper evidence',()=>{
   const dir='documents/research/';
   for (const file of ['REVIEW-II.md','PROTOCOL.md']) {
     assert.ok(read(dir+file).includes('phase-3-regression.json'), file);
-    assert.ok(read(dir+file).includes('PHASE-3.md'), file);
+    assert.ok(read(dir+file).includes('](#chapter-phase-3)'), file);
   }
   const snapshot=require('../documents/research/phase-3-regression.json');
   assert.deepEqual(require('../tools/independent').run('regression'),snapshot);
@@ -13,7 +13,7 @@ test('Review II and reproduction guide point to current paper evidence',()=>{
 });
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const read = path => fs.readFileSync(path, 'utf8');
+const read = require('./chapter');
 
 test('README links to local evidence and actual app captures', () => {
   const md = read('README.md');
@@ -21,7 +21,11 @@ test('README links to local evidence and actual app captures', () => {
   const shots = [...md.matchAll(/!\[.+?\]\((documents\/research\/screens\/.+?\.png)\)/g)];
   assert.ok(shots.length >= 2);
   for (const [, path] of shots) assert.equal(fs.readFileSync(path).toString('hex',0,8), '89504e470d0a1a0a');
-  for (const [, path] of md.matchAll(/\]\((documents\/[^)]+)\)/g)) assert.ok(fs.existsSync(path), path);
+  for (const [, path] of md.matchAll(/\]\((documents\/[^)]+)\)/g)) {
+    const [target,id]=path.split('#');
+    assert.ok(fs.existsSync(target),path);
+    if(id?.startsWith('chapter-'))assert.ok(read(target).includes('id="'+id+'"'),path);
+  }
 });
 
 test('paper reports the frozen counts with separate evidence boundaries', () => {

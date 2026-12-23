@@ -108,7 +108,12 @@ test('project documents have a working index and local links',()=>{
     const file=path.join(dir,name);
     for(const [,link] of fs.readFileSync(file,'utf8').matchAll(/\]\(([^)]+)\)/g)){
       if(!/^(https?:|#)/.test(link))
-        assert.ok(fs.existsSync(path.resolve(path.dirname(file),link)),name+' -> '+link);
+        assert.ok(fs.existsSync(path.resolve(path.dirname(file),link.split('#')[0])),name+' -> '+link);
+      const [base,id]=link.split('#');
+      if(id?.startsWith('chapter-')){
+        const book=base?path.resolve(path.dirname(file),base):file;
+        assert.ok(fs.readFileSync(book,'utf8').includes('id="'+id+'"'),name+' -> '+link);
+      }
     }
   }
 });

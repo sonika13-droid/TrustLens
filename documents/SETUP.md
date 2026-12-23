@@ -1,14 +1,14 @@
 # 🛡️ TrustLens — Dark-pattern & fine-print auditor
 
-[TrustLens 1.3 downloads, checksums and test limits](guides/RELEASES.md) · [Ten public pages tested](guides/PUBLIC-PAGES.md) · [Android browser setup](guides/ANDROID-EXTENSION.md)
+[TrustLens 1.3 downloads, checksums and test limits](guides/README.md#chapter-releases) · [Ten public pages tested](guides/README.md#chapter-public-pages) · [Android browser setup](guides/README.md#chapter-android-extension)
 
 First-time borrowers and shoppers can practise six financial choices without an account or extension, then print a four-question card. The extension and policy checker show which terms need a closer read. SDG 12.8 motivates consumer education. Inclusion remains a question to test.
 
 ## Review II · self-guided route
 
-[Accessible edition instructions](guides/ACCESSIBLE-EDITION.md) and [ML methods and results](research/ML-NOTES.md). The generated files are already included. To rerun the offline OCR test set CHROME to your browser executable and run node tests/ocr-e2e.js.
+[Accessible edition instructions](guides/README.md#chapter-accessible-edition) and [ML methods and results](research/README.md#chapter-ml-notes). The generated files are already included. To rerun the offline OCR test set CHROME to your browser executable and run node tests/ocr-e2e.js.
 
-[Money and Spot tricks](guides/SIMULATORS.md) work offline and at /#money and /#traps on the local server.
+[Money and Spot tricks](guides/README.md#chapter-simulators) work offline and at /#money and /#traps on the local server.
 
 Open [TrustLens offline](research/TrustLens-offline.html) directly in a browser for the no-install version. Rebuild with **node tools/offline.js** after changing the app or generated results. External help links require connectivity.
 
@@ -17,7 +17,7 @@ Start the server with **node server/server.js** from the trustlens project root.
     $env:CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe'
     node tools/demo.js
 
-Stop the standalone server first if port 8787 is occupied. For the paper and the evaluation procedure see [Review II](research/REVIEW-II.md), [protocol](research/PROTOCOL.md), [paper](research/TrustLens.tex) and [decision cards](research/Decision-cards.pdf).
+Stop the standalone server first if port 8787 is occupied. For the paper and the evaluation procedure see [Review II](research/README.md#chapter-review-ii), [protocol](research/README.md#chapter-protocol), [paper](research/TrustLens.tex) and [decision cards](research/Decision-cards.pdf).
 
 ## What's in the box
 
@@ -83,7 +83,7 @@ ignores cookie banners, and each qualifying action is checked separately. It can
 | dev + held-out + test | 129 | 1.00 | 1.00 | **Tuned on** — regression guard only, not a quality claim |
 | final | 30 | 1.00 | 0.63 | Regression only after tuning |
 
-See [counts and sampling plan](guides/POLICY-REGRESSION.md). No independent performance estimate is available.
+See [counts and sampling plan](guides/README.md#chapter-policy-regression). No independent performance estimate is available.
 
 ## Privacy model
 
@@ -135,7 +135,7 @@ Registry summaries describe voluntarily submitted flagged pages. They cannot mea
 
 We aim to acknowledge correction requests within 3 working days and resolve them within 14 calendar days. If we need longer, we will tell the requester why.
 
-[Manual checks](guides/MANUAL-CHECKS.md)
+[Manual checks](guides/README.md#chapter-manual-checks)
 
 ## Automatic checks in Chrome
 
@@ -147,7 +147,7 @@ Choose Settings and the site mode to override Automatic. Never stops automatic s
 
 ## Quick check on a phone
 
-The installed web app opens the checker. On the website choose Check text or image. Paste English text or choose **Screenshot language** before selecting a cropped PNG, JPEG or WebP. Remove private details first. Compare the editable text against the image, including amounts and dates. For Hindi or Kannada text, correct errors, confirm any screenshot text and choose the experimental button. It covers selected recurring payment, processing fee and cancellation phrases. See the [scope and audit](research/PHASE-4.md). For English, correct any OCR errors, tick the comparison box, select Analyse text and check the action. View details contains all supporting excerpts. The suggested next step cannot establish that a product is safe.
+The installed web app opens the checker. On the website choose Check text or image. Paste English text or choose **Screenshot language** before selecting a cropped PNG, JPEG or WebP. Remove private details first. Compare the editable text against the image, including amounts and dates. For Hindi or Kannada text, correct errors, confirm any screenshot text and choose the experimental button. It covers selected recurring payment, processing fee and cancellation phrases. See the [scope and audit](research/README.md#chapter-phase-4). For English, correct any OCR errors, tick the comparison box, select Analyse text and check the action. View details contains all supporting excerpts. The suggested next step cannot establish that a product is safe.
 
 If Windows PowerShell blocks npm.ps1, use `npm.cmd test` and `npm.cmd run eval`. There is no need to change execution policy.
 

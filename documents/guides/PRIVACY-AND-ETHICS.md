@@ -1,6 +1,0 @@
-# Self-guided practice, privacy and corrections
-Practice answers are discarded when the activity closes. Print summaries omit the input and quoted excerpts. Use fictional pages and an isolated browser profile. Local analysis can request linked policy pages without cookies. The pilot disables report uploads and dispute intake. Never collect browsing histories, real account details, phone numbers or financial documents.
-
-Outside the pilot, the reporting API accepts a hostname, pattern counts, categories, interface score, optional completed policy score and version. A hostname may identify sensitive activity. Rate limiting cannot establish unique people. Three submissions may be from one person. Publication requires a maintainer to review the current batch and record a public reason and date. Do not include personal details. New submissions suspend publication pending another review.
-
-Configure CORRECTION_CONTACT and CORRECTION_RESPONSE_TIME before enabling publication. The project inbox is pending. We aim to acknowledge correction requests within 3 working days and resolve them within 14 calendar days. If we need longer, we will tell the requester why. Maintainers can resolve disputes and remove records via authenticated admin routes. Findings are fallible automated signals.

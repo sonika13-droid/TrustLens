@@ -8,7 +8,7 @@ test('the analysis worksheet gates every derived measure on validated pairs',()=
 });
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const read = file => fs.readFileSync('documents/research/study/' + file, 'utf8');
+const read = file=>require('./chapter')('documents/research/study/'+file);
 
 test('study handout follows the actual local controls and keeps withdrawal visible', () => {
   const sheet = read('PARTICIPANT.md');

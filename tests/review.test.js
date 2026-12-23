@@ -1,6 +1,6 @@
 const test=require('node:test'), assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
-const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8');
+const read = require('./chapter');
 test('cache digest covers app, access and translations and activates new worker',()=>{
  const {digest}=require('../tools/cache-version');
  const sw=read('web/sw.js');
@@ -53,5 +53,5 @@ test('SDG map includes five targets, measures and voluntary privacy boundaries',
  const s=read('documents/guides/SDG.md');
  for(const target of ['12.8','4.4','10.2','1.4','16.10']) assert.ok(s.includes('| '+target+' '));
  assert.match(s,/anonymous/i);assert.match(s,/false alarms/i);
- for(const f of ['documents/README.md','documents/research/REVIEW-II.md'])assert.ok(read(f).includes('guides/SDG.md'));
+ for(const f of ['documents/README.md','documents/research/REVIEW-II.md'])assert.ok(read(f).includes('guides/README.md#chapter-sdg'));
 })

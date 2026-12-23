@@ -1,10 +1,12 @@
 # TrustLens
 
+Practice checkouts · [Extra in the basket](https://trustlens-taupe.vercel.app/practice/basket.html) · [Trial renewal](https://trustlens-taupe.vercel.app/practice/trial.html)
+
 **Can a first-time shopper recognise an unwanted charge on their own after practising?** TrustLens is a self-guided consumer literacy project for first-time online shoppers, borrowers and people using a shared phone. A preselected extra can raise the total before someone notices. A small monthly fee can continue after a trial. The goal is to teach people to check the total, renewal date and exit terms, including when the tool misses a warning.
 
 [Project documents](documents/README.md) · [Setup](documents/SETUP.md) · [Research draft](documents/research/TrustLens.pdf) · [Offline app](documents/research/TrustLens-offline.html)
 
-[Open TrustLens](https://trustlens-taupe.vercel.app/#check) · [TrustLens 1.3 · APK and three ZIPs](https://github.com/sonika13-droid/TrustLens/releases/tag/v1.3.0) · [Experimental Edge CRX](https://github.com/sonika13-droid/TrustLens/releases/tag/android-extension-v1.3.0-alpha.1) · [Release evidence](documents/guides/RELEASES.md)
+[Open TrustLens](https://trustlens-taupe.vercel.app/#check) · [TrustLens 1.3 · APK and three ZIPs](https://github.com/sonika13-droid/TrustLens/releases/tag/v1.3.0) · [Experimental Edge CRX](https://github.com/sonika13-droid/TrustLens/releases/tag/android-extension-v1.3.0-alpha.1) · [Release evidence](documents/guides/README.md#chapter-releases)
 
 For speech on the website, select English, हिन्दी or ಕನ್ನಡ. Open **Aa · Accessibility** to check which local voices the browser offers. Choose **Read aloud** beside the result. If a language is missing, install its offline voice on the device and reopen the browser. The Android test app can also use the phone’s native speech engine. TrustLens does not send text to a cloud speech service.
 
@@ -71,12 +73,12 @@ node tools/independent.js regression
 | Any warning per passage | 12 of 18 positives, 0 of 12 benign flagged | Six risky passages missed |
 | [Checkout fixtures](documents/research/checkout.json) | 8 of 8 preselected extras, 0 of 16 controls flagged | Simulated controls with assumed visibility |
 
-A passage can carry multiple labels. The [comparison](documents/research/PHASE-3.md) reuses familiar examples. No external holdout or participant outcomes are established. OCR can lose amounts. Silence cannot rule out a fee. Always check fees, renewal and cancellation yourself.
+A passage can carry multiple labels. The [comparison](documents/research/README.md#chapter-phase-3) reuses familiar examples. No external holdout or participant outcomes are established. OCR can lose amounts. Silence cannot rule out a fee. Always check fees, renewal and cancellation yourself.
 
 ## Privacy, ethics and intended contribution
 
 Use fictional examples. Keep account details, financial documents, private screenshots and phone numbers out of the app. Analysis runs locally. Community reporting is disabled. Clear the exercise on shared devices and remove any optional JSON download separately. Never use a warning to accuse a provider.
 
-[SDG 12.8](documents/guides/SDG.md) is the primary aim through informed consumption. Digital skills (4.4) and inclusion (10.2) need testing. Informed borrowing (1.4) and access to understandable terms (16.10) are aspirations. No change in financial outcomes is established.
+[SDG 12.8](documents/guides/README.md#chapter-sdg) is the primary aim through informed consumption. Digital skills (4.4) and inclusion (10.2) need testing. Informed borrowing (1.4) and access to understandable terms (16.10) are aspirations. No change in financial outcomes is established.
 
-See the [learning protocol](documents/research/PHASE-2.md), [evidence walkthrough](documents/research/PHASE-5.md) and [paper source](documents/research/TrustLens.tex). The proposed voluntary study needs guide approval. Native-language, physical phone and assistive technology checks remain open.
+See the [learning protocol](documents/research/README.md#chapter-phase-2), [evidence walkthrough](documents/research/README.md#chapter-phase-5) and [paper source](documents/research/TrustLens.tex). The proposed voluntary study needs guide approval. Native-language, physical phone and assistive technology checks remain open.

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const read = p => require('node:fs').readFileSync(require('node:path').join(__dirname,'..',p),'utf8');
+const read = require('./chapter');
 const content = read('src/content.js'), popup = read('popup/popup.js'), web = read('web/app.js');
 test('unchecked, failed and partial checkbox reports omit score', () => {
   const payload = Function('chrome',popup.slice(popup.indexOf('const HOST_OK'),popup.indexOf('function updateShare'))+';return buildPayload')({runtime:{getManifest:()=>({version:'1'})}});
