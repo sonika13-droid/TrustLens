@@ -302,3 +302,9 @@ Final phone retest of SG-20 confirmed both warnings in view (y 1115 to 1315). Ri
 ## Receipt amounts on Android (6791987 and ba93122)
 
 A controlled test caught one lost repeated price on retry. The reader now warns on changed or missing decimal tokens. Hindi and Kannada wording pending native review. A separate controlled test covers agreeing prices on weak lines and conflicting readings. Samsung installed APK SHA-256 1983fdaac48495016a4dd778d81a1bc99d5085fba9977d4f60d073af95d84d71 verified. See research/PUBLIC-RECEIPTS.md for measured outcomes. 232 tests passed, zero failed. Frozen policy P 1.00 R 0.63 F1 0.77. Chrome extension E2E, share, trilingual and cache checks passed.
+
+## Short warnings and Analyse text
+
+Reproduced rejection of Charged monthly. Two-word English input over the existing length floor can show a rule hit, never a clean verdict solely through this exception. Added an inline validation message, short first warning and expandable details. New translations pending native review. Samsung test APK replaced and verified by sharing Charged monthly and tapping Analyse text. The recurring warning, Read aloud and View details appeared. Desktop Chrome at 320 CSS pixels verified collapsed and expanded states and five local receipt images. Public image copies stay local in documents/Receipt-checks.html. See research/PUBLIC-RECEIPTS.md for sources and reference counts. Receipt checks measure transcription only.
+
+233 tests passed. Web, share and cache browser checks passed. Policy P 1.00 R 0.63 F1 0.77.

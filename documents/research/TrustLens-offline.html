@@ -425,6 +425,11 @@ body.senior .choice.card:hover,body.senior .sim-links a:hover,body.senior .btn:h
 }
 
 .route-frame{overflow-x:clip}
+
+.result-gist{display:block;font-size:1.15em;line-height:1.4}
+#check-error:not(:empty){padding:.6rem;border-inline-start:4px solid currentColor;font-weight:700}
+@media screen{.results>.result-toggle[aria-expanded=false]~*{display:none!important}}
+@media print{.result-toggle{display:none!important}}
 </style>
 </head>
 <body>
@@ -3467,6 +3472,7 @@ if(typeof module!=='undefined')module.exports=Regional;
   }
   async function check(previous) {
     const ta = h('textarea', { id:'policy-text', spellcheck:'false', autocomplete:'off', maxlength:50000, placeholder: tr('Paste Terms of Service, a loan agreement or a privacy policy here…', 'यहाँ सेवा की शर्तें, ऋण अनुबंध या गोपनीयता नीति पेस्ट करें…', 'ಸೇವಾ ನಿಯಮಗಳು, ಸಾಲ ಒಪ್ಪಂದ ಅಥವಾ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ…') });
+    const errorHint=h('div',{id:'check-error',role:'alert'});
     const out = h('div', { class:'results',id:'check-result',tabindex:'-1','aria-live':'polite' });
     const status=h('p',{id:'ocr-status',role:'status'});
     const photo=h('input',{type:'file',id:'photo','aria-describedby':'photo-help',accept:'image/png,image/jpeg,image/webp'});
@@ -3505,14 +3511,17 @@ if(typeof module!=='undefined')module.exports=Regional;
     picker.onchange=()=>{if(!pending&&retryFile)return readImage(retryFile,record?.undo);};
     const unsupported=()=>tr('Could not check this screenshot. Only English text is supported.','इस स्क्रीनशॉट की जाँच नहीं हो सकी। केवल अंग्रेज़ी टेक्स्ट समर्थित है।','ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯಕ್ಕೆ ಮಾತ್ರ ಬೆಂಬಲವಿದೆ.');
     function resetError(){
+      errorHint.textContent='';
       ta.removeAttribute('aria-invalid');
       ta.removeAttribute('aria-describedby');
     }
     function invalid(){
+      errorHint.textContent=out.textContent;
       ta.setAttribute('aria-invalid','true');
-      ta.setAttribute('aria-describedby','check-result');
+      ta.setAttribute('aria-describedby','check-error');
       ta.focus();
     }
+    verify.addEventListener('change',()=>{errorHint.textContent='';});
     function offerRegional(){
       regional.hidden=!window.TrustLensRegional?.isRegional(ta.value);
     }
@@ -3835,25 +3844,38 @@ if(typeof module!=='undefined')module.exports=Regional;
       if(!pending&&!ta.value){forget();screenshot=false;review.hidden=true;ta.removeAttribute('lang');status.textContent='';}
       else if(!pending&&!screenshot)status.textContent='';
     };
-    function showResult(){
+    function showResult(top){
       if(screenshot)status.textContent=partialRead?uncertain():'';
       const controls=h('div',{class:'row no-speech'},
         h('button',{class:'btn result-listen',onclick:()=>document.getElementById('listen').click()},I18n.t(lang,'listen')),
         h('button',{class:'btn ghost result-stop',hidden:true,onclick:()=>document.getElementById('stop').click()},I18n.t(lang,'stop')),
         h('span',{class:'result-status'}));
-      out.prepend(controls);
+      const label=out.querySelector('.finding h3')?.textContent;
+      const gist=top?.category==='auto_debit'
+        ?tr('Recurring charge — check when payments stop.','बार-बार कटौती — जाँचें कि भुगतान कब रुकेगा।','ಮರುಕಳಿಸುವ ಪಾವತಿ — ಯಾವಾಗ ನಿಲ್ಲುತ್ತದೆ ಎಂದು ಪರಿಶೀಲಿಸಿ.')
+        :label?label+tr(' — review before agreeing.',' — सहमति से पहले जाँचें।',' — ಒಪ್ಪುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.')
+        :null;
+      if(gist){
+        const toggle=h('button',{class:'btn ghost result-toggle','aria-expanded':'false'},I18n.t(lang,'viewDetails'));
+        toggle.onclick=()=>{
+          const open=toggle.getAttribute('aria-expanded')!=='true';
+          toggle.setAttribute('aria-expanded',String(open));
+          toggle.textContent=open?tr('Hide details','विवरण छिपाएँ','ವಿವರ ಮರೆಮಾಡಿ'):I18n.t(lang,'viewDetails');
+        };
+        out.prepend(h('strong',{class:'result-gist'},gist),controls,toggle);
+      }else out.prepend(controls);
       out.focus({preventScroll:true});out.scrollIntoView?.({block:'start'});
     }
     const run=(experimental=false,section)=>{
       Reader()?.stop();
       if(pending)return;
       resetError();
-      if(!experimental&&screenshot&&sourceLanguage!=='eng'&&!verify.checked){out.textContent=reviewOnly();verify.focus();return;}
+      if(!experimental&&screenshot&&sourceLanguage!=='eng'&&!verify.checked){out.textContent=reviewOnly();errorHint.textContent=out.textContent;verify.focus();return;}
       if(screenshot&&!verify.checked){
         out.textContent=tr('Check the text against the image and tick the box before analysis.',
           'जाँच से पहले टेक्स्ट का चित्र से मिलान करके बॉक्स चुनें।',
           'ವಿಶ್ಲೇಷಣೆಗೆ ಮೊದಲು ಪಠ್ಯವನ್ನು ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ ಗುರುತು ಹಾಕಿ.');
-        verify.focus();return;
+        errorHint.textContent=out.textContent;verify.focus();return;
       }
       const text=ta.value.trim();
       if(text.length<12){out.textContent=tr('Enter a complete sentence before checking.','जाँचने से पहले एक पूरा वाक्य दर्ज करें।','ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ನಮೂದಿಸಿ.');return invalid();}
@@ -3871,14 +3893,16 @@ if(typeof module!=='undefined')module.exports=Regional;
         }
         showResult();return;
       }
-      if(!I18n.readableEnglish(text)){
+      // Short labels may trigger an existing rule, but never issue a clean verdict for fragments.
+      const short=/^[a-z]+ [a-z]+[.!]?$/i.test(text);
+      if(!I18n.readableEnglish(text)&&!(short&&Policy.analyze(text).findings.length)){
         out.textContent=tr('Could not verify readable English. Full analysis is English only.','पठनीय अंग्रेज़ी की पुष्टि नहीं हुई। पूरी जाँच केवल अंग्रेज़ी में है।','ಓದಬಹುದಾದ ಇಂಗ್ಲಿಷ್ ಖಚಿತವಾಗಿಲ್ಲ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
         return invalid();
       }
       const result=Policy.analyze(text);
       renderResult(result,out,text,screenshot && partialRead,section);
-      showResult();
-      if(screenshot)out.prepend(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
+      if(screenshot)out.append(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
+      showResult(result.findings[0]);
     };
     const analyse=h('button',{class:'btn',onclick:()=>run()},I18n.t(lang,'analyse'));
     const regional=h('button',{id:'regional',class:'btn',hidden:true,onclick:()=>run(true)},
@@ -3895,7 +3919,7 @@ if(typeof module!=='undefined')module.exports=Regional;
       h('p',{class:'lead'},tr('Use a fictional or public example. Remove private details first. Full analysis is English only. Paste Hindi or Kannada to try three experimental checks. Native review pending.',
         'काल्पनिक या सार्वजनिक उदाहरण का उपयोग करें। पहले निजी विवरण हटाएँ। पूरी जाँच केवल अंग्रेज़ी में है। हिन्दी या कन्नड़ पेस्ट करके तीन प्रयोगात्मक जाँच आज़माएँ। मातृभाषी समीक्षा बाकी है।',
         'ಕಾಲ್ಪನಿಕ ಅಥವಾ ಸಾರ್ವಜನಿಕ ಉದಾಹರಣೆಯನ್ನು ಬಳಸಿ. ಮೊದಲು ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ. ಮೂರು ಪ್ರಾಯೋಗಿಕ ಪರಿಶೀಲನೆಗಳಿಗೆ ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡ ಪಠ್ಯ ಅಂಟಿಸಿ. ಮಾತೃಭಾಷಿಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ.')),
-      captureCard,h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review,
+      captureCard,h('label',{for:'policy-text',class:'input-label'},tr('Paste or review text','टेक्स्ट पेस्ट करें या जाँचें','ಪಠ್ಯ ಅಂಟಿಸಿ ಅಥವಾ ಪರಿಶೀಲಿಸಿ')), ta, review, errorHint,
       h('div', { class: 'row' }, analyse, h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = sample; run(); } }, tr('Try a sample (typical predatory loan app)', 'उदाहरण आज़माएँ (सामान्य शोषक लोन ऐप)', 'ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ (ಸಾಮಾನ್ಯ ಸಾಲದ ಆ್ಯಪ್)')),
         h('button', { class: 'btn ghost', onclick: () => { clear(); ta.value = cookieSample; run(false, 'cookies'); } }, tr('Try a cookie notice sample', 'कुकी सूचना का उदाहरण आज़माएँ', 'ಕುಕೀ ಸೂಚನೆಯ ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ')),
         regional,h('button', { class: 'btn ghost', onclick: clear }, I18n.t(lang, 'clear'))), out);

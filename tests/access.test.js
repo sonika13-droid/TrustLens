@@ -433,3 +433,18 @@ test('switching OCR language retries untouched partial text and protects user co
  assert.equal($('textarea').value,'Corrected text');
  assert.equal(calls.length,2);
 });
+
+test('Analyse text accepts a recognised short charge and shows a compact result',async t=>{
+ const {w,$}=await page(t,'check');
+ const ta=$('textarea'),run=$('.summary-only button.btn');
+ ta.value='Charged monthly';run.click();
+ assert.ok($('.finding'));
+ assert.match($('.result-gist').textContent,/monthly|recurring/i);
+ assert.ok($('.result-gist').textContent.split(' ').length<=12);
+ const toggle=$('.result-toggle');
+ assert.equal(toggle.getAttribute('aria-expanded'),'false');
+ toggle.click();assert.equal(toggle.getAttribute('aria-expanded'),'true');
+ ta.value='';ta.dispatchEvent(new w.Event('input'));run.click();
+ assert.equal($('.result-gist'),null);
+ assert.ok($('#check-error').textContent);
+});
