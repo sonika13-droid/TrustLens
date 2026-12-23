@@ -470,13 +470,88 @@
       controller?.abort();controller=null;
       original=record=null;log.replaceChildren();
     }
+    // Keep the source in memory for reselecting an area. Decode only when requested.
+    const cropSources=new WeakMap();
+    function cropControl(file){
+      const source=cropSources.get(file)||file;
+      const panel=h('details',{id:'ocr-crop'},h('summary',{},tr('Crop and read again','काटकर फिर पढ़ें','ಕತ್ತರಿಸಿ ಮತ್ತೆ ಓದಿ')));
+      const view=h('canvas',{}),thumb=h('canvas',{}),msg=h('p',{role:'status'});
+      const fields={},labels=[
+        ['top',tr('Top','ऊपर','ಮೇಲೆ')],['bottom',tr('Bottom','नीचे','ಕೆಳಗೆ')],
+        ['left',tr('Left','बाएँ','ಎಡ')],['right',tr('Right','दाएँ','ಬಲ')]];
+      const action=h('button',{id:'read-area',type:'button',disabled:true},tr('Replace draft with selected area','चुने हिस्से से पाठ बदलें','ಆಯ್ದ ಭಾಗದಿಂದ ಪಠ್ಯ ಬದಲಿಸಿ'));
+      panel.append(view);
+      for(const [key,name] of labels){
+        const slider=h('input',{type:'range',id:'crop-'+key,min:0,max:100,value:['bottom','right'].includes(key)?100:0,oninput:draw});
+        fields[key]=slider;
+        panel.append(h('label',{},name,' ',h('output',{}),slider));
+      }
+      panel.append(msg,action);
+      function bounds(w,h){
+        const [y,b,x,r]=labels.map(([k],i)=>Math.round(+fields[k].value*(i<2?h:w)/100));
+        return [x,y,r-x,b-y];
+      }
+      function draw(){
+        const {width:w,height:h}=view,g=view.getContext('2d');
+        const [x,y,a,b]=bounds(w,h);
+        action.disabled=!ready||a<2||b<2;
+        for(const f of Object.values(fields))f.previousElementSibling.textContent=f.value+'%';
+        if(!ready)return;
+        g.drawImage(thumb,0,0);g.fillStyle='rgba(0,0,0,.65)';g.fillRect(0,0,w,h);
+        if(action.disabled)return;
+        g.drawImage(thumb,x,y,a,b,x,y,a,b);
+        g.strokeStyle='#ffae00';g.lineWidth=3;g.strokeRect(x,y,a,b);
+      }
+      let ready=false;
+      function failed(){msg.textContent=tr('Could not crop. Try a smaller image.','छोटा चित्र आज़माएँ।','ಚಿಕ್ಕ ಚಿತ್ರವನ್ನು ಪ್ರಯತ್ನಿಸಿ.');}
+      panel.ontoggle=async()=>{
+        if(!panel.open||ready)return;
+        try{
+          const image=await createImageBitmap(source);
+          try{
+            if(!panel.isConnected)return;
+            const scale=Math.min(1,720/image.width,900/image.height);
+            view.width=thumb.width=Math.max(1,Math.round(image.width*scale));
+            view.height=thumb.height=Math.max(1,Math.round(image.height*scale));
+            thumb.getContext('2d').drawImage(image,0,0,view.width,view.height);
+            ready=true;draw();
+          }finally{image.close();}
+        }catch{failed();}
+      };
+      action.onclick=async()=>{
+        const draft=ta.value;
+        action.disabled=true;
+        try{
+          const image=await createImageBitmap(source),canvas=h('canvas',{});
+          try{
+            if(!panel.isConnected)return;
+            const [x,y,w,hgt]=bounds(image.width,image.height);
+            if(w<2||hgt<2||w*hgt>4000000)throw Error();
+            canvas.width=w;canvas.height=hgt;
+            canvas.getContext('2d').drawImage(image,x,y,w,hgt,0,0,w,hgt);
+          }finally{image.close();}
+          const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
+          canvas.width=canvas.height=1;
+          if(!blob||blob.size>8*1024*1024)throw Error();
+          if(!panel.isConnected||ta.value!==draft)return;
+          const cropped=new File([blob],'area.png',{type:'image/png'});
+          cropSources.set(cropped,source);
+          await readImage(cropped);
+          if(ta.isConnected)ta.focus();
+        }catch{failed();}finally{if(panel.isConnected)draw();}
+      };
+      return panel;
+    }
     function inspect(file,report){
       original=file;record=report;log.replaceChildren();
       const preview=h('canvas',{hidden:true});
-      async function highlight(box){
+      let selection=0;
+      async function highlight(box,row){
+        const id=++selection;
         const bitmap=await createImageBitmap(file);
         try{
-          if(record!==report||!preview.isConnected)return;
+          if(id!==selection||record!==report||!row.isConnected)return;
+          row.append(preview);
           const y=Math.max(0,box.y-box.h-12),height=Math.min(bitmap.height-y,box.h*3+24);
           const scale=Math.min(1,900/bitmap.width,500/height);
           preview.width=Math.ceil(bitmap.width*scale);preview.height=Math.ceil(height*scale);
@@ -499,16 +574,32 @@
         log.append(h('strong',{},tr('Compare with the original before typing corrections. Never infer a missing price.',
           'सुधारने से पहले मूल चित्र से मिलाएँ। छूटी रकम का अनुमान न लगाएँ।',
           'ತಿದ್ದುವ ಮೊದಲು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ. ಕಾಣದ ಮೊತ್ತವನ್ನು ಊಹಿಸಬೇಡಿ.')));
-        for(const box of checks){
+        const compact=checks.length>3;
+        const priority=b=>b.conflict?2:b.amount||/\p{Sc}|\bINR\b|\p{Nd}+[.,]\p{Nd}+/u.test(b.text)?1:0;
+        if(compact){
+          checks.sort((a,b)=>priority(b)-priority(a));
+          if(checks.filter(b=>b.withheld).length>=3)log.firstElementChild.textContent=tr(
+            'Several lines were unreadable. Crop to the text you need and retry, or correct the draft below. Never guess an amount.',
+            'कई पंक्तियाँ पढ़ी नहीं जा सकीं। ज़रूरी हिस्सा काटकर फिर कोशिश करें या नीचे पाठ सुधारें। रकम का अनुमान न लगाएँ।',
+            'ಹಲವು ಸಾಲುಗಳನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ. ಬೇಕಾದ ಭಾಗವನ್ನು ಕತ್ತರಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗಿನ ಪಠ್ಯವನ್ನು ಸರಿಪಡಿಸಿ. ಮೊತ್ತವನ್ನು ಊಹಿಸಬೇಡಿ.');
+        }
+        const shown=compact?Number(priority(checks[0])>0):checks.length;
+        const rest=checks.slice(shown);
+        const more=h('details',{class:'ocr-lines'},h('summary',{},
+          tr('Review remaining lines','बाकी पंक्तियाँ जाँचें','ಉಳಿದ ಸಾಲುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ')+' ('+rest.length+') · '+
+          tr('Conflicting numbers','अलग-अलग अंक','ಸಂಖ್ಯೆಗಳು ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ')+' '+rest.filter(b=>b.conflict).length));
+        for(const [i,box] of checks.entries()){
           const label=box.amount?tr('Verify amount','रकम जाँचें','ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ'):box.conflict?tr('Conflicting numbers','अलग-अलग अंक','ಸಂಖ್ಯೆಗಳು ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ'):
             box.withheld?tr('Withheld','हटाया गया','ಕೈಬಿಡಲಾಗಿದೆ'):tr('Check wording','शब्द जाँचें','ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ');
           const words=[box.text,...box.alternatives||[]].join(' ↔ ');
-          log.append(h('p',{},h('strong',{},label+' · '),words,' ',
-            h('button',{type:'button',onclick:()=>highlight(box).catch(()=>{preview.hidden=true;})},
-            tr('Show region','चित्र में देखें','ಚಿತ್ರದಲ್ಲಿ ನೋಡಿ'))));
+          const row=h('p',{},h('strong',{},label+' · '),words,' ',
+            h('button',{type:'button',onclick:()=>highlight(box,row).catch(()=>{preview.hidden=true;})},
+            tr('Show region','चित्र में देखें','ಚಿತ್ರದಲ್ಲಿ ನೋಡಿ')));
+          (i<shown?log:more).append(row);
         }
+        if(compact)log.append(more);
       }
-      log.append(preview);
+      log.append(preview,cropControl(file));
       const raw=h('details',{},h('summary',{},tr('Original OCR readings and word confidence','मूल OCR और शब्दों का विश्वास स्तर','ಮೂಲ OCR ಮತ್ತು ಪದದ ವಿಶ್ವಾಸ ಮಟ್ಟ')));
       for(const pass of report.passes)raw.append(h('pre',{},pass.mode+'\n'+pass.raw+'\n'+
         pass.words.map(w=>w.text+' ['+Math.round(w.confidence)+']').join(' ')));

@@ -86,3 +86,51 @@ test('mixed review shows uncertainty, raw readings and cancel, then forgets the 
  $('.summary-only .row button:last-child').click();
  assert.equal($('#ocr-review-log').textContent,'');
 });
+test('long noisy reviews stay compact, prioritise conflicts and keep the crop beside its row',async t=>{
+ const w=new JSDOM(require('../tools/offline').build(),{url:'file:///check.html#check',runScripts:'dangerously'}).window;
+ t.after(()=>w.close());w.scrollTo=()=>{};await new Promise(r=>setImmediate(r));
+ const $=s=>w.document.querySelector(s),photo=$('#photo'),log=$('#ocr-review-log');
+ Object.defineProperty(photo,'files',{value:[new w.File(['x'],'demo.png',{type:'image/png'})]});
+ const noise=Array.from({length:23},(_,i)=>({text:'### xx '+i,withheld:true,x:5,y:i,w:60,h:10}));
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
+  warn();opts.review({passes:[],uncertain:[...noise,{...noise[0],text:'29.00',conflict:true,alternatives:['2.90']}]});
+  return 'A fictional monthly plan.';
+ };
+ await photo.onchange();
+ const group=log.querySelector('details.ocr-lines');
+ assert.ok(group && !group.open);
+ assert.match(group.querySelector('summary').textContent,/23/);
+ assert.equal(group.querySelectorAll('button').length,23);
+ assert.match(log.firstElementChild.textContent,/crop/i);
+ assert.match(log.querySelector(':scope > p').textContent,/29\.00.*2\.90/);
+ assert.equal($('#verify-ocr').checked,false);
+ assert.equal($('textarea').value,'A fictional monthly plan.');
+ group.open=true;
+ w.createImageBitmap=async()=>({height:200,width:100,close(){}});
+ w.HTMLCanvasElement.prototype.getContext=()=>({drawImage(){},strokeRect(){}});
+ const button=group.querySelector('button');button.click();await new Promise(r=>setImmediate(r));
+ assert.ok(button.parentElement.contains(log.querySelector('canvas:not([hidden])')));
+});
+
+test('a selected region is read locally and needs fresh confirmation',async t=>{
+ const w=new JSDOM(require('../tools/offline').build(),{url:'file:///check.html#check',runScripts:'dangerously'}).window;
+ t.after(()=>w.close());w.scrollTo=()=>{};await new Promise(r=>setImmediate(r));
+ const $=s=>w.document.querySelector(s),photo=$('#photo');
+ Object.defineProperty(photo,'files',{value:[new w.File(['x'],'demo.png',{type:'image/png'})]});
+ let reads=0,size;
+ w.createImageBitmap=async()=>({width:1000,height:800,close(){}});
+ w.HTMLCanvasElement.prototype.getContext=()=>({drawImage(){},fillRect(){},strokeRect(){}});
+ w.HTMLCanvasElement.prototype.toBlob=function(done){size=[this.width,this.height];done(new w.Blob(['x'],{type:'image/png'}))};
+ w.TrustLensOCR.read=async(f,p,l,warn,opts)=>{
+  reads++;warn();opts.review({passes:[],uncertain:[{text:'?',withheld:true}]});
+  return reads===1?'Unclear words here':'Your plan is billed monthly.';
+ };
+ await photo.onchange();$('#verify-ocr').click();
+ const area=$('#ocr-crop');assert.ok(area);area.open=true;
+ await new Promise(r=>w.setTimeout(r,20));
+ const top=$('#crop-top');top.value='25';top.dispatchEvent(new w.Event('input'));
+ $('#read-area').click();await new Promise(r=>w.setTimeout(r,20));
+ assert.deepEqual(size,[1000,600]);assert.equal(reads,2);
+ assert.equal($('#verify-ocr').checked,false);assert.equal($('textarea').value,'Your plan is billed monthly.');
+ assert.ok(!$('.finding'));
+});
