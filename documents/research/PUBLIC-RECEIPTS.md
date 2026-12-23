@@ -41,3 +41,9 @@ node tools/ocr-public.js data/paper SG-01.jpg SG-20.jpg
 ```
 
 Per-sheet counts use the full image reference list. Never add repeated values across sheets. A failed read that displays the original draft counts as zero new matches. The updated reader was installed on a Samsung SM-M356B and the APK hash was verified. The results above are from offline desktop Chrome. On the Samsung test build before the warning scroll adjustment, SG-01 went from zero to two of six reference amounts (2.95 and 10.00). SG-20 initially included 26.27 and 90.90. The right sheet retry lost all decimal amounts. The safeguard restored the original draft. This protects the transcription but adds no new matches. Two examples cannot establish an overall accuracy gain.
+
+## Price agreement follow-up (ba93122)
+
+Offline desktop Chrome full-image results using the same probe and distinct decimal metric above. SG-01 improved from 1 to 2 of 6 and Contoso from 3 to 4 of 5. SG-20 matched 2/9, app 9/9, hotel 3/7 and invoice 6/6. Total 26/42, zero unmatched distinct decimal strings. These development results do not verify item assignment, signs, currencies or unseen images.
+
+On Samsung SM-M356B, SG-01 improved from 0 to 1/6 before correction and 2 to 3/6 after correction (2.95, 2.40, 10.00). The total 5.35 was still missing. SG-20 remained at 2/9. The right retry lost all decimals and displayed the warning, retaining both amounts with confirmation unchecked. Partial loss was exercised with a simulated retry only. No comparison can catch a price absent from both drafts.

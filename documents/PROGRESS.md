@@ -298,3 +298,7 @@ Unlocked SM-M356B. On SG-20 the right sheet produced readable text without any d
 
 Final local APK SHA-256 7d505463b5a0414d8409fe75851ff7e4248dfb0d9ee248aa3e951e49dbc304a0 matched the installed package. SG-20 full reading contained 26.27 and 90.90. 231 tests passed, offline Chrome share, mixed-script fixture and cache checks passed. Frozen policy precision 1.00, recall 0.63, F1 0.77.
 Final phone retest of SG-20 confirmed both warnings in view (y 1115 to 1315). Right retry lost all decimals and left was unreadable. Both retained 707 characters including both totals with both checkboxes unchecked.
+
+## Receipt amounts on Android (6791987 and ba93122)
+
+A controlled test caught one lost repeated price on retry. The reader now warns on changed or missing decimal tokens. Hindi and Kannada wording pending native review. A separate controlled test covers agreeing prices on weak lines and conflicting readings. Samsung installed APK SHA-256 1983fdaac48495016a4dd778d81a1bc99d5085fba9977d4f60d073af95d84d71 verified. See research/PUBLIC-RECEIPTS.md for measured outcomes. 232 tests passed, zero failed. Frozen policy P 1.00 R 0.63 F1 0.77. Chrome extension E2E, share, trilingual and cache checks passed.
