@@ -287,3 +287,7 @@ The updated Review II walkthrough, local crop control and compact OCR review are
 ## Automatic paper detection and optional perspective correction
 
 Branch fix/document-perspective includes fix/public-image-ocr. Offline worker detects up to two sheets. Users choose a corrected read and can restore the original draft. [Photo results and reproduction](research/PUBLIC-RECEIPTS.md). SG-01 improved from one to three distinct values, SG-20 fell from two to one. All 231 tests passed after the cancellation fix. Frozen policy P 1.00 R 0.63 F1 0.77. Offline three-script OCR and cache upgrade passed. Pending physical Android tests and native review. No deployment.
+
+## Samsung installation and draft comparison
+
+SM-M356B installed test APK SHA-256 c0e4e077b8445a0d809320f89cca203a0cae56d52c3802c14839a1d6cc6e8a64 matches the local signed build. Its embedded HTML matches the offline reader byte for byte. Phone UI checks blocked by locked screen. Comparison view and automatic fallback after an unreadable sheet preserve the original draft and require fresh confirmation. Offline Chrome public probe SG-01 1 to 3, SG-20 2 to 1 distinct matches, failed left sheet counted as zero. Alternate crop trials did not improve both sheets. 231 unit tests passed. Frozen policy P 1.00 R 0.63 F1 0.77. Browser share bridge, mixed-language OCR and cache checks passed.

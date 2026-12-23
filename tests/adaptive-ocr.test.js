@@ -189,6 +189,8 @@ test('detected pages can be straightened individually, restored and verified aga
  await photo.onchange();$('#verify-ocr').click();
  assert.ok($('#straighten-2'));assert.equal(chosen,undefined);
  $('#straighten-2').click();await new Promise(r=>setImmediate(r));
+ assert.match($('#original-draft').textContent,/Original readable draft/);
+ assert.ok(!$('#original-draft').open);
  assert.equal(chosen,pages[1]);assert.equal($('textarea').value,'Second sheet draft');
  assert.equal($('#verify-ocr').checked,false);
  $('#restore-photo').click();await new Promise(r=>setImmediate(r));
@@ -198,6 +200,10 @@ test('detected pages can be straightened individually, restored and verified aga
  $('textarea').dispatchEvent(new w.Event('input'));
  w.TrustLensOCR.read=async()=>{throw Error('Unreadable')};
  $('#straighten-1').click();await new Promise(r=>setImmediate(r));
+ assert.equal($('textarea').value,'Manually edited amount 249');
+ assert.match($('#ocr-status').textContent,/original draft/i);
+ assert.equal($('#ocr-review-log').dataset.fallback,'original');
+ assert.ok(!$('.finding'));
  assert.ok($('#restore-photo'));
  $('#restore-photo').click();
  assert.equal($('textarea').value,'Manually edited amount 249');

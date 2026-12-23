@@ -586,6 +586,9 @@
           }
         }},label));
       });
+      if(previous?.text)group.append(h('details',{id:'original-draft'},
+        h('summary',{},tr('Compare with original draft','मूल मसौदे से मिलाएँ','ಮೂಲ ಕರಡಿನೊಂದಿಗೆ ಹೋಲಿಸಿ')),
+        h('pre',{},previous.text)));
       if(previous)group.append(h('button',{type:'button',id:'restore-photo',onclick:()=>{
         if(pending)return;
         restoreOriginal(previous);
@@ -593,7 +596,7 @@
       log.append(group);
     }
     function inspect(file,report){
-      original=file;record=report;log.replaceChildren();
+      original=file;record=report;log.replaceChildren();delete log.dataset.fallback;
       const preview=h('canvas',{hidden:true});
       let selection=0;
       async function highlight(box,row){
@@ -702,6 +705,19 @@
           'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
       }catch(error){
         if(ticket!==task)return;
+        if(undo?.text){
+          // A failed sheet must not leave an empty editor or a stale analysis.
+          inspect(undo.file,{...undo.report,undo});
+          log.dataset.fallback='original';
+          ta.value=undo.text;
+          picker.value=sourceLanguage=undo.code;
+          ta.lang={eng:'en',hin:'hi',kan:'kn',mixed:'und'}[sourceLanguage];
+          screenshot=true;review.hidden=false;partialRead=true;retryFile=null;
+          status.textContent=tr('Could not read that sheet. The original draft is shown. Check all amounts before analysing.',
+            'यह पन्ना पढ़ा नहीं जा सका। मूल मसौदा दिखाया गया है। विश्लेषण से पहले सभी रकम जाँचें।',
+            'ಈ ಹಾಳೆಯನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ. ಮೂಲ ಕರಡನ್ನು ತೋರಿಸಲಾಗಿದೆ. ವಿಶ್ಲೇಷಣೆಗೆ ಮೊದಲು ಎಲ್ಲಾ ಮೊತ್ತಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.');
+          return;
+        }
         const reason={
           size:tr('Could not read screenshot. Crop to 8 MiB, 16 megapixels and 12,000 pixels tall or less.',
             'स्क्रीनशॉट पढ़ा नहीं जा सका। चित्र को 8 MiB, 16 मेगापिक्सल और 12,000 पिक्सल ऊँचाई तक छोटा करें।',

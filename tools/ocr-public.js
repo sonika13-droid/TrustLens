@@ -43,7 +43,9 @@ async function main(){
      await page.click('#straighten-'+i);
      await page.waitForFunction(()=>document.querySelector('#restore-photo')&&!document.querySelector('textarea').disabled,{timeout:85000});
      if(await page.$eval('#verify-ocr',el=>el.checked))throw Error('Correction was preconfirmed');
-     measure(await page.$eval('textarea',el=>el.value),name+' sheet '+i,at);
+     const fallback=await page.$('#ocr-review-log[data-fallback="original"]');
+     if(fallback&&await page.$eval('textarea',el=>el.value)!==original)throw Error('Fallback changed original');
+     measure(fallback?'':await page.$eval('textarea',el=>el.value),name+' sheet '+i,at);
      await page.click('#restore-photo');
      if(await page.$eval('textarea',el=>el.value)!==original)throw Error('Draft not restored');
     }

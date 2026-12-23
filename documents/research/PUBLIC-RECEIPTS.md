@@ -27,7 +27,7 @@ The English receipt path uses an extra reading at source scale or estimates the 
 
 ## Optional perspective correction
 
-Select an image and wait for the first reading. When the reader finds a light sheet on a contrasting background it offers **Straighten and read**. For side-by-side sheets choose **Read left sheet** or **Read right sheet**. Compare the draft with the original image before confirming. **Restore original draft** recovers the first reading and any edits made before straightening. Save subsequent edits before switching sheets. Manual crop remains available.
+Select an image and wait for the first reading. When the reader finds a light sheet on a contrasting background it offers **Straighten and read**. For side-by-side sheets choose **Read left sheet** or **Read right sheet**. Compare the draft with the original image before confirming. Use **Compare with original draft** to check a new reading without switching away. When a sheet fails, the editor restores the original text with a warning. **Restore original draft** recovers the first reading and any edits made before straightening. Save subsequent edits before switching sheets. Manual crop remains available.
 
 The pixel worker finds light, low-colour connected regions in a preview up to 360 pixels on its longer edge, fits four edges and resamples the selected quadrilateral with a projective mapping. It considers at most two documents. The first OCR pass stays unchanged. Weak borders, coloured paper, clipped edges, strong shadows, stacked pages and curved documents can fail. The controls are experimental. Hindi and Kannada UI text awaits native review.
 
@@ -40,4 +40,4 @@ $env:TL_STRAIGHTEN = '1'
 node tools/ocr-public.js data/paper SG-01.jpg SG-20.jpg
 ```
 
-Per-sheet counts use the full image reference list. Never add repeated values across sheets. No physical Android retest has been performed.
+Per-sheet counts use the full image reference list. Never add repeated values across sheets. A failed read that displays the original draft counts as zero new matches. The updated reader was installed on a Samsung SM-M356B and the APK hash was verified. The results above are from offline desktop Chrome. Android screen interaction remains unverified.
