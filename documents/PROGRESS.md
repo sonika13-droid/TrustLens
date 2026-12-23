@@ -308,3 +308,9 @@ A controlled test caught one lost repeated price on retry. The reader now warns 
 Reproduced rejection of Charged monthly. Two-word English input over the existing length floor can show a rule hit, never a clean verdict solely through this exception. Added an inline validation message, short first warning and expandable details. New translations pending native review. Samsung test APK replaced and verified by sharing Charged monthly and tapping Analyse text. The recurring warning, Read aloud and View details appeared. Desktop Chrome at 320 CSS pixels verified collapsed and expanded states and five local receipt images. Public image copies stay local in documents/Receipt-checks.html. See research/PUBLIC-RECEIPTS.md for sources and reference counts. Receipt checks measure transcription only.
 
 233 tests passed. Web, share and cache browser checks passed. Policy P 1.00 R 0.63 F1 0.77.
+
+## Five historical shopping examples
+
+See research/ANDROID-SHOPPING-CHECKS.md for sources, expected warnings, device observations and missed text. Build 50999dc on Samsung SM-M356B matched 5 selected examples after verifying the draft. Excluded two stale draft attempts during rapid sharing. Inspect share handoff before claiming reliability. New Hindi and Kannada UI wording pending native review. Local documents/Dark-pattern-checks.html contains the original study images. Git tracks the linked report only.
+
+234 tests passed, offline share, web and cache E2E passed. Frozen policy P 1.00 R 0.63 F1 0.77. The extra shopping checks are outside that benchmark.
