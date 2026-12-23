@@ -3449,6 +3449,25 @@ if(typeof module!=='undefined')module.exports=Regional;
     into.append(more);
     into.append(h('button',{class:'btn ghost',onclick:()=>window.print()},tr('Print a text-free summary','बिना टेक्स्ट वाला सारांश प्रिंट करें','ಪಠ್ಯರಹಿತ ಸಾರಾಂಶವನ್ನು ಮುದ್ರಿಸಿ')));
   }
+  // Shopping copy can signal pressure. A still image cannot verify stock or a timer.
+  function shoppingCue(text){
+    const shop=/\b(?:cart|basket|checkout|order|buy|purchase|shop|discount|sale|deal|offer|stock|shipping|price)\b/i;
+    for(const [category,pattern] of [
+      ['scarcity',/\b(?:selling fast|in high demand|low stock|limited (?:stock|availability|quantities)|almost sold out|(?:only|just) \d+ (?:items? )?(?:left|remaining))\b/ig],
+      ['urgency',/\b(?:(?:offer|deal|sale|discount)\s+(?:ends?|expires?)|limited[- ]time offer|hurry|last chance|while (?:stocks?|supplies) last)\b/ig]
+    ]){
+      for(const m of text.matchAll(pattern)){
+        const start=m.index,end=start+m[0].length;
+        const excerpt=text.slice(Math.max(0,start-120),end+120);
+        if(!shop.test(excerpt)||/\b(?:not|no|never|isn't|isn’t)\s+(?:in\s+)?$/i.test(text.slice(Math.max(0,start-24),start)))continue;
+        const label=category==='scarcity'?tr('Stock claim','स्टॉक का दावा','ದಾಸ್ತಾನು ಹೇಳಿಕೆ'):tr('Time pressure','समय का दबाव','ಸಮಯದ ಒತ್ತಡ');
+        return {category,start,end,excerpt,matched:m[0],severity:'medium',label,
+          plain:tr('This wording may rush you. Stock and deadlines are unverified.','ये शब्द जल्दबाज़ी करा सकते हैं। स्टॉक और समय की पुष्टि नहीं हुई।','ಈ ಪದಗಳು ಆತುರಕ್ಕೆ ಕಾರಣವಾಗಬಹುದು. ಲಭ್ಯತೆ ಮತ್ತು ಸಮಯ ಖಚಿತವಾಗಿಲ್ಲ.'),
+          tip:tr('Pause and compare prices.','रुकें और कीमतों की तुलना करें।','ನಿಲ್ಲಿ ಮತ್ತು ಬೆಲೆಗಳನ್ನು ಹೋಲಿಸಿ.')};
+      }
+    }
+  }
+
   // Draft translations and experimental cues. Pending native review.
   function regionalResult(text,out){
     const copy=Regional.messages(lang);
@@ -3851,7 +3870,8 @@ if(typeof module!=='undefined')module.exports=Regional;
         h('button',{class:'btn ghost result-stop',hidden:true,onclick:()=>document.getElementById('stop').click()},I18n.t(lang,'stop')),
         h('span',{class:'result-status'}));
       const label=out.querySelector('.finding h3')?.textContent;
-      const gist=top?.category==='auto_debit'
+      const gist=['urgency','scarcity'].includes(top?.category)?top.label+' — '+top.tip
+        :top?.category==='auto_debit'
         ?tr('Recurring charge — check when payments stop.','बार-बार कटौती — जाँचें कि भुगतान कब रुकेगा।','ಮರುಕಳಿಸುವ ಪಾವತಿ — ಯಾವಾಗ ನಿಲ್ಲುತ್ತದೆ ಎಂದು ಪರಿಶೀಲಿಸಿ.')
         :label?label+tr(' — review before agreeing.',' — सहमति से पहले जाँचें।',' — ಒಪ್ಪುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.')
         :null;
@@ -3895,11 +3915,13 @@ if(typeof module!=='undefined')module.exports=Regional;
       }
       // Short labels may trigger an existing rule, but never issue a clean verdict for fragments.
       const short=/^[a-z]+ [a-z]+[.!]?$/i.test(text);
-      if(!I18n.readableEnglish(text)&&!(short&&Policy.analyze(text).findings.length)){
+      const cue=shoppingCue(text);
+      if(!cue&&!I18n.readableEnglish(text)&&!(short&&Policy.analyze(text).findings.length)){
         out.textContent=tr('Could not verify readable English. Full analysis is English only.','पठनीय अंग्रेज़ी की पुष्टि नहीं हुई। पूरी जाँच केवल अंग्रेज़ी में है।','ಓದಬಹುದಾದ ಇಂಗ್ಲಿಷ್ ಖಚಿತವಾಗಿಲ್ಲ. ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ.');
         return invalid();
       }
       const result=Policy.analyze(text);
+      if(cue)result.findings.push(cue);
       renderResult(result,out,text,screenshot && partialRead,section);
       if(screenshot)out.append(h('p',{},tr('Only the English parts were checked. Other lines may be missing.','केवल अंग्रेज़ी भागों की जाँच हुई। अन्य पंक्तियाँ छूट सकती हैं।','ಇಂಗ್ಲಿಷ್ ಭಾಗಗಳನ್ನು ಮಾತ್ರ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಇತರ ಸಾಲುಗಳು ತಪ್ಪಿರಬಹುದು.')));
       showResult(result.findings[0]);

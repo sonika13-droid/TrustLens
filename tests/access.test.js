@@ -448,3 +448,17 @@ test('Analyse text accepts a recognised short charge and shows a compact result'
  assert.equal($('.result-gist'),null);
  assert.ok($('#check-error').textContent);
 });
+
+test('Analyse text separates shopping pressure cues from billing rules and ordinary deadlines',async t=>{
+ const {w,$}=await page(t,'check');
+ function check(s){
+  $('textarea').value=s;$('textarea').dispatchEvent(new w.Event('input'));
+  $('.summary-only button.btn').click();
+  return $('.result-gist')?.textContent||'';
+ }
+ assert.match(check('Shop our deals. Offer expires in 12 minutes.'),/time pressure/i);
+ assert.match(check('Hurry, only 4 left in stock! Add to cart'),/stock claim/i);
+ assert.match(check('Selling fast! Add to cart today.'),/stock claim/i);
+ assert.match(check('Your plan is billed monthly until you cancel. Buy now, offer ends soon.'),/recurring/i);
+ for(const s of ['Your exam ends in 15 minutes.','We are not selling fast. Add to cart.','The library is in high demand.','Your ticket expires in 15 minutes.'])assert.equal(check(s),'');
+});
