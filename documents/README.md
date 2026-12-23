@@ -6,6 +6,8 @@
 
 ## Start here for Review II
 
+[Seven-minute rehearsal, rubric checklist and viva preparation](guides/REVIEW-II-WALKTHROUGH.md)
+
 [Printable forms, consent sheets, checklists and Excel templates](Study-Kit/README.md)
 
 [Phase 7 self-guided study kit](research/study/README.md) · Awaiting guide approval. Blank materials only.
