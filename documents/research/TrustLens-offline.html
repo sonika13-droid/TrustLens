@@ -397,8 +397,8 @@ body.contrast #stop:not([hidden]){background:#ffed53;color:#000;border-color:#ff
 
 /* Keep the header still and slide only the new page. */
 @media screen and (prefers-reduced-motion:no-preference){
-  body:not(.senior):not(.contrast) main.slide-next{animation:slide-next 220ms cubic-bezier(.2,.7,.2,1)}
-  body:not(.senior):not(.contrast) main.slide-back{animation:slide-back 220ms cubic-bezier(.2,.7,.2,1)}
+  body:not(.senior):not(.contrast) main.slide-next{animation:slide-next 380ms cubic-bezier(.2,.7,.2,1)}
+  body:not(.senior):not(.contrast) main.slide-back{animation:slide-back 380ms cubic-bezier(.2,.7,.2,1)}
 }
 @keyframes slide-next{from{opacity:.5;transform:translateX(min(3vw,22px))}to{opacity:1;transform:none}}
 @keyframes slide-back{from{opacity:.5;transform:translateX(max(-3vw,-22px))}to{opacity:1;transform:none}}
@@ -430,6 +430,9 @@ body.senior .choice.card:hover,body.senior .sim-links a:hover,body.senior .btn:h
 #check-error:not(:empty){padding:.6rem;border-inline-start:4px solid currentColor;font-weight:700}
 @media screen{.results>.result-toggle[aria-expanded=false]~:not(.check-scope){display:none!important}}
 @media print{.result-toggle{display:none!important}}
+
+#image-review:has(#ocr-review-log:empty){display:none}
+.capture>details>summary{cursor:pointer;padding:.65rem 0;font-weight:600}
 </style>
 </head>
 <body>
@@ -3598,9 +3601,9 @@ if(typeof module!=='undefined')module.exports=Regional;
       'I compared the text with the image, including amounts, decimal points and dates.',
       'मैंने रकम, दशमलव और तारीखों सहित टेक्स्ट का चित्र से मिलान किया है।',
       'ಮೊತ್ತ, ದಶಮಾಂಶ ಮತ್ತು ದಿನಾಂಕಗಳೂ ಸೇರಿದಂತೆ ಪಠ್ಯವನ್ನು ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿದ್ದೇನೆ.'));
-    const uncertain=()=>tr('Text may be incomplete. Some words may be uncertain or missing. Check amounts, currency and decimal points against the image.',
-      'टेक्स्ट अधूरा हो सकता है। कुछ शब्द छूट सकते हैं या गलत हो सकते हैं। रकम, मुद्रा और दशमलव का मूल चित्र से मिलान करें।',
-      'ಪಠ್ಯ ಅಪೂರ್ಣವಾಗಿರಬಹುದು. ಕೆಲವು ಪದಗಳು ತಪ್ಪಿರಬಹುದು ಅಥವಾ ಬಿಟ್ಟಿರಬಹುದು. ಮೊತ್ತ, ಕರೆನ್ಸಿ ಮತ್ತು ದಶಮಾಂಶಗಳನ್ನು ಮೂಲ ಚಿತ್ರದೊಂದಿಗೆ ಹೋಲಿಸಿ.');
+    const uncertain=()=>tr('Text may be incomplete. Check amounts and decimal points.',
+      'पाठ अधूरा हो सकता है। रकम और दशमलव जाँचें।',
+      'ಪಠ್ಯ ಅಪೂರ್ಣವಾಗಿರಬಹುದು. ಮೊತ್ತ ಮತ್ತು ದಶಮಾಂಶ ಪರಿಶೀಲಿಸಿ.');
     const picker=h('select',{id:'ocr-language','aria-describedby':'photo-help'},
       h('option',{value:'eng',lang:'en'},'English'),h('option',{value:'hin',lang:'hi'},'हिन्दी'),
       h('option',{value:'kan',lang:'kn'},'ಕನ್ನಡ'),
@@ -3768,6 +3771,7 @@ if(typeof module!=='undefined')module.exports=Regional;
       log.append(group);
     }
     function inspect(file,report){
+      log.parentElement.open=false;
       original=file;record=report;log.replaceChildren();delete log.dataset.fallback;
       const preview=h('canvas',{hidden:true});
       let selection=0;
@@ -3824,6 +3828,10 @@ if(typeof module!=='undefined')module.exports=Regional;
         }
         if(compact)log.append(more);
       }
+      const conflicts=checks.filter(b=>b.conflict).length;
+      log.previousElementSibling.textContent=conflicts
+        ?tr('Review conflicting readings','अलग रीडिंग जाँचें','ಭಿನ್ನ ಓದುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ')+' ('+conflicts+')'
+        :tr('Review image details','चित्र का विवरण','ಚಿತ್ರದ ವಿವರಗಳು');
       pageOptions(file,report);
       log.append(preview,cropControl(file));
       const raw=h('details',{},h('summary',{},tr('Original OCR readings and word confidence','मूल OCR और शब्दों का विश्वास स्तर','ಮೂಲ OCR ಮತ್ತು ಪದದ ವಿಶ್ವಾಸ ಮಟ್ಟ')));
@@ -3894,9 +3902,7 @@ if(typeof module!=='undefined')module.exports=Regional;
         }
         const notice=incomplete?uncertain()+' ':'';
         if(code!=='eng'){status.textContent=notice+reviewOnly();return;}
-        status.textContent=notice+tr('Check the extracted words, numbers and dates. Edit any errors, then select Analyse text.',
-          'निकाले गए शब्द, संख्याएँ और तारीखें जाँचें। कोई त्रुटि हो तो सुधारें, फिर "टेक्स्ट जाँचें" चुनें।',
-          'ತೆಗೆದ ಪದಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ತಪ್ಪುಗಳಿದ್ದರೆ ತಿದ್ದಿ, ನಂತರ "ಪಠ್ಯ ವಿಶ್ಲೇಷಿಸಿ" ಒತ್ತಿ.');
+        status.textContent=notice||tr('Check the text, then tap Analyse text.','पाठ जाँचें, फिर विश्लेषण करें।','ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ, ನಂತರ ವಿಶ್ಲೇಷಿಸಿ.');
       }catch(error){
         if(ticket!==task)return;
         if(undo?.text){
@@ -4021,8 +4027,9 @@ if(typeof module!=='undefined')module.exports=Regional;
     const captureCard=h('section',{class:'card capture private-source'},
       h('div',{class:'drop-head'},dropArt(),h('label',{for:'photo'},tr('Read a screenshot','स्क्रीनशॉट पढ़ें','ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಓದಿ'))),
       languageControl,
-      photoHelp,
-      thresholdLabel,photo,status,cancel,log);
+      photo,status,cancel,
+      h('details',{id:'image-options'},h('summary',{},tr('Image options','चित्र के विकल्प','ಚಿತ್ರದ ಆಯ್ಕೆಗಳು')),photoHelp,thresholdLabel),
+      h('details',{id:'image-review'},h('summary',{},tr('Review image details','चित्र का विवरण','ಚಿತ್ರದ ವಿವರಗಳು')),log));
     const form=h('div', {class:'summary-only',lang}, h('p',{class:'kicker'},tr('On-device text check','डिवाइस पर टेक्स्ट जाँच','ಸಾಧನದಲ್ಲಿಯೇ ಪಠ್ಯ ಪರಿಶೀಲನೆ')),
       h('h1', {}, tr('Read the fine print','बारीक शर्तें पढ़ें','ಸೂಕ್ಷ್ಮ ಷರತ್ತುಗಳನ್ನು ಓದಿ')),
       h('p',{class:'lead'},tr('Use a fictional or public example. Remove private details first. Full analysis is English only. Paste Hindi or Kannada to try three experimental checks. Native review pending.',

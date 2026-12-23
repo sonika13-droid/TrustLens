@@ -18,3 +18,6 @@ test('mobile results prioritize one action and three reasons without risk grades
  assert.doesNotMatch(out.textContent,/Low risk|0 flagged/);
  assert.ok(!read('popup/popup.js').includes('I18n.grade('));
 });
+test('route slides use a gentler 380ms duration in both directions',()=>{
+ assert.equal((read('web/styles.css').match(/animation:slide-(?:next|back) 380ms/g)||[]).length,2);
+});

@@ -97,6 +97,9 @@ test('long noisy reviews stay compact, prioritise conflicts and keep the crop be
   return 'A fictional monthly plan.';
  };
  await photo.onchange();
+ assert.ok($('#ocr-status').textContent.length<90);
+ assert.ok($('#photo-help').closest('details:not([open])'));
+ assert.ok(log.closest('details:not([open])'));
  const group=log.querySelector('details.ocr-lines');
  assert.ok(group && !group.open);
  assert.match(group.querySelector('summary').textContent,/23/);

@@ -387,8 +387,8 @@ body.contrast #stop:not([hidden]){background:#ffed53;color:#000;border-color:#ff
 
 /* Keep the header still and slide only the new page. */
 @media screen and (prefers-reduced-motion:no-preference){
-  body:not(.senior):not(.contrast) main.slide-next{animation:slide-next 220ms cubic-bezier(.2,.7,.2,1)}
-  body:not(.senior):not(.contrast) main.slide-back{animation:slide-back 220ms cubic-bezier(.2,.7,.2,1)}
+  body:not(.senior):not(.contrast) main.slide-next{animation:slide-next 380ms cubic-bezier(.2,.7,.2,1)}
+  body:not(.senior):not(.contrast) main.slide-back{animation:slide-back 380ms cubic-bezier(.2,.7,.2,1)}
 }
 @keyframes slide-next{from{opacity:.5;transform:translateX(min(3vw,22px))}to{opacity:1;transform:none}}
 @keyframes slide-back{from{opacity:.5;transform:translateX(max(-3vw,-22px))}to{opacity:1;transform:none}}
@@ -420,3 +420,6 @@ body.senior .choice.card:hover,body.senior .sim-links a:hover,body.senior .btn:h
 #check-error:not(:empty){padding:.6rem;border-inline-start:4px solid currentColor;font-weight:700}
 @media screen{.results>.result-toggle[aria-expanded=false]~:not(.check-scope){display:none!important}}
 @media print{.result-toggle{display:none!important}}
+
+#image-review:has(#ocr-review-log:empty){display:none}
+.capture>details>summary{cursor:pointer;padding:.65rem 0;font-weight:600}
