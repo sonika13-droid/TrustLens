@@ -248,3 +248,23 @@ test('two receipt passes agree on a small price despite an unclear label, never 
  assert.ok(draft.split('\n').includes('2.40'));
  assert.doesNotMatch(draft,/4[.]85|4[.]65|1[.]25/);
 });
+
+test('independently repeated shopping prices and countdowns survive noisy lines',async t=>{
+ const rows=[line,['Add to cart',96,65],['Rating',30,100,4],['$48.70',97,100,4,200],
+  ['Offer ends in',96,135],['01:24:35',95,165],['Offer',95,200],['00:74:11',96,230]];
+ const text=await setup(t,[rows,rows]).read({});
+ assert.ok(text.includes('$48.70'));
+ assert.ok(text.includes('01:24:35'));
+ assert.doesNotMatch(text,/00:74:11/);
+});
+
+test('boxed countdown detector locates four aligned cells, never invents separators',()=>{
+ const src=fs.readFileSync('web/ocr.js','utf8');
+ const detect=Function(src.slice(src.indexOf('function timerCells('),src.indexOf('async function prepare('))+';return timerCells')();
+ const width=260,height=100,p=new Uint8ClampedArray(width*height*4);
+ const box=(x,w)=>{for(let y=20;y<74;y++)for(let i=x;i<x+w;i++)p.fill(255,(y*width+i)*4,(y*width+i+1)*4)};
+ for(let i=0;i<3;i++)box(30+46*i,40);
+ assert.equal(detect(p,width,height),null);
+ box(168,40);box(0,15);box(230,15);
+ assert.equal(detect(p,width,height).length,4);
+});

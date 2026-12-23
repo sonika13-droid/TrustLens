@@ -84,7 +84,35 @@ window.TrustLensOCR=(()=>{
     }
   }
   // This function is serialized into a disposable pixel worker. Keep it self-contained.
-  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary,lighting,quad}}){
+  function timerCells(p,w,h){
+    const white=(x,y)=>p[(y*w+x)*4]>220&&p[(y*w+x)*4+1]>220&&p[(y*w+x)*4+2]>220;
+    for(let y=0;y<h;y+=2){
+      let runs=[];
+      for(let x=0;x<w;){
+        if(!white(x,y)){x++;continue;}
+        const start=x;
+        while(x<w&&white(x,y))x++;
+        if(x-start>=14&&x-start<w/4)runs.push({x:start,w:x-start});
+      }
+      if(runs.length<4)continue;
+      const widest=runs.reduce((w,r)=>Math.max(w,r.w),0);
+      runs=runs.filter(r=>r.w>=widest*.88);
+      if(![4,6].includes(runs.length))continue;
+      const size=runs[0].w;
+      if(!runs.every((r,i)=>Math.abs(r.w-size)<size*.12&&
+          (!i||Math.abs(r.x-runs[i-1].x-size)<size*.45)))continue;
+      for(const r of runs){
+        const x=r.x+Math.floor(r.w*.1);
+        let a=y,b=y;
+        while(a>0&&white(x,a-1))a--;
+        while(b<h&&white(x,b))b++;
+        r.y=a;r.h=b-a;
+      }
+      if(runs.every(r=>r.h>size&&r.h<size*2.1&&Math.abs(r.y-runs[0].y)<4&&Math.abs(r.h-runs[0].h)<5))return runs;
+    }
+    return null;
+  }
+  async function prepare({data:{file,assets,language,retry=false,initial,region,enhance,zoom,binary,lighting,quad,timer}}){
     try{
       const bitmap=await createImageBitmap(file);
       const {width,height}=bitmap;
@@ -137,6 +165,22 @@ window.TrustLensOCR=(()=>{
       // Encode the untouched candidate before pixel readback changes GPU rasterisation.
       const source=enhance?null:await canvas.convertToBlob();
       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),p=pixels.data;
+      if(timer){
+        const cells=timerCells(p,canvas.width,canvas.height);
+        if(!cells){postMessage({empty:true});return;}
+        const first=cells[0],last=cells.at(-1);
+        const strip=new OffscreenCanvas(last.x+last.w-first.x,first.h);
+        const brush=strip.getContext('2d');
+        brush.fillStyle='white';brush.fillRect(0,0,strip.width,strip.height);
+        for(const cell of cells){
+          const dx=Math.ceil(cell.w*.09),dy=Math.ceil(cell.h*.11);
+          const sx=cell.x+dx,sy=cell.y+dy,cw=cell.w-2*dx,ch=cell.h-2*dy;
+          brush.drawImage(canvas,sx,sy,cw,ch,sx-first.x,dy,cw,ch);
+        }
+        const image=new Uint8Array(await (await strip.convertToBlob()).arrayBuffer());
+        postMessage({image,scale,x:x+first.x/scale,y:y+first.y/scale,w:strip.width/scale,h:strip.height/scale,count:cells.length},[image.buffer]);
+        return;
+      }
       let total=0,lo=255,hi=0;
       for(let i=0;i<p.length;i+=4){
         const g=(77*p[i]+150*p[i+1]+29*p[i+2])>>8;
@@ -221,7 +265,7 @@ window.TrustLensOCR=(()=>{
     return info;
   }
   async function decode(file,assets,language,options,signal){
-    const src=url([documentsIn.toString(),projection.toString(),rectify.toString(),';self.onmessage=',prepare.toString()]);
+    const src=url([documentsIn.toString(),projection.toString(),rectify.toString(),timerCells.toString(),';self.onmessage=',prepare.toString()]);
     let thread,timer,stop;
     try{
       return await new Promise((resolve,reject)=>{
@@ -472,6 +516,46 @@ window.TrustLensOCR=(()=>{
             Math.abs(w.x+w.w/2-b.x-b.w/2)<Math.min(w.w,b.w)*.35);
           if(hits.some(b=>b.confidence>=75&&Math.max(w.confidence,b.confidence)>=90)&&
              hits.every(b=>b.text===w.text))row.agreedToken=w.text;
+        }
+      }
+      // Preserve exact clock strings and isolated prices corroborated at the same position.
+      if(language==='eng'&&passes.length>1&&!first.long){
+        const shopping=rows.some(r=>/\b(cart|checkout|shipping|shop|basket|offer)\b/i.test(r.text));
+        const countdown=rows.some(r=>/\b(ends?|expires?|countdown|remaining|reserved)\b/i.test(r.text));
+        if(shopping||countdown){
+          const words=passes.flatMap(p=>p.words.filter(w=>/\d/.test(w.text)));
+          for(const row of rows){
+            if(row.agreedToken||!row.words)continue;
+            const w=row.words.at(-1);
+            if(!w||w.confidence<80)continue;
+            const clock=countdown&&/^(?:\d{1,2}:)?[0-5]\d:[0-5]\d$/.test(w.text);
+            const cost=shopping&&row.weak&&/^\p{Sc}\d+[.,]\d{2}$/u.test(w.text)&&!/[+−%(-]\s*$/.test(row.text.slice(0,-w.text.length));
+            if(!clock&&!cost)continue;
+            const hits=words.filter(b=>b!==w&&sameLine(w,b)&&
+              Math.abs(w.x+w.w/2-b.x-b.w/2)<Math.min(w.w,b.w)*.35);
+            if(hits.some(b=>b.confidence>=80)&&hits.every(b=>b.text===w.text))row.agreedToken=w.text;
+          }
+        }
+      }
+      if(!mock&&language==='eng'&&!first.long&&passes.length<=6){
+        const label=rows.find(r=>/\b(?:offer|deal|sale)\s+(?:ends|expires)\s+in\b/i.test(r.text));
+        if(label&&!rows.some(r=>/\d:\d\d/.test(r.text))){
+          const y=Math.ceil(label.y+label.h);
+          const region={x:0,y,w:first.width,h:Math.min(first.height-y,Math.ceil(label.h*12))};
+          if(region.h>24){
+            const strip=await frame({region,zoom:2,timer:true});
+            if(!strip.empty){
+              const readDigits=async psm=>{
+                const lines=await pass(strip,psm,'boxed timer');
+                const digits=lines.map(l=>l.text).join('').replace(/\s/g,'');
+                return lines.length&&lines.every(l=>l.confidence>=70)&&/^\d+$/.test(digits)&&digits.length===strip.count?{digits,confidence:Math.min(...lines.map(l=>l.confidence))}:null;
+              };
+              const a=await readDigits(7),b=await readDigits(8);
+              if(a&&a.digits===b?.digits&&!rows.some(r=>sameLine(r,strip)&&!r.weak&&price(r.text)))rows.push({x:strip.x,y:strip.y,w:strip.w,h:strip.h,
+                text:a.digits.split('').join(' '),weak:false,confidence:Math.min(a.confidence,b.confidence)});
+              rows.sort(order);
+            }
+          }
         }
       }
       const result=select(rows,language);
