@@ -13,7 +13,7 @@ function setup(t,results){
    langs.push(lang);
    return {setParameters:async o=>psms.push(o.tessedit_pageseg_mode),terminate:async()=>stops++,
    recognize:async()=>{const rows=results.shift()||[];
-     return {data:{text:rows.map(r=>r[0]).join('\n'),tsv:rows.map(([s,c,y],i)=>[5,1,1,1,i,1,12,y,140,14,c,s].join('\t')).join('\n')}}}};
+     return {data:{text:rows.map(r=>r[0]).join('\n'),tsv:rows.map(([s,c,y,id,x=12],i)=>[5,1,1,1,id??i,1,x,y,140,14,c,s].join('\t')).join('\n')}}}};
  }};
  w.eval(fs.readFileSync('web/ocr.js','utf8'));
  const file=new w.File(['x'],'f.png',{type:'image/png'});
@@ -239,4 +239,12 @@ test('detected pages can be straightened individually, restored and verified aga
  $('#ocr-cancel').click();await new Promise(r=>setImmediate(r));
  assert.equal($('textarea').value,'Manually edited amount 249');
  assert.equal($('#verify-ocr').checked,false);
+});
+
+test('two receipt passes agree on a small price despite an unclear label, never on different prices',async t=>{
+ const sample=(label,value)=>[line,['Total',96,70],['Milk',40,100,4],[value,95,100,4,200],
+   [label,45,130,5],['2.40',94,130,5,200],['Tax',42,160,6],['1.25',45,160,6,200]];
+ const draft=await setup(t,[sample('Tea','4.85'),sample('Te','4.65')]).read({});
+ assert.ok(draft.split('\n').includes('2.40'));
+ assert.doesNotMatch(draft,/4[.]85|4[.]65|1[.]25/);
 });

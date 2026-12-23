@@ -274,7 +274,7 @@ window.TrustLensOCR=(()=>{
     const rows=[...lines.values()].map(group=>{
       group.sort((a,b)=>a.x-b.x);
       const x=Math.min(...group.map(t=>t.x)),y=Math.min(...group.map(t=>t.y));
-      return {text:group.map(w=>w.text).join(' '),x,y,
+      return {text:group.map(w=>w.text).join(' '),x,y,words:group,
         w:Math.max(...group.map(t=>t.x+t.w))-x,h:Math.max(...group.map(t=>t.y+t.h))-y,
         confidence:group.reduce((n,w)=>n+w.confidence,0)/group.length,
         strong:group.filter(w=>w.confidence>=85).length,weak:group.some(w=>!(w.confidence>=75))};
@@ -460,6 +460,20 @@ window.TrustLensOCR=(()=>{
         if(!first.long||y+tile.h>=first.height)break;
       }
 
+      // An uncertain label should not discard a separately corroborated price.
+      // Keep the line in review. Never reconstruct a sign or combine columns.
+      if(language==='eng'&&passes.length>1&&rows.some(r=>/\b(total|subtotal|gst|tax|invoice|receipt)\b/i.test(r.text))){
+        const amounts=passes.flatMap(p=>p.words.filter(w=>/\d[.,]\d/.test(w.text)));
+        for(const row of rows){
+          if(!row.weak||row.agreedToken||!row.words||/[-−+()%]|\p{Sc}\s/u.test(row.text))continue;
+          const w=row.words.at(-1);
+          if(!w||w.confidence<75||!/^\p{Sc}?\d+[.,]\d{2}$/u.test(w.text))continue;
+          const hits=amounts.filter(b=>w!==b&&sameLine(w,b)&&
+            Math.abs(w.x+w.w/2-b.x-b.w/2)<Math.min(w.w,b.w)*.35);
+          if(hits.some(b=>b.confidence>=75&&Math.max(w.confidence,b.confidence)>=90)&&
+             hits.every(b=>b.text===w.text))row.agreedToken=w.text;
+        }
+      }
       const result=select(rows,language);
       if(language==='mixed'){
         // Cross-script substitutions can score highly even when the spelling is wrong.
