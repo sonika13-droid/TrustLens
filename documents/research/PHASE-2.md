@@ -35,6 +35,6 @@ The implementation reuses the Practise route, local quiz, offline builder and se
 
 Run npm test and npm run eval. With CHROME set, run node tests/literacy-e2e.js. Automation checks scripted answers, withheld feedback, help, score calculations, reset, export contents and offline keyboard paths. It supplies no participant evidence. The policy regression metrics do not measure learning.
 
-Pending checks include physical Android downloads, TalkBack, comprehension, equal difficulty, translation review and familiarisation effects. One harmless item per round is a limited false-alarm measure. A short paired exercise cannot establish long-term learning or financial savings. Keep the older three-question workshop protocol separate. Seek guide approval before research recruitment.
+Pending checks include physical Android downloads, TalkBack, comprehension, equal difficulty, translation review and familiarisation effects. One harmless item per round is a limited false-alarm measure. A short paired exercise cannot establish long-term learning or financial savings. Seek guide approval before research recruitment.
 
 For BMSIT Review II, demonstrate engineering and implementation through the offline workflow, validation through reproducible scoring, ethics through optional local-only export, and documentation through this protocol. The societal goal is independent decision-making. **Awaiting participant evaluation.**

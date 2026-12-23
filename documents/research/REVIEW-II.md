@@ -2,7 +2,7 @@
 
 [Five intended SDG contributions and optional pilot measures](../guides/SDG.md)
 
-Review I result reported by the student — 36/40. Panel feedback questioned whether TrustLens was a business project. This plan addresses the public need through a self-guided educational resource and a transparent technical evaluation. It does not assume a workshop or claim participant outcomes.
+Review I result reported by the student — 36/40. Panel feedback questioned whether TrustLens was a business project. This plan addresses the public need through a self-guided educational resource and a transparent technical evaluation. No participant outcomes are claimed.
 
 ## What to say in the first 30 seconds
 
@@ -34,7 +34,7 @@ Open TrustLens-offline.html in Chrome for the first four steps. The file include
 | Documentation | 10 | LaTeX manuscript, source inventory, results and reproduction commands. Keep the departmental report, diary and signed records separately. |
 | Societal value, sustainability and contribution | 5 | Demonstrate the reusable card, no account or extension requirement for practice, and a meaningful negative example. Record actual team roles, maintenance owner and review dates. |
 
-## Evidence of public benefit without a workshop
+## Evaluating public benefit
 
 The completed output is an educational resource. Its availability and technical accessibility can be demonstrated. Improved comprehension, fewer losses or reduced inequality have not been measured. With guide approval, offer the printable cards to a campus library or digital literacy group. Record only an actual handover, date and material version. A handover shows distribution, not learning. Use the branch offline copy for this review. The hosted version can differ. Public availability does not establish outreach or learning.
 

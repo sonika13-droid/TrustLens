@@ -1,6 +1,6 @@
 # Asynchronous study protocol • Draft for guide approval
 
-**Status — preparation only.** No workshop, live transactions, recruitment or observations are part of this draft. Ask whether first-time consumers recognise unwanted commitments independently on fresh examples after self-guided practice.
+**Status — preparation only.** No live transactions, recruitment or observations are part of this draft. Ask whether first-time consumers recognise unwanted commitments independently on fresh examples after self-guided practice.
 
 ## Before inviting anyone
 

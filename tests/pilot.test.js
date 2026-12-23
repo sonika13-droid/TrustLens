@@ -75,3 +75,10 @@ test('correction targets are supplied by default',()=>{
   const app=require('../server/server').createApp({dbPath:':memory:'});
   try {assert.match(app.cfg.responseTime,/3 working days.*14 calendar days/);} finally {app.close();}
 });
+test('distribution uses only the self-guided study',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  assert.equal(fs.existsSync(path.join(__dirname,'../documents/archive/WORKSHOP.md')),false);
+  for(const f of ['demo/loan-app.html','demo/terms.html','documents/README.md','documents/SETUP.md','documents/guides/SDG.md'])
+    assert.doesNotMatch(read(f),/workshop/i);
+  assert.match(read('documents/research/study/PROTOCOL.md'),/self-guided/i);
+});

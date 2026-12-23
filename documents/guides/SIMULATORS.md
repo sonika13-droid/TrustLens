@@ -1,6 +1,6 @@
 # TrustLens · Two activities to try on your own
 
-Open [the offline file](../research/TrustLens-offline.html) in a browser. Choose **Money** or **Spot tricks** from the top menu. No sign-in, download of an extension or workshop is needed. Once the file is on your device the activities work without internet. The language menu offers English, Hindi and Kannada. Hindi and Kannada are drafts awaiting native review. Changing language restarts the current activity.
+Open [the offline file](../research/TrustLens-offline.html) in a browser. Choose **Money** or **Spot tricks** from the top menu. No account or extension is required. Once the file is on your device the activities work without internet. The language menu offers English, Hindi and Kannada. Hindi and Kannada are drafts awaiting native review. Changing language restarts the current activity.
 
 ## Money · What reaches your account?
 

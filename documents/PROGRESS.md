@@ -2,9 +2,9 @@
 
 ## Current release • 22 December 2026
 
-[Version 1.3, downloads and verified limits](guides/RELEASES.md) · [Public page checks](guides/PUBLIC-PAGES.md). Production and the original binaries shipped from 82c41b9. The documentation refresh adds release and Android guides to the community ZIP. See the v1.3.0 release notes for the refreshed archive revision. The self-guided study awaits human validation. Earlier workshop plans and test counts are historical.
+[Version 1.3, downloads and verified limits](guides/RELEASES.md) · [Public page checks](guides/PUBLIC-PAGES.md). Production and the original binaries shipped from 82c41b9. The documentation refresh adds release and Android guides to the community ZIP. See the v1.3.0 release notes for the refreshed archive revision. The self-guided study awaits human validation. Earlier test counts are historical.
 
-## Original workshop pilot plan
+## Initial engineering checks
 Baseline Node 24.17.0, 28 passed, 0 failed. Final fixture P 7/8 R 7/19. Tasks 1–9 in order.
 1. Scan state and completed averages. Red 2, green 30.
 2. Matched words and caution. Red 1, green 31.
@@ -14,10 +14,9 @@ Baseline Node 24.17.0, 28 passed, 0 failed. Final fixture P 7/8 R 7/19. Tasks 1�
 6. Sampling limits, fictional demos, SDG framing. Red 2, green 39.
 7. Red 6 detector cases plus correction SLA, green 46. Regression 12/19, 0 false alarms. Template and counts in guides/POLICY-REGRESSION.md. Project inbox pending.
 8. CHROME=C:/Program Files/Google/Chrome/Application/chrome.exe node tests/e2e.js. Headless requires sandbox approval. 1 red unit and 5 red browser checks fixed. 47 green and E2E OK. Manual testing still required per guides/MANUAL-CHECKS.md.
-9. Workshop materials in archive/WORKSHOP.md. Fill dates before consent. No participant outcomes.
 Final rerun 47 passed, 0 failed. Chrome E2E OK. Regression P 12/12 R 12/19 F1 0.77. Six scenarios and both practice policy outcomes checked. No independent validation, speech, physical phone, native language or actual zoom checks. Keep reporting disabled.
 
-## Review II · self-guided route replaces workshop plan
+## Review II · self-guided route
 Review I 36/40 reported by student. See research/REVIEW-II.md and research/PROTOCOL.md. Added free practice, trilingual cards, comparison and print export. Constructed checkout audit improved from 7/8 to 8/8 after tuning. 0/16 controls flagged. 61 passing tests. No human labels, measured learning, publication or Turnitin result.
 Offline HTML verified with networking disabled in Chrome. 62 passed, 0 failed. tests/web-e2e.js and tests/e2e.js passed. Paper compiled and cards checked visually. Rebuild with node tools/offline.js after web or benchmark changes.
 
@@ -276,3 +275,7 @@ Samsung SM-M356B · Edge Canary 162.0.4477.0 — replaced the older extension vi
 ## Review II audit and OCR follow-up • fix/compact-ocr-review
 
 [Rehearsal and pending evidence](guides/REVIEW-II-WALKTHROUGH.md). Archive integrity passed on the released 253/89/29 file ZIPs. Those packages predate this branch. Both new controlled UI tests failed before their fixes. 223 unit tests passed. Frozen policy P 1.00 / R 0.63 / F1 0.77. Separate offline Chrome model checks used two distinct multilingual fixtures and a private illustrated document. Long OCR reviews are collapsed, with priority given to disputed numbers and prices. Show region now places the image beside the line. Crop and read again replaces the draft and requires fresh verification. Hindi and Kannada UI copy awaits native review. Local test APK signature and embedded crop control checked. Physical phone retest pending. No study outcomes.
+
+## Self-guided release refresh
+
+The updated Review II walkthrough, local crop control and compact OCR review are included in this release refresh. The individual study protocol supersedes the retired group activity. Retained historical software results, the blank study kit and college diary. No participant outcomes. Release tags remain historical anchors. Use the named downloads and compare their SHA-256 checksums.

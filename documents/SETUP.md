@@ -12,7 +12,7 @@ First-time borrowers and shoppers can practise six financial choices without an 
 
 Open [TrustLens offline](research/TrustLens-offline.html) directly in a browser for the no-install version. Rebuild with **node tools/offline.js** after changing the app or generated results. External help links require connectivity.
 
-Start the server with **node server/server.js** from the trustlens project root. Open http://127.0.0.1:8787/#practice for the exercise and http://127.0.0.1:8787/#research for results. No workshop is needed. Leave COMMUNITY_REPORTING unset. For the desktop extension demo in PowerShell use the two lines below.
+Start the server with **node server/server.js** from the trustlens project root. Open http://127.0.0.1:8787/#practice for the exercise and http://127.0.0.1:8787/#research for results. Leave COMMUNITY_REPORTING unset. For the desktop extension demo in PowerShell use the two lines below.
 
     $env:CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe'
     node tools/demo.js
@@ -135,7 +135,7 @@ Registry summaries describe voluntarily submitted flagged pages. They cannot mea
 
 We aim to acknowledge correction requests within 3 working days and resolve them within 14 calendar days. If we need longer, we will tell the requester why.
 
-[Optional workshop archive](archive/WORKSHOP.md) · [Manual checks](guides/MANUAL-CHECKS.md)
+[Manual checks](guides/MANUAL-CHECKS.md)
 
 ## Automatic checks in Chrome
 

@@ -24,7 +24,7 @@ Before submission, confirm the authors, team contributions, guide and required f
 
 [Accessible edition guide](guides/ACCESSIBLE-EDITION.md) · [Machine learning and OCR supplement](research/ML-NOTES.md)
 
-[Self-guided money and dark pattern simulators](guides/SIMULATORS.md) · Includes example calculations and a no-workshop demonstration.
+[Self-guided money and dark pattern simulators](guides/SIMULATORS.md) · Includes example calculations and a self-guided demonstration.
 
 1. [Review II evidence map and four-minute demonstration](research/REVIEW-II.md)
 2. [Offline practice and policy checker](research/TrustLens-offline.html) · Open in a browser after extracting the folder.
@@ -47,4 +47,4 @@ Before submission, confirm the authors, team contributions, guide and required f
 
 ## Historical material
 
-[Initial project review](archive/SOCIETAL-REVIEW.md) and [optional workshop materials](archive/WORKSHOP.md) document an earlier proposal. The current study is self-guided. No workshop outcomes are claimed.
+[Historical engineering results](archive/SOCIETAL-REVIEW.md)

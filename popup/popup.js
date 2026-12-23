@@ -159,7 +159,7 @@
     if (!Object.keys(patterns).length && !categories.length) return null;
     return { host: bare, patterns, categories, domScore: s.domScore, ...(s.policy.status === 'completed' && Number.isFinite(s.policy.score) ? { policyScore: s.policy.score } : {}), v: chrome.runtime.getManifest().version };
   }
-  function updateShare() { /* Reporting disabled throughout the workshop. */ }
+  function updateShare() { /* Community reporting is disabled. */ }
 
   // ---- complaint drafting (local only) ---------------------------------------------------------
   function buildComplaint(s) {

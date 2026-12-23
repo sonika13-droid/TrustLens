@@ -1,6 +1,6 @@
 # TrustLens • Review II audit and rehearsal
 
-BMSIT&M · 1BSOP308 · 60 marks. Use the [college diary](../college/BMSIT-Project-Diary.docx) for assessment criteria. The [release record](RELEASES.md) covers 1.3. The crop controls described below are in the updated local offline build. The existing public downloads and installed applications predate this change.
+BMSIT&M · 1BSOP308 · 60 marks. Use the [college diary](../college/BMSIT-Project-Diary.docx) for assessment criteria. The [release record](RELEASES.md) covers 1.3. The refreshed web, offline and Android app builds include crop controls. Previously installed apps require an update.
 
 ## What to finish first
 
@@ -12,11 +12,11 @@ BMSIT&M · 1BSOP308 · 60 marks. Use the [college diary](../college/BMSIT-Projec
 | Ethics · 5 | Fictional screens, reporting off, editable text, consent and no public participant records. | Fill the private study contact and retention fields. Verify a working correction contact before public recruitment. |
 | Viva · 5 | Explain one correct detection, one missed risk and a harmless choice. | Rehearse a timed talk and concise answers. |
 | Documentation · 10 | Paper draft, reproducible data, study kit and diary template. | Finalise the separate Word or LaTeX report, authors, guide, references, weekly evidence, contributions and signatures. Check both report and paper in Turnitin. The diary specifies below 15% each. Confirm submission dates with the guide. |
-| Societal contribution · 5 | Show what a first-time shopper can learn without installing software or keeping an account. | Obtain guide approval for the no-workshop approach. Document real use if approved, maintenance ownership and review dates. |
+| Societal contribution · 5 | Show what a first-time shopper can learn without installing software or keeping an account. | Obtain guide approval for the self-guided study. Document real use if approved, maintenance ownership and review dates. |
 
 No completed departmental report, slide deck, signed diary, similarity results or independent human outcomes were verified in the repository. Keep private records outside Git and cloud sync.
 
-## Photo check on this branch
+## Photo check
 
 Use a fictional image for the demonstration. In offline Chrome at 360 CSS pixels, one illustrated document gave 23 review rows. Selecting the body text reduced that to two. Five of six manually selected phrases matched on the whole page and six matched inside the selected area. This measures a hand-selected area on one document, with no independent labels. It does not establish overall OCR accuracy. The same test read a two-line Hindi fixture and a three-line English, Hindi and Kannada fixture with both 249 values in each. Repeated copies were identical and counted once. No private images or transcriptions are included.
 
@@ -57,7 +57,7 @@ The demo opens practice and a fictional loan in a separate Chrome profile. If th
 - [Ten public terms pages](PUBLIC-PAGES.md) completed selected desktop compatibility checks. Five required a manual scan at observation. Use fictional pages in the panel.
 - For a shorter demo use Spot tricks, Money, the text checker and Evidence. Leave the extension and OCR ready for questions.
 
-## Validation without a workshop
+## Independent validation
 
 Obtain approval first. Follow the [study protocol](../research/study/PROTOCOL.md) and print the [fieldbook](../Study-Kit/TrustLens-Fieldbook.pdf). Invite 10–15 consenting adults individually. Alternate AB and BA, avoid coaching, record correct action plus reason, track false alarms on harmless choices and retain incomplete counts. Enter anonymous returns in a private copy of Human-Study.xlsx. Leave the public templates blank. Report limits of a small voluntary sample.
 

@@ -2,7 +2,7 @@
 
 [Live checker](https://trustlens-taupe.vercel.app/#check) · [Original build at 82c41b9](https://github.com/sonika13-droid/TrustLens/tree/82c41b9) · [APK and ZIPs](https://github.com/sonika13-droid/TrustLens/releases/tag/v1.3.0) · [Experimental Android extension](https://github.com/sonika13-droid/TrustLens/releases/tag/android-extension-v1.3.0-alpha.1)
 
-The APK and CRX retain their original builds. The three ZIPs include newer documentation. See the release notes for the archive revision. The 22 December 2026 release includes a blue interface, directional page transitions, reduced-motion support and a fix for horizontal scrolling at 320 pixels. Vercel reported success. The production app.js, styles.css and sw.js matched the local files.
+The refreshed downloads include the OCR crop controls and updated Review II guidance. See the release notes for the exact revision. The original Git tag is unchanged. The 22 December 2026 release includes a blue interface, directional page transitions, reduced-motion support and a fix for horizontal scrolling at 320 pixels. Vercel reported success. The production app.js, styles.css and sw.js matched the local files.
 
 ## Choose a download
 
@@ -10,7 +10,7 @@ The APK and CRX retain their original builds. The three ZIPs include newer docum
 |---|---|
 | TrustLens-Review-II.zip | 253 project files including tests and documentation |
 | TrustLens-Documents.zip | 89 files including the study kit and college material |
-| TrustLens-Community.zip | 29 files for community use including the offline app |
+| TrustLens-Community.zip | 30 files for community use including the offline app |
 | TrustLens-share.apk | Android 1.3 test app for shared photos and text |
 | TrustLens-Android-1.3.0.crx | Experimental 1.3.0 Edge Canary extension for visible pages |
 
