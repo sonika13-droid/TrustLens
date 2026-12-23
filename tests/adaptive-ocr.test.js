@@ -271,3 +271,14 @@ test('boxed countdown detector locates four aligned cells, never invents separat
  box(168,40);box(0,15);box(230,15);
  assert.equal(detect(p,width,height).length,4);
 });
+
+test('decimal rescue needs two independent exact crops and unchanged digits',()=>{
+ const src=fs.readFileSync('web/ocr.js','utf8');
+ const verify=Function(src.slice(src.indexOf('function confirmedDecimal('),src.indexOf('function currencyToken('))+';return confirmedDecimal')();
+ const price={text:'$46.70',confidence:95},whole={text:'$4670',confidence:86};
+ const ok=[[price],[price]];
+ assert.equal(verify(price,[whole,price],ok),'$46.70');
+ assert.ok(!verify(price,[whole,price],[[price],[whole]]));
+ assert.ok(!verify(price,[whole,price,{text:'$46.71'}],ok));
+ assert.ok(!verify(price,[whole,price],[[price],[{...price,confidence:62}]]));
+});

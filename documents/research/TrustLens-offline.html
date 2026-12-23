@@ -2780,6 +2780,12 @@ window.TrustLensOCR=(()=>{
   }
   // Preserve only a complete, identical currency token when line-item digits disagree.
   // Never splice the disputed product or quantity into the draft.
+  function confirmedDecimal(candidate,hits,crops){
+    const t=candidate.text,whole=t.replace('.','');
+    if(candidate.confidence>=90&&/^\p{Sc}\d+\.\d{2}$/u.test(t)&&
+       hits.some(w=>w.text===whole)&&hits.every(w=>w.text===whole||w.text===t)&&
+       crops.length===2&&crops.every(lines=>lines.length===1&&lines[0].text===t&&lines[0].confidence>=90))return t;
+  }
   function currencyToken(s){
     const tokens=s.split(/\s+/).filter(t=>/^\p{Sc}\d+\.\d{2}$/u.test(t));
     return tokens.length===1?tokens[0]:null;
@@ -2958,6 +2964,25 @@ window.TrustLensOCR=(()=>{
         const countdown=rows.some(r=>/\b(ends?|expires?|countdown|remaining|reserved)\b/i.test(r.text));
         if(shopping||countdown){
           const words=passes.flatMap(p=>p.words.filter(w=>/\d/.test(w.text)));
+          // A decimal can disappear in block mode. Check one isolated price at two
+          // scales, retaining the original alternatives for mandatory review.
+          if(shopping&&!mock&&passes.length<=5){
+            for(const w of words){
+              if(w.confidence<90||!/^\p{Sc}\d+\.\d{2}$/u.test(w.text)||w.h<14)continue;
+              const hits=words.filter(b=>sameLine(w,b)&&Math.abs(w.x+w.w/2-b.x-b.w/2)<Math.min(w.w,b.w)*.35);
+              const whole=hits.find(b=>b.text===w.text.replace('.',''));
+              if(!whole)continue;
+              const row=rows.find(r=>r.words?.includes(whole)&&(r.weak||r.conflict)&&!r.agreedToken);
+              if(!row||/[+−%(-]\s*$/.test(row.text.split(whole.text)[0]))continue;
+              const x=Math.max(0,Math.round(w.x-w.h*.21)),y=Math.max(0,Math.round(w.y-w.h*.18));
+              const region={x,y,w:Math.min(first.width-x,Math.round(w.w+w.h*.42)),h:Math.min(first.height-y,Math.round(w.h*1.36))};
+              const checks=[];
+              for(const zoom of [1,2])checks.push(await pass(await frame({region,zoom}),7,'decimal check'));
+              row.agreedToken=confirmedDecimal(w,hits,checks);
+              if(row.agreedToken)row.conflict=true;
+              break;
+            }
+          }
           for(const row of rows){
             if(row.agreedToken||!row.words)continue;
             const w=row.words.at(-1);
